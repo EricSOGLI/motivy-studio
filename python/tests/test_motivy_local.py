@@ -44,8 +44,10 @@ class MotivyLocalTests(unittest.TestCase):
         self.assertIn("motivy_inspect_audio", names)
 
     def test_rules_and_local_sfx_list(self):
-        rules = workspace.get_rules()
-        self.assertIn("Roger Style", rules["roger_style"])
+        rules = workspace.get_rules("roger")
+        self.assertEqual(rules["profil"]["sous_titres"]["style"], "cou")
+        self.assertIn("Guide de montage", rules["guide_profil"])
+        self.assertTrue(rules["video_rules"])
         sfx = workspace.list_local_sfx()
         self.assertGreater(len(sfx), 0)
 
@@ -82,8 +84,8 @@ class MotivyLocalTests(unittest.TestCase):
                 self.assertEqual(proj["style_mode"], "motion_roger")
                 self.assertFalse(any(proj["steps"].values()))
                 cfg = proj["config"]
-                self.assertEqual(cfg["palette"], "roger")
-                self.assertEqual(cfg["sous_titres"], "cou")
+                self.assertIn("profil", cfg)  # couleurs et sous-titres viennent du profil au rendu
+                self.assertNotIn("palette", cfg)
                 self.assertEqual(cfg["parties"][0]["face"][1], 2.0)
                 # les coupes et les évènements passent par update_video_config
                 workspace.update_video_config(proj["slug"], {"face": {"supprimer": [[0.1, 0.4]], "source": "x"},

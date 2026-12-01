@@ -352,7 +352,7 @@ def render_features(slug, cfg, W, H):
         feature_chip(img, m + (i % 2) * S * 0.025, y, cw, ch, text, FEATURE_ICONS[i % 3], pal, light, size)
         y += ch + gap
 
-    # Invitation : celle du visuel, sinon celle du style (ex. « Commencer gratuitement » pour CodeBox)
+    # Invitation : celle du visuel, sinon celle du style (ex. « Commencer gratuitement »)
     cta = cfg.get("cta") or STYLES.get(slug, {}).get("cta", ("Discutons de votre projet",))[0]
     cta_note(img, m, H - m, cta, _site(cfg), pal, S, max_w=ax - m)
     return img.convert("RGB")

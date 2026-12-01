@@ -15,6 +15,7 @@ FICHIER = DOSSIER / "config.toml"
 
 DEFAUTS = {
     "nom": "",                                          # nom affiché (miniatures, fin de vidéo)
+    "profil": "",                                       # profil créateur utilisé par défaut (profils/<nom>)
     "signature": "",                                    # ex. « monsite.com » en fin de vidéo
     "dossier_reception": str(Path.home() / "Videos" / "Motivy"),  # vidéos reçues depuis le téléphone
     "avatar": str(DOSSIER / "avatar"),                  # sprites de l'avatar : closed, ah, oh, ee, shock (.png)
@@ -23,6 +24,8 @@ DEFAUTS = {
 
 MODELE = """# Configuration de Motivy (modifiable aussi depuis l'application)
 nom = ""
+# profil créateur par défaut (dossier profils/<nom> ou ~/.motivy/profils/<nom>)
+profil = ""
 signature = ""
 dossier_reception = "{dossier_reception}"
 avatar = "{avatar}"

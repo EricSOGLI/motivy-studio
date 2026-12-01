@@ -12,6 +12,8 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+
+from . import config as _cfg
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -30,7 +32,7 @@ def chemin_moteur(slug: str) -> Path:
 
 
 def creer(pdir: Path, slug: str, titre: str, videos: list[Path], script: str,
-          plage: list[float] | None = None) -> dict[str, Any]:
+          plage: list[float] | None = None, profil: str = "") -> dict[str, Any]:
     """plage = [début, fin] en secondes : une prise qui contient plusieurs vidéos (une par projet)."""
     if not videos:
         raise ValueError("Le mode Motion Roger demande une vidéo face caméra.")
@@ -45,8 +47,7 @@ def creer(pdir: Path, slug: str, titre: str, videos: list[Path], script: str,
     c["face"]["vitesse"] = 1.0          # débit naturel (1.05 donnait une impression de précipitation)
     c["face"]["garde"] = [0.12, 0.24]   # marge autour des mots : on ne rogne pas les fins de mots
     c["face"]["flou_fond"] = "auto"
-    c["sous_titres"] = "cou"  # blancs, centrés au niveau du cou (choix de Roger du 01/12/2026)     # décor net (Roger a oublié de flouter) : flou portrait léger
-    c["palette"] = "roger"  # noir et blanc + couleur phare du portfolio (bordeaux #872323)
+    c["profil"] = profil or _cfg.valeur("profil")  # style du créateur (profils/<nom>) : couleurs, sous-titres, règles
     c["face"]["corrections"] = {}
     c["face"]["visage"] = [540, 800]  # centre par défaut : l'agent le règle sur une image du rush
     c["travail"] = str(pdir / "work").replace("\\", "/")
@@ -61,7 +62,7 @@ def creer(pdir: Path, slug: str, titre: str, videos: list[Path], script: str,
             p["mots"] = ["À vous", "la", "parole."]
             p["acc"] = 2
     chemin_moteur(slug).write_text(json.dumps(c, ensure_ascii=False, indent=2), encoding="utf-8")
-    fiche = {"name": slug, "title": titre, "style_mode": MODE, "format": "9:16", "palette": "roger",
+    fiche = {"name": slug, "title": titre, "style_mode": MODE, "format": "9:16", "profil": profil or _cfg.valeur("profil"),
              "takes": [{"id": str(i + 1), "file": str(v)} for i, v in enumerate(videos)],
              "script": script, "projet_moteur": str(chemin_moteur(slug))}
     (pdir / "projet.json").write_text(json.dumps(fiche, ensure_ascii=False, indent=2), encoding="utf-8")

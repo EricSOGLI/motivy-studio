@@ -71,7 +71,7 @@ def font(weight: str, size: int) -> ImageFont.FreeTypeFont:
                 pass
     return ImageFont.load_default(size)
 
-# Police des titres : Poppins par défaut, Fredoka (ronde) pour le style Nealix
+# Police des titres : Poppins par défaut, Fredoka (ronde) pour le style creme_ambre
 TITLE_FAMILY: ContextVar[str] = ContextVar("title_family", default="sans")
 # Contour du portrait : "" (aucun) ou "marker" (trait de feutre blanc), choisi par visuel
 AVATAR_OUTLINE: ContextVar[str] = ContextVar("avatar_outline", default="")
@@ -381,7 +381,7 @@ def frame_portrait(av: Image.Image) -> Image.Image:
 
 
 def load_avatar(path=None) -> Image.Image:
-    for c in ([Path(path)] if path else []) + [ASSETS_DIR / "roger_avatar.png", OUTPUTS_DIR / "roger_avatar.webp"]:
+    for c in ([Path(path)] if path else []) + [Path.home() / ".motivy" / "avatar" / "photo.png"]:
         if c.exists():
             try:
                 av = Image.open(c).convert("RGBA")
@@ -518,29 +518,29 @@ def palette(slug, cfg):
         return dict(bg=(255, 238, 170), fg=(17, 17, 17), muted=(66, 60, 40), accent=a, kicker=(90, 80, 40),
                     accent_text=a, on_accent=WHITE, surface=(255, 252, 238), on_surface=(17, 17, 17),
                     border=(236, 210, 120), track=(240, 220, 150), bar=(17, 17, 17), on_bar=WHITE)
-    if slug == "nealix":
-        # Charte Nealix : crème, bleu nuit, ambre ; texte bleu nuit sur l'ambre pour rester lisible
+    if slug == "creme_ambre":
+        # Crème, bleu nuit, ambre ; texte bleu nuit sur l'ambre pour rester lisible
         a = acc or (242, 163, 23)
         navy = (16, 22, 38)
         return dict(bg=(252, 247, 238), fg=navy, muted=(74, 78, 92), accent=a, kicker=mix(a, navy, .35),
                     accent_text=mix(a, (0, 0, 0), .08), on_accent=navy, surface=WHITE, on_surface=navy,
                     border=(238, 222, 190), track=(240, 226, 196), bar=navy, on_bar=WHITE)
-    if slug == "roger":
-        # Charte Roger Gnanih : Bordeaux / Burgundy (#872323), Corail/Saumon (#ffc9c4 / #c2452f)
+    if slug == "bordeaux":
+        # Bordeaux (#872323), corail et saumon (#ffc9c4 / #c2452f)
         bg = (105, 25, 25)           # #691919 bordeaux profond
         acc = (196, 66, 47)          # #c4422f corail chaleureux
         kicker_col = (255, 201, 196) # #ffc9c4 saumon doux
         return dict(bg=bg, fg=WHITE, muted=(245, 215, 215), accent=acc, kicker=kicker_col,
                     accent_text=kicker_col, on_accent=WHITE, surface=(135, 35, 35), on_surface=WHITE,
                     border=(180, 50, 50), track=(85, 18, 18), bar=bg, on_bar=WHITE)
-    if slug == "codebox":
-        # Charte CodeBox (codebox.nealix.org) : crème, encre, carmin #8B1E1E, doré #E0A33A
+    if slug == "creme_carmin":
+        # Crème, encre, carmin #8B1E1E, doré #E0A33A
         a = acc or (139, 30, 30)
         ink = (23, 10, 9)
         return dict(bg=(252, 248, 246), fg=ink, muted=(107, 74, 74), accent=a, kicker=a,
                     accent_text=a, on_accent=WHITE, surface=WHITE, on_surface=ink,
                     border=(235, 221, 217), track=(243, 231, 228), bar=ink, on_bar=WHITE)
-    if slug == "codebox_ink":
+    if slug == "encre_carmin":
         a = acc or (179, 48, 43)
         return dict(bg=(23, 10, 9), fg=(248, 238, 236), muted=(195, 168, 164), accent=a, kicker=(240, 181, 82),
                     accent_text=(240, 138, 132), on_accent=WHITE, surface=(40, 22, 20), on_surface=(248, 238, 236),
@@ -563,18 +563,18 @@ STYLES = {
                         cta=("Discutons de votre projet", "arrow_right", "accent")),
     "sunny": dict(avatar="cutout", title_weight="black", kicker_upper=True,
                   cta=("Discutons de votre projet", "arrow_right", "accent")),
-    "nealix": dict(avatar="cutout", title_weight="black", title_upper=True, kicker_upper=True,
+    "creme_ambre": dict(avatar="cutout", title_weight="black", title_upper=True, kicker_upper=True,
                    cta=("Parlons de votre projet", "arrow_right", "accent")),
-    "roger": dict(avatar="sticker", title_weight="black", kicker_upper=True, badge=True,
+    "bordeaux": dict(avatar="sticker", title_weight="black", kicker_upper=True, badge=True,
                   cta=("Discutons de votre projet", "arrow_right", "surface")),
-    "codebox": dict(avatar="cutout", title_weight="black", kicker_upper=True,
+    "creme_carmin": dict(avatar="cutout", title_weight="black", kicker_upper=True,
                     cta=("Commencer gratuitement", "arrow_right", "accent")),
-    "codebox_ink": dict(avatar="cutout", title_weight="black", kicker_mono=True,
+    "encre_carmin": dict(avatar="cutout", title_weight="black", kicker_mono=True,
                         cta=("Commencer gratuitement", "arrow_right", "accent")),
 }
-LIGHT_STYLES = {"clean_light", "sunny", "nealix", "codebox"}
-ROUND_TITLE_STYLES = {"nealix"}
-JAKARTA_TITLE_STYLES = {"codebox", "codebox_ink"}
+LIGHT_STYLES = {"clean_light", "sunny", "creme_ambre", "creme_carmin"}
+ROUND_TITLE_STYLES = {"creme_ambre"}
+JAKARTA_TITLE_STYLES = {"creme_carmin", "encre_carmin"}
 
 
 def _halftone(img, x0, y0, w, h, step, color, max_r, fade="right"):
@@ -634,7 +634,7 @@ def paint_background(slug, img, ctx):
     elif slug == "sunny":
         add_radial(img, W * 0.5, H * 0.18, max(W, H) * 0.7, (255, 250, 222), 0.9)
         add_radial(img, acx, acy, max(aw, ah) * 0.7, (255, 214, 102), 0.45)
-    elif slug == "nealix":
+    elif slug == "creme_ambre":
         S = ctx["S"]
         add_radial(img, W * 0.2, H * 0.1, max(W, H) * 0.8, WHITE, 0.7)
         # Forme organique ambre derrière le portrait (deux ellipses fondues)
@@ -654,9 +654,9 @@ def paint_background(slug, img, ctx):
             r = (0.45 + i * 0.16) * max(W, H) * 2
             d.ellipse([W * 2 - r, H * 2 - r, W * 2 + r, H * 2 + r], outline=(255, 255, 255, 16), width=3)
         img.alpha_composite(arcs.resize((W, H), Image.LANCZOS))
-    elif slug in ("codebox", "codebox_ink"):
+    elif slug in ("creme_carmin", "encre_carmin"):
         S = ctx["S"]
-        light = slug == "codebox"
+        light = slug == "creme_carmin"
         add_radial(img, W * 0.92, H * 0.06, max(W, H) * 0.65, pal["accent"], 0.16 if light else 0.42)
         add_radial(img, acx, acy, max(aw, ah) * 0.7, (224, 163, 58) if light else pal["accent"], 0.18 if light else 0.3)
         grid = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -667,13 +667,13 @@ def paint_background(slug, img, ctx):
             for y in range(step // 2, H, step):
                 g.ellipse([x - 1, y - 1, x + 1, y + 1], fill=dot)
         img.alpha_composite(grid)
-    elif slug == "roger":
+    elif slug == "bordeaux":
         S = ctx["S"]
         # Dégradé bordeaux / carmin profond (#5c1418 vers #872323 et #c4422f)
         add_radial(img, W * 0.1, H * 0.1, max(W, H) * 0.85, (92, 20, 24), 0.85)
         add_radial(img, W * 0.85, H * 0.9, max(W, H) * 0.9, (196, 66, 47), 0.45)
         add_radial(img, acx, acy, max(aw, ah) * 0.75, (135, 35, 35), 0.4)
-        # Trame de points fins élégante (comme sur roger.nealix.org)
+        # Trame de points fins élégante 
         grid = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         g = ImageDraw.Draw(grid)
         step = max(24, int(S * 0.08))
@@ -1031,7 +1031,7 @@ def _frame(W, H, platform):
 
 
 def _brand(cfg):
-    return (cfg.get("brand_name") or "Roger Gnanih").strip(), \
+    return (cfg.get("brand_name") or "").strip(), \
            (cfg.get("brand_title") or "Développeur Fullstack & DevOps").strip()
 
 
@@ -1042,7 +1042,7 @@ def render_style(slug, cfg, W, H):
     platform = cfg.get("platform", "")
     role = cfg.get("role")                 # None | "cover" | "closing"
     name, btitle = _brand(cfg)
-    signature = cfg.get("signature") or "roger.nealix.org"
+    signature = cfg.get("signature") or ""
     phone = cfg.get("phone") or ""
 
     fx, fy, fw, fh = _frame(W, H, platform)
@@ -1234,7 +1234,7 @@ def render_content_slide(slug, cfg, W, H):
         d.text((W - m - W * 0.04, foot_cy), "Glisser", font=f_sw, fill=pal["fg"], anchor="rm")
         icon(img, "arrow_right", W - m - W * 0.016, foot_cy, W * 0.03, pal["fg"])
         swipe = sw_w
-    draw_footer(img, m, foot_cy, [("globe", cfg.get("signature") or "roger.nealix.org")], f_foot, pal["muted"],
+    draw_footer(img, m, foot_cy, [("globe", cfg.get("signature") or "")], f_foot, pal["muted"],
                 W - m - (swipe or 0) - W * 0.03)
 
     # Contenu : barre d'accent + titre + texte
@@ -1327,7 +1327,7 @@ def render_carousel(cfg: dict) -> dict:
         {"title": cfg.get("title", "Comment sécuriser une application Laravel"), "subtitle": cfg.get("subtitle", "")},
         {"title": "1. Principe du moindre privilège", "subtitle": "Isolez vos conteneurs et vos jetons d'API, avec une expiration stricte."},
         {"title": "2. Validation stricte des entrées", "subtitle": "Ne faites jamais confiance aux données envoyées par le client."},
-        {"title": "Besoin d'un audit de votre application ?", "subtitle": "Échangeons sur roger.nealix.org"},
+        {"title": "Besoin d'un audit de votre application ?", "subtitle": "Échangeons sur monsite.com"},
     ]
     W, H = PLATFORM_SIZES.get(cfg.get("platform", "portrait_post"), (1080, 1350))
     total = len(slides)

@@ -167,8 +167,22 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_get_rules",
-        "description": "Lit les règles de montage vidéo (vidéos/CLAUDE.md) et le guide des carrousels panoramiques de Roger.",
+        "description": "Lit le profil du créateur (couleurs, sous-titres, règles), son guide de plans et le guide du moteur. À lire avant tout montage.",
+        "inputSchema": {"type": "object", "properties": {"profil": {"type": "string", "description": "nom du profil (sinon celui de la configuration)"}}},
+    },
+    {
+        "name": "motivy_list_profiles",
+        "description": "Liste les profils créateurs disponibles (exemples du dépôt et profils de l'utilisateur).",
         "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "motivy_save_profile",
+        "description": ("Enregistre un profil créateur après un entretien avec l'utilisateur (ou l'analyse de 2-3 vidéos de référence). "
+                        "profil : {nom, signature, couleurs:{principale, accent, fond, sombre, halo}, sous_titres:{style: cou|cote|deux_cotes}, "
+                        "regles:{oblique, zoom_max, emojis_max, habillage_max_s, habillage_max_part}, flou_fond, sons}. "
+                        "guide : le guide de plans en Markdown (ce qu'il aime, refuse, rythme, références). Demander confirmation avant d'enregistrer."),
+        "inputSchema": {"type": "object", "properties": {"nom": {"type": "string"}, "profil": {"type": "object"}, "guide": {"type": "string"}},
+                        "required": ["nom", "profil"]},
     },
     {
         "name": "motivy_render_contact_sheet",
@@ -245,6 +259,13 @@ TOOLS: list[dict[str, Any]] = [
 
 
 def dispatch_tool(name: str, args: dict[str, Any]) -> Any:
+    if name == "motivy_list_profiles":
+        from motivy_local import profils
+        return [{"nom": x["nom"], "dossier": x["dossier"]} for x in profils.lister()]
+    if name == "motivy_save_profile":
+        from motivy_local import profils
+        r = profils.enregistrer(args["nom"], args.get("profil") or {}, args.get("guide", ""))
+        return {"nom": r["nom"], "dossier": r["dossier"]}
     if name == "motivy_list_projects":
         return workspace.list_projects()
     if name == "motivy_get_project":
@@ -294,7 +315,7 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> Any:
     if name == "motivy_get_radar_alerts":
         return workspace.get_radar_alerts(int(args.get("limit", 10)))
     if name == "motivy_get_rules":
-        return workspace.get_rules()
+        return workspace.get_rules(args.get("profil"))
     if name == "motivy_render_contact_sheet":
         return workspace.render_contact_sheet(args["slug"], args.get("source", "auto"))
     if name == "motivy_delete_project":

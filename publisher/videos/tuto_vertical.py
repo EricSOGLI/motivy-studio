@@ -437,9 +437,9 @@ def etape_vo(cfg, work, k, step, t, vo):
 
 
 # ---------------------------------------------------------------- assemblage
-def hauteur_cou(base, n=5):
-    """Haut des sous-titres « cou » : juste sous le menton de Roger, estimé depuis le haut et la largeur de sa tête
-    (silhouette rembg, médiane sur n images)."""
+def hauteur_cou(base, n=5, rapport=1.45):
+    """Haut des sous-titres « cou » : juste sous le menton, estimé depuis le haut et la largeur de la tête
+    (silhouette rembg, médiane sur n images ; rapport hauteur/largeur de la tête donné par le profil)."""
     import numpy as np
     from rembg import new_session, remove
     ses, duree, cous = new_session('u2net_human_seg'), fe.probe(base), []
@@ -455,14 +455,14 @@ def hauteur_cou(base, n=5):
             continue
         haut = int(lignes[0])
         largeur = float(np.percentile(larg[haut:haut + 150], 90))  # largeur de la tête (avant le col)
-        cous.append((haut + 1.45 * largeur) * 2)  # menton : tête ≈ 1,45 x sa largeur chez Roger
+        cous.append((haut + rapport * largeur) * 2)  # menton : tête ≈ rapport x sa largeur
     y = float(np.median(cous)) if cous else 1150
     return int(min(1240, max(1040, y)))
 
 
 def fond_net(base, n=3):
-    """Le décor est-il net ? Rapport entre les contours les plus nets du décor (cadres, affiches) et ceux de Roger
-    (99,5e centile du laplacien). Un mur uni ne fausse plus la mesure. > 0,55 = décor net, Roger ne l'a pas flouté."""
+    """Le décor est-il net ? Rapport entre les contours les plus nets du décor (cadres, affiches) et ceux du créateur
+    (99,5e centile du laplacien). Un mur uni ne fausse plus la mesure. > 0,55 = décor net, le créateur ne l'a pas flouté."""
     import cv2
     import numpy as np
     from rembg import new_session, remove
@@ -482,7 +482,7 @@ def fond_net(base, n=3):
     return sum(vals) / len(vals) if vals else 0.0
 
 def flou_fond(work, base, force, pas=10):
-    """Flou d'arrière-plan « portrait » : Roger ET son micro restent nets, seul le décor est flouté.
+    """Flou d'arrière-plan « portrait » : le créateur ET son micro restent nets, seul le décor est flouté.
     Masque calculé une image sur `pas` (u2netp, basse résolution) puis lissé ; le mélange flou/net est fait
     par ffmpeg (rapide). force = sigma du flou (9 = léger). Cache par taille de base.mp4."""
     import numpy as np
@@ -525,7 +525,7 @@ def flou_fond(work, base, force, pas=10):
     return out
 
 def enveloppe_voix(base, t0, t1):
-    """Volume de la voix, 30 valeurs/s entre 0 et 1 : la bouche de l'avatar suit Roger."""
+    """Volume de la voix, 30 valeurs/s entre 0 et 1 : la bouche de l'avatar suit la voix."""
     import numpy as np
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{t0:.3f}', '-t', f'{t1 - t0:.3f}', '-i', str(base), '-vn', '-ac', '1',
                           '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
@@ -536,7 +536,7 @@ def enveloppe_voix(base, t0, t1):
 
 
 def detoure_personne(work, base, e):
-    """Roger détouré image par image (mots « derrière la tête ») : PNG transparents, en cache."""
+    """Créateur détouré image par image (mots « derrière la tête ») : PNG transparents, en cache."""
     from rembg import new_session, remove
     n0, n1 = round(e['t0'] * FPS), round(e['t1'] * FPS)
     d = work / f"derr_{n0}_{n1}_{base.stat().st_size}"
@@ -614,13 +614,18 @@ def emoji_anime(code):
 
 def main():
     cfg = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
-    # règles de Roger vérifiées AVANT tout rendu (un agent ne peut pas les contourner)
+    # règles du profil vérifiées AVANT tout rendu (un agent ne peut pas les contourner)
     if subprocess.run([sys.executable, str(ROOT / 'controle_regles.py'), sys.argv[1]]).returncode:
         sys.exit('Rendu refusé : corrige les règles signalées ci-dessus.')
-    pal = {'nb': dict(couleur='#111111', accent='#ffffff', fond='#ffffff', sombre='#0a0a0a', halo='rgba(255,255,255,.06)'),
-           # « roger » : noir et blanc + sa couleur phare (bordeaux et pêche du profil d'exemple)
-           'roger': dict(couleur='#872323', accent='#f3a48e', fond='#ffffff', sombre='#0a0a0a', halo='rgba(135,35,35,.10)')}.get(cfg.get('palette'), {})
+    import profil as pr
+    prof = pr.charger(cfg.get('profil'))  # style du créateur (profils/<nom>/profil.json)
+    pal = {'nb': dict(couleur='#111111', accent='#ffffff', fond='#ffffff', sombre='#0a0a0a', halo='rgba(255,255,255,.06)')}.get(
+        cfg.get('palette'), pr.palette(prof))  # « nb » : noir et blanc strict ; sinon les couleurs du profil
     cfg = dict(cfg, **{k: v for k, v in pal.items() if k not in cfg})  # palette appliquée partout (fonds compris)
+    cfg.setdefault('sous_titres', prof['sous_titres']['style'])
+    cfg.setdefault('sous_titres_y', prof['sous_titres'].get('y'))
+    cfg.setdefault('sons', prof['sons'])
+    cfg['face'].setdefault('flou_fond', prof['flou_fond'])
     work = Path(cfg['travail'])
     work.mkdir(parents=True, exist_ok=True)
     fcfg = dict(cfg['face'], travail=str(work))
@@ -689,7 +694,7 @@ def main():
                 son = ev.get('son', {'avatar': 'pop', 'kinetic': 'whoosh_court', 'maquette': 'swoosh', 'illus': 'swoosh', 'sujet': 'swipe',
                                      'cta': 'pop', 'titre': 'whoosh_court', 'commentaire': 'pop', 'plan': 'whoosh_court',
                                      'derriere': 'whoosh_court', 'emoji': 'pop'}.get(ev['type']))
-                if son:  # effets discrets (Roger : « pas agressifs »)
+                if son:  # effets discrets (discrets : « pas agressifs »)
                     sfx.append((e['t0'], son, -16 if ev['type'] == 'emoji' else -13))
                 if 'reperes' in ev:
                     e['reperes'] = [mp(x) + off for x in ev['reperes']]
@@ -715,7 +720,7 @@ def main():
                 events.append(e)
             dur = mp.total
             events.append(dict(type='visage', t0=t, t1=t + dur))
-            for c in caps2:  # « pop » seulement avec les sous-titres à mot-clé (Roger ne le veut pas sinon)
+            for c in caps2:  # « pop » seulement avec les sous-titres à mot-clé (sinon trop chargé)
                 if cfg.get('sous_titres', 'cote') == 'accent' and c['acc'] >= 0 and off <= c['t0'] < off + dur:
                     sfx.append((c['ws'][c['acc']]['t'], 'pop', -18))
         elif 'ecrans' in part:  # étape avec voix off
@@ -755,19 +760,21 @@ def main():
     run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c:v', 'copy', '-c:a', 'pcm_s16le', str(base)])
 
     ff = fcfg.get('flou_fond', 0)
-    if ff == 'auto':  # Roger a oublié de flouter le décor ? on mesure, et on floute légèrement s'il est net
+    if ff == 'auto':  # décor pas flouté au tournage le décor ? on mesure, et on floute légèrement s'il est net
         net = fond_net(base)
         ff = 9 if net > 0.55 else 0
-        print(f'netteté du décor : {net:.2f} (décor/Roger) -> ' + ('flou léger appliqué' if ff else 'décor déjà flou, on garde'), flush=True)
+        print(f'netteté du décor : {net:.2f} (décor/créateur) -> ' + ('flou léger appliqué' if ff else 'décor déjà flou, on garde'), flush=True)
     if ff:
         base = flou_fond(work, base, int(ff))
     cou_y = cfg.get('sous_titres_y')
     if cfg.get('sous_titres', 'cote') == 'cou' and not cou_y:
-        cou_y = hauteur_cou(base)
+        cou_y = hauteur_cou(base, rapport=prof['visage']['rapport_tete'])
         print(f'sous-titres au niveau du cou : y = {cou_y} px', flush=True)
-    av = Path(cfg.get('avatar') or os.environ.get('MOTIVY_AVATAR') or Path.home() / '.motivy' / 'avatar').resolve()
+    av = pr.avatar(prof)
     for e in events:
-        if e.get('type') == 'avatar':  # avatar 3D du créateur : closed, ah, oh, ee, shock (.png) dans ~/.motivy/avatar
+        if e.get('type') == 'avatar':  # avatar 3D du créateur : profils/<nom>/avatar/{closed,ah,oh,ee,shock}.png
+            if not av:
+                sys.exit('Évènement avatar : le profil n’a pas de dossier avatar/ (closed, ah, oh, ee, shock en .png).')
             e['sprites'] = {k: (av / f'{k}.png').as_uri() for k in ('closed', 'ah', 'oh', 'ee', 'shock')}
             if e.get('expression', 'parle') == 'parle':
                 e['env'] = enveloppe_voix(base, e['t0'], e['t1'])
@@ -775,7 +782,7 @@ def main():
         if e.get('type') == 'derriere':
             print('détourage pour les mots derrière la tête', round(e['t0'], 1), 's')
             e['cut'] = detoure_personne(work, base, e)
-            if 'y' not in e and 'tete_fixe' not in e:  # haut RÉEL de la tête pendant l'évènement (Roger bouge)
+            if 'y' not in e and 'tete_fixe' not in e:  # haut RÉEL de la tête pendant l'évènement (le créateur bouge)
                 hauts = []
                 for u in e['cut'][::max(1, len(e['cut']) // 6)]:
                     al = Image.open(Path(__import__('urllib.parse').parse.unquote(u.replace('file:///', '')))).getchannel('A').crop((340, 0, 740, 1920))

@@ -1,4 +1,4 @@
-"""Contrôle automatique des règles de Roger, AVANT le rendu. Bloque (code de sortie 1) si une règle est violée.
+"""Contrôle automatique des règles de le créateur, AVANT le rendu. Bloque (code de sortie 1) si une règle est violée.
 Usage : python publisher/videos/controle_regles.py <projet.json>
 Un agent ne peut pas « déclarer » une règle respectée : ce script la vérifie.
 
@@ -6,12 +6,12 @@ Un agent ne peut pas « déclarer » une règle respectée : ce script la vérif
   2. aucun emoji ni tiret cadratin (projet et zone agent) ;
   3. palette noir et blanc par défaut, sous-titres « cote », voix « pro », pas de zoom rapproché, seuil -50 ;
   4. scènes existantes ; scènes agent : texte >= 34 px, pas de couleur en dur, fond opaque ;
-  5. chiffres affichés réellement dits par Roger (ou évènement avec "source") ;
+  5. chiffres affichés réellement dits par le créateur (ou évènement avec "source") ;
   6. capture de commentaire passée par capture_commentaire.py (*_floute.png) ;
   7. types d'évènements connus, fichiers médias réellement présents, objets détourés (*_detoure.png) ;
   7 bis. animations Lottie (scène anim) : .json passé par lottie_prendre.py, noir et blanc, sans texte ;
-  7 ter. emojis animés : 3 maximum, en code hexadécimal ; mots derrière la tête : 2 lignes de 2 mots ;
-  8. Roger reste à l'écran : habillages plein écran <= 50 % de la durée, chacun <= 10 s."""
+  7 ter. emojis animés : 5 maximum (un groupe compte pour 1, choix de le créateur du 01/12/2026), en code hexadécimal ; mots derrière la tête : 2 lignes de 2 mots ;
+  8. le créateur reste à l'écran : habillages plein écran <= 50 % de la durée, chacun <= 10 s."""
 import hashlib
 import json
 import re
@@ -26,6 +26,9 @@ NE_PAS_LIRE = ('de', 'a', 'emoji', 'lottie', 'media', 'icone', 'logo', 'reperes_
                'points', 'etapes', 'max', 'depart', 'decimales', 'duree_compte', 'duree_trace', 'reflet', 'anneau', 'fort', 'taille', 'emojis', 'position')
 erreurs, avis = [], []
 cfg = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
+import profil as _pr  # noqa: E402  règles du créateur (profils/<nom>/profil.json)
+PROF = _pr.charger(cfg.get('profil'))
+REG = PROF['regles']
 html = (ICI / cfg.get('calque', 'parole_overlay.html')).read_text(encoding='utf-8')
 zone = ZONE.search(html)
 agent = zone.group(1) if zone else ''
@@ -43,19 +46,19 @@ for nom, txt in (('projet JSON', json.dumps(cfg, ensure_ascii=False)), ('zone ag
         erreurs.append(f'{nom} : emoji ou tiret cadratin interdit : {" ".join(t)}')
 
 # 3. réglages
-valide = cfg.get('palette_validee_par_roger')
-if cfg.get('palette', 'nb') not in ('nb', 'roger') and not valide:
-    erreurs.append(f'palette « {cfg.get("palette")} » : « roger » (noir et blanc + bordeaux #872323) ou « nb ».')
+valide = cfg.get('palette_validee')
+if cfg.get('palette') not in (None, 'nb', 'profil', cfg.get('profil')) and not valide:
+    erreurs.append(f'palette « {cfg.get("palette")} » : les couleurs viennent du profil (ou « nb » pour du noir et blanc strict).')
 for k in ('couleur', 'accent', 'fond', 'sombre', 'halo'):
     if cfg.get(k) and not valide:
-        erreurs.append(f'"{k}" défini à la main ({cfg[k]}) : interdit sans validation de Roger.')
+        erreurs.append(f'"{k}" défini à la main ({cfg[k]}) : les couleurs se règlent dans le profil.')
 if cfg.get('sous_titres', 'cote') not in ('cou', 'cote', 'deux_cotes'):
     erreurs.append('"sous_titres" doit être « cou », « cote » ou « deux_cotes » (style validé).')
 if cfg.get('voix_filtre') != 'pro':
     erreurs.append('"voix_filtre" doit être « pro ».')
 face = cfg.get('face', {})
-if max(face.get('zoom', [1.12, 1.26])) > 1.26:
-    erreurs.append(f'zoom {face.get("zoom")} : pas de zoom rapproché (max 1.26).')
+if max(face.get('zoom', [1.12, 1.26])) > REG['zoom_max']:
+    erreurs.append(f'zoom {face.get("zoom")} : pas de zoom rapproché (max {REG["zoom_max"]}, profil).')
 if face.get('seuil_db', -50) != 'auto' and face.get('seuil_db', -50) > -48:
     erreurs.append(f'seuil_db {face.get("seuil_db")} : trop haut, coupe les fins de mots (-50).')
 if any(p.get('punchs') for p in cfg.get('parties', [])):
@@ -138,7 +141,7 @@ for p in cfg.get('parties', []):
                     erreurs.append(f'objets : « {it.get("t")} » : image passée par detourer.py (*_detoure.png) ou "icone".')
                 if not any(x in str(it.get('licence', '')).lower() for x in LIBRES):
                     erreurs.append(f'objets : « {it.get("t")} » : "licence" libre obligatoire (domaine public, CC0, Pexels, '
-                                   'Pixabay, Unsplash, photo de Roger). Sinon une "icone".')
+                                   'Pixabay, Unsplash, photo de le créateur). Sinon une "icone".')
         if e.get('scene') == 'anim':
             m = Path(str(cfg.get('medias', {}).get(e.get('lottie'), '')))
             if m.suffix != '.json' or not m.exists():
@@ -151,8 +154,8 @@ for p in cfg.get('parties', []):
                     erreurs.append(f'anim {m.name} : couleurs vives : relancer lottie_prendre.py avec --nb.')
                 if '"ty":5' in lt:
                     erreurs.append(f'anim {m.name} : contient du texte (souvent en anglais) : choisir une autre animation.')
-if nb_emoji > 3:
-    erreurs.append(f'{nb_emoji} emojis : 3 maximum (pas envahissant).')
+if nb_emoji > REG['emojis_max']:
+    erreurs.append(f'{nb_emoji} animations d’emojis : {REG["emojis_max"]} maximum (profil).')
 for k, m in cfg.get('medias', {}).items():
     if not Path(m).exists():
         erreurs.append(f'média « {k} » introuvable : {m} (lancer depuis la racine du dépôt).')
@@ -179,12 +182,12 @@ if tr.exists():
             if t0 is None or t1 is None:
                 avis.append(f'repère introuvable pour {e.get("scene") or e["type"]} : « {e["de"]} » / « {e.get("a")} ».')
                 continue
-            if t1 - t0 > 10.5:
-                erreurs.append(f'{e.get("scene") or e["type"]} « {e["de"]} » dure {t1 - t0:.1f} s : 10 s maximum, Roger doit revenir à l’écran.')
+            if t1 - t0 > REG['habillage_max_s'] + 0.5:
+                erreurs.append(f'{e.get("scene") or e["type"]} « {e["de"]} » dure {t1 - t0:.1f} s : {REG["habillage_max_s"]} s maximum, le créateur doit revenir à l’écran.')
             couvert += max(0, t1 - t0)
     total = W[-1]['end'] - W[0]['start']
-    if total and couvert / total > 0.5:
-        erreurs.append(f'habillages plein écran : {couvert / total:.0%} de la durée (max 50 %). Garder Roger face caméra entre les maquettes.')
+    if total and couvert / total > REG['habillage_max_part']:
+        erreurs.append(f'habillages plein écran : {couvert / total:.0%} de la durée (max {REG["habillage_max_part"]:.0%}). Garder le créateur face caméra entre les maquettes.')
 
 for a in avis:
     print('AVIS   ', a)

@@ -1,12 +1,9 @@
 {
   "travail": "vidéos/_modele/work",
   "sortie": "vidéos/_modele/rendus/_modele.mp4",
-  "palette": "roger",
   "calque": "parole_overlay.html",
-  "sous_titres": "cou",
   "voix_filtre": "pro",
   "transcription": "local",
-  "sons": "externe",
   "face": {
     "miroir": false,
     "seuil_db": "auto",
@@ -38,5 +35,6 @@
     }
   ],
   "medias": {},
-  "script": ""
+  "script": "",
+  "profil": ""
 }

@@ -824,14 +824,19 @@ def delete_project(slug: str) -> dict[str, Any]:
     return {"deleted": slug}
 
 
-def get_rules() -> dict[str, str]:
-    video_rules = (VIDEOS_DIR / "CLAUDE.md").read_text(encoding="utf-8") if (VIDEOS_DIR / "CLAUDE.md").exists() else ""
-    roger_style = (VIDEOS_DIR / "ROGER_STYLE.md").read_text(encoding="utf-8") if (VIDEOS_DIR / "ROGER_STYLE.md").exists() else ""
-    carousel_guide = (ROOT_DIR / "GUIDE_VISUELS_ET_PUBLICATIONS_CLAUDE_CODE.md").read_text(encoding="utf-8") if (ROOT_DIR / "GUIDE_VISUELS_ET_PUBLICATIONS_CLAUDE_CODE.md").exists() else ""
+def get_rules(profil: str | None = None) -> dict[str, Any]:
+    """Règles de montage : profil du créateur (couleurs, limites), son guide de plans, et le guide du moteur."""
+    from . import profils as _profils
+    nom = profil or _cfg.valeur("profil")
+    p = _profils._moteur.charger(nom)
+    moteur = ROOT_DIR / "publisher" / "videos" / "GUIDE_MONTAGE_AGENT.md"
+    carousel_guide = ROOT_DIR / "GUIDE_VISUELS_ET_PUBLICATIONS_CLAUDE_CODE.md"
     return {
-        "video_rules": video_rules,
-        "roger_style": roger_style,
-        "carousel_guide": carousel_guide[:6000],
+        "profil_nom": nom,
+        "profil": {k: v for k, v in p.items() if not k.startswith("_")},
+        "guide_profil": p.get("_guide", ""),
+        "video_rules": moteur.read_text(encoding="utf-8") if moteur.exists() else "",
+        "carousel_guide": carousel_guide.read_text(encoding="utf-8")[:6000] if carousel_guide.exists() else "",
     }
 
 
