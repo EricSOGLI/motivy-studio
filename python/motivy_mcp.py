@@ -1,0 +1,389 @@
+"""Serveur MCP (stdio JSON-RPC 2.0) pour piloter Motivy depuis Antigravity (Gemini) et Claude Code.
+
+Expose les 3 moteurs Motivy (Montage Vidéo, Visuels, Carrousels Panoramiques) ainsi que le Radar Discord.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+PYTHON_DIR = Path(__file__).resolve().parent
+if str(PYTHON_DIR) not in sys.path:
+    sys.path.insert(0, str(PYTHON_DIR))
+
+from motivy_local import workspace  # noqa: E402
+
+PROTOCOL_VERSION = "2024-11-05"
+SERVER_INFO = {"name": "motivy-mcp", "version": "1.0.0"}
+
+TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "motivy_list_projects",
+        "description": "Liste tous les projets de montage vidéo dans vidéos/ avec l'état de chaque étape (voix, transcription, plan, plans, musique, calque, assemblage, contrôle).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "motivy_get_project",
+        "description": "Retourne la configuration complète (projet.json), scenes.py et les statuts d'un projet vidéo donné.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"slug": {"type": "string", "description": "Nom du dossier projet dans vidéos/"}},
+            "required": ["slug"],
+        },
+    },
+    {
+        "name": "motivy_create_video_project",
+        "description": "Crée un nouveau projet de montage vidéo Motivy (style 'roger_style', 'rural' 16:9 ou 'vlog') à partir des vidéos, photos, voix off et musique locales.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Titre du projet"},
+                "video_paths": {"type": "array", "items": {"type": "string"}, "description": "Chemins absolus des vidéos filmées sur le PC"},
+                "plage": {"type": "array", "items": {"type": "number"}, "description": "[début, fin] en secondes : quand une prise contient plusieurs vidéos (un projet par sujet, même rush)"},
+                "style_mode": {"type": "string", "enum": ["motion_roger", "roger_style", "rural", "vlog"], "default": "motion_roger",
+                               "description": "motion_roger = moteur VALIDÉ de Roger (reprises, mots derrière la tête, emojis, icônes, captures web). Suivre publisher/videos/GUIDE_MONTAGE_AGENT.md."},
+                "sfx_level": {"type": "string", "enum": ["sobre", "equilibre", "dynamique"], "default": "sobre"},
+                "format": {"type": "string", "enum": ["9:16", "16:9"], "default": "9:16"},
+                "script": {"type": "string", "description": "Script parlé de référence"},
+                "palette": {"type": "string", "enum": ["orange", "roger", "codebox"], "default": "orange"},
+                "look": {"type": "string", "enum": ["cinema", "net", "film", "sombre", "lumineux", "naturel"], "default": "cinema"},
+                "photo_paths": {"type": "array", "items": {"type": "string"}},
+                "voiceover_path": {"type": "string"},
+                "music_path": {"type": "string"},
+                "slug": {"type": "string", "description": "Slug optionnel du dossier"},
+            },
+            "required": ["name"],
+        },
+    },
+    {
+        "name": "motivy_run_video_steps",
+        "description": "Lance des étapes. Mode motion_roger : analyse (voix, phrases, transcription, reprises), rendu (contrôle des règles + montage), verification, miniature. Autres modes : étapes du pipeline video_engine (voix, transcription, plan, plans, musique, calque, assemblage, controle, apercu). Peut attendre quelques secondes ou rendre un job_id suivi par motivy_job_status.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string"},
+                "steps": {"type": "array", "items": {"type": "string"}, "description": "Liste d'étapes à exécuter (vide = toutes)"},
+                "redo": {"type": "array", "items": {"type": "string"}, "description": "Étapes à recalculer même si déjà présentes"},
+                "wait_seconds": {"type": "number", "default": 5.0, "description": "Secondes à attendre avant de retourner le statut"},
+            },
+            "required": ["slug"],
+        },
+    },
+    {
+        "name": "motivy_job_status",
+        "description": "Consulte la progression et les derniers logs d'un job vidéo lancé via motivy_run_video_steps.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"job_id": {"type": "string"}},
+            "required": ["job_id"],
+        },
+    },
+    {
+        "name": "motivy_get_transcript",
+        "description": "Lit le script de référence, les mots horodatés de chaque prise (transcript_*.json) et plan.json pour préparer les coupes (blocks/exclude) et les habillages scenes.py.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"slug": {"type": "string"}},
+            "required": ["slug"],
+        },
+    },
+    {
+        "name": "motivy_update_video_config",
+        "description": "Met à jour le projet. Mode motion_roger : patch du projet moteur (publisher/videos/projets/<slug>.json) avec les clés script, parties (évènements du plan), medias, face {supprimer, miroir, visage, corrections}. Autres modes : projet.json (blocks, exclude, fix, look, palette, blur, music, script, cams, cam_order).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string"},
+                "patch": {"type": "object", "description": "Clés de projet.json à modifier"},
+            },
+            "required": ["slug", "patch"],
+        },
+    },
+    {
+        "name": "motivy_write_scenes",
+        "description": "Écrit scenes.py (et optionnellement scenes.css) pour un projet vidéo et valide immédiatement à sec avec Overlay.run_scenes() si plan.json existe.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string"},
+                "scenes_code": {"type": "string", "description": "Contenu Python complet de scenes.py"},
+                "scenes_css": {"type": "string", "description": "CSS optionnel pour scenes.css"},
+                "dry_run": {"type": "boolean", "default": True},
+            },
+            "required": ["slug", "scenes_code"],
+        },
+    },
+    {
+        "name": "motivy_list_assets",
+        "description": "Liste les photos détourées (images/detoures/), styles visuels, gabarits, formats, palettes vidéo et thèmes de carrousels.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "motivy_render_visual",
+        "description": "Génère un visuel de publication PNG haute résolution via graphic_engine.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "description": "Titre (accepte **gras**, ==surligné==, __accent__)"},
+                "subtitle": {"type": "string", "default": ""},
+                "style_slug": {"type": "string", "default": "amber_studio"},
+                "platform": {"type": "string", "enum": ["portrait_post", "square_post", "story_vertical"], "default": "portrait_post"},
+                "layout": {"type": "string", "enum": ["classic", "hook", "features", "split", "editorial"], "default": "classic"},
+                "cards": {"type": "array", "items": {"type": "string"}},
+                "bubbles": {"type": "array", "items": {"type": "string"}},
+                "accent_color": {"type": "string"},
+                "avatar_path": {"type": "string", "description": "Nom de fichier dans images/ ou images/detoures/"},
+                "series": {"type": "string"},
+                "series_number": {"type": "integer"},
+                "qr": {"type": "boolean", "default": False},
+            },
+            "required": ["title"],
+        },
+    },
+    {
+        "name": "motivy_render_carousel",
+        "description": "Génère un carrousel panoramique continu (slides PNG 1080x1350 + PDF LinkedIn) via carousel_panorama.py.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec": {
+                    "type": "object",
+                    "description": "Spécification JSON du carrousel : {nav: [...], theme: 'vert|nuit|anthracite|brun|bordeaux|ardoise', handle: 'monsite.com', slides: [{tab, head, body, photo, photo_x, photo_h, cta}]}",
+                },
+                "prefix": {"type": "string", "description": "Préfixe de nommage des fichiers générés"},
+            },
+            "required": ["spec"],
+        },
+    },
+    {
+        "name": "motivy_get_radar_alerts",
+        "description": "Récupère les dernières alertes et scripts générés par Motivy Radar.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"limit": {"type": "integer", "default": 10}},
+        },
+    },
+    {
+        "name": "motivy_get_rules",
+        "description": "Lit les règles de montage vidéo (vidéos/CLAUDE.md) et le guide des carrousels panoramiques de Roger.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "motivy_render_contact_sheet",
+        "description": "Génère une planche contact ffmpeg (tile 4x3) du rendu vidéo final (ou de aroll.mp4) et la renvoie en image pour contrôle visuel.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string"},
+                "source": {"type": "string", "enum": ["auto", "final", "aroll"], "default": "auto"},
+            },
+            "required": ["slug"],
+        },
+    },
+    {
+        "name": "motivy_delete_project",
+        "description": "Supprime un dossier projet dans vidéos/ (ex. projet de test).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"slug": {"type": "string"}},
+            "required": ["slug"],
+        },
+    },
+    {
+        "name": "motivy_search_sfx",
+        "description": "Liste les bruitages locaux disponibles (media-use sfx) et recherche des bruitages gratuits CC0/CC-BY sur Openverse Audio.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "default": "", "description": "Mot-clé (ex: whoosh, click, glitch, crowd)"},
+                "limit": {"type": "integer", "default": 6},
+            },
+        },
+    },
+    {
+        "name": "motivy_download_sfx",
+        "description": "Télécharge un SFX trouvé sur Openverse directement dans la bibliothèque SFX utilisable par sfx() dans scenes.py.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "url": {"type": "string"},
+                "filename": {"type": "string"},
+                "attribution": {"type": "string", "default": ""},
+            },
+            "required": ["url", "filename"],
+        },
+    },
+    {
+        "name": "motivy_generate_sfx",
+        "description": "Génère un SFX réaliste localement avec Earshot (ex: 'soft wooden desk tap', 'subtle airy whoosh') directement dans la bibliothèque SFX utilisable par sfx() dans scenes.py.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "description": {"type": "string", "description": "Description en anglais du bruitage voulu (ou sound id)"},
+                "filename": {"type": "string", "default": "", "description": "Nom du fichier de sortie (ex: desk-tap.wav)"},
+                "dur": {"type": "number", "description": "Durée souhaitée en secondes (optionnelle)"},
+                "seed": {"type": "integer", "description": "Graine aléatoire pour varier la prise (optionnelle)"},
+                "sound": {"type": "string", "default": "", "description": "ID explicite du catalogue Earshot (optionnel)"},
+            },
+            "required": ["description"],
+        },
+    },
+    {
+        "name": "motivy_inspect_audio",
+        "description": "Mesure les métriques audio (LUFS, crête dBFS, enveloppe, spectre, durée) d'un SFX, d'une voix off ou d'un rendu MP4 avec Earshot measure.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "audio_path": {"type": "string", "description": "Chemin absolu du fichier audio ou vidéo"},
+            },
+            "required": ["audio_path"],
+        },
+    },
+]
+
+
+def dispatch_tool(name: str, args: dict[str, Any]) -> Any:
+    if name == "motivy_list_projects":
+        return workspace.list_projects()
+    if name == "motivy_get_project":
+        return workspace.get_project(args["slug"])
+    if name == "motivy_create_video_project":
+        return workspace.create_video_project(
+            name=args["name"],
+            video_paths=args.get("video_paths", []),
+            fmt=args.get("format", "9:16"),
+            script=args.get("script", ""),
+            palette=args.get("palette", "orange"),
+            look=args.get("look", "cinema"),
+            slug=args.get("slug"),
+            style_mode=args.get("style_mode", "motion_roger"),
+            plage=args.get("plage"),
+            sfx_level=args.get("sfx_level", "sobre"),
+            photo_paths=args.get("photo_paths"),
+            voiceover_path=args.get("voiceover_path"),
+            music_path=args.get("music_path"),
+        )
+    if name == "motivy_run_video_steps":
+        return workspace.start_video_job(
+            slug=args["slug"],
+            steps=args.get("steps"),
+            redo=args.get("redo"),
+            wait_seconds=float(args.get("wait_seconds", 5.0)),
+        )
+    if name == "motivy_job_status":
+        return workspace.get_job(args["job_id"])
+    if name == "motivy_get_transcript":
+        return workspace.get_transcript(args["slug"])
+    if name == "motivy_update_video_config":
+        return workspace.update_video_config(args["slug"], args["patch"])
+    if name == "motivy_write_scenes":
+        return workspace.write_scenes(
+            slug=args["slug"],
+            scenes_code=args["scenes_code"],
+            scenes_css=args.get("scenes_css"),
+            dry_run=bool(args.get("dry_run", True)),
+        )
+    if name == "motivy_list_assets":
+        return workspace.list_assets()
+    if name == "motivy_render_visual":
+        return workspace.render_visual(**args)
+    if name == "motivy_render_carousel":
+        return workspace.render_carousel(args["spec"], args.get("prefix"))
+    if name == "motivy_get_radar_alerts":
+        return workspace.get_radar_alerts(int(args.get("limit", 10)))
+    if name == "motivy_get_rules":
+        return workspace.get_rules()
+    if name == "motivy_render_contact_sheet":
+        return workspace.render_contact_sheet(args["slug"], args.get("source", "auto"))
+    if name == "motivy_delete_project":
+        return workspace.delete_project(args["slug"])
+    if name == "motivy_search_sfx":
+        return workspace.search_openverse_sfx(args.get("query", ""), int(args.get("limit", 6)))
+    if name == "motivy_download_sfx":
+        return workspace.download_openverse_sfx(args["url"], args["filename"], args.get("attribution", ""))
+    if name == "motivy_generate_sfx":
+        return workspace.generate_earshot_sfx(
+            description=args["description"],
+            filename=args.get("filename", ""),
+            dur=args.get("dur"),
+            seed=args.get("seed"),
+            sound=args.get("sound", ""),
+        )
+    if name == "motivy_inspect_audio":
+        return workspace.inspect_audio_earshot(args["audio_path"])
+    raise ValueError(f"Outil inconnu : {name}")
+
+
+def handle_message(msg: dict[str, Any]) -> dict[str, Any] | None:
+    method = msg.get("method")
+    req_id = msg.get("id")
+    params = msg.get("params") or {}
+
+    if method == "notifications/initialized" or req_id is None:
+        return None
+
+    try:
+        if method == "initialize":
+            result = {
+                "protocolVersion": params.get("protocolVersion") or PROTOCOL_VERSION,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": SERVER_INFO,
+            }
+        elif method == "ping":
+            result = {}
+        elif method == "tools/list":
+            result = {"tools": TOOLS}
+        elif method == "tools/call":
+            tool_name = params.get("name", "")
+            tool_args = params.get("arguments") or {}
+            try:
+                out = dispatch_tool(tool_name, tool_args)
+                content: list[dict[str, Any]] = [
+                    {"type": "text", "text": json.dumps(out, ensure_ascii=False, indent=2)}
+                ]
+                img_path = None
+                if isinstance(out, dict):
+                    img_path = out.get("preview_path") or out.get("file_path")
+                if img_path and tool_name in {"motivy_render_visual", "motivy_render_carousel", "motivy_render_contact_sheet"}:
+                    b64 = workspace.encode_preview_image_b64(img_path)
+                    if b64:
+                        content.append({"type": "image", "data": b64, "mimeType": "image/jpeg"})
+                result = {"content": content, "isError": False}
+            except Exception as exc:
+                result = {
+                    "content": [{"type": "text", "text": f"Erreur {tool_name} : {exc}"}],
+                    "isError": True,
+                }
+        else:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
+        return {"jsonrpc": "2.0", "id": req_id, "result": result}
+    except Exception as exc:
+        return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32603, "message": str(exc)}}
+
+
+def main() -> None:
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except json.JSONDecodeError as exc:
+            resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}}
+            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
+            continue
+
+        resp = handle_message(msg)
+        if resp is not None:
+            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,380 @@
+"""API HTTP locale (FastAPI) pour l'application Desktop Motivy."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from . import workspace
+
+app = FastAPI(title="Motivy Desktop Local Engine", version="1.0.0")
+
+# Jeton secret : sans lui, n'importe quel site ouvert dans le navigateur pourrait piloter ce serveur
+# (CORS ouvert) et faire exécuter du code (scenes.py). Écrit dans ~/.motivy/api_token, lu par l'app et le MCP.
+import secrets as _secrets
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+API_TOKEN = _secrets.token_urlsafe(32)
+workspace.TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+workspace.TOKEN_FILE.write_text(API_TOKEN, encoding="utf-8")
+
+
+@app.middleware("http")
+async def _verifie_jeton(request: Request, call_next):
+    if request.url.path.startswith("/api/") and request.method != "OPTIONS":
+        jeton = request.headers.get("x-motivy-token") or request.query_params.get("token")
+        if not jeton or not _secrets.compare_digest(jeton, API_TOKEN):
+            return JSONResponse({"detail": "Jeton Motivy manquant ou invalide."}, status_code=403)
+    return await call_next(request)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class CreateProjectPayload(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    video_paths: list[str] = Field(default_factory=list)
+    format: str = Field("9:16", pattern=r"^(9:16|16:9)$")
+    script: str = ""
+    palette: str = "orange"
+    look: str = "cinema"
+    slug: str | None = None
+    plage: list[float] | None = None  # [début, fin] : une prise qui contient plusieurs vidéos
+    style_mode: str = Field("motion_roger", pattern=r"^(motion_roger|roger_style|rural|vlog)$")
+    sfx_level: str = Field("sobre", pattern=r"^(sobre|equilibre|dynamique)$")
+    photo_paths: list[str] | None = None
+    voiceover_path: str | None = None
+    music_path: str | None = None
+
+
+class DownloadSfxPayload(BaseModel):
+    url: str
+    filename: str
+    attribution: str = ""
+
+
+class GenerateSfxPayload(BaseModel):
+    description: str
+    filename: str = ""
+    dur: float | None = None
+    seed: int | None = None
+    sound: str = ""
+
+
+class UpdateProjectPayload(BaseModel):
+    patch: dict[str, Any]
+
+
+class RunStepsPayload(BaseModel):
+    steps: list[str] | None = None
+    redo: list[str] | None = None
+
+
+class WriteScenesPayload(BaseModel):
+    scenes_code: str
+    scenes_css: str | None = None
+    dry_run: bool = True
+
+
+class RenderVisualPayload(BaseModel):
+    title: str = Field(..., min_length=1, max_length=160)
+    subtitle: str = ""
+    style_slug: str = "amber_studio"
+    platform: str = "portrait_post"
+    layout: str = "classic"
+    cards: list[str] | None = None
+    bubbles: list[str] | None = None
+    accent_color: str | None = None
+    avatar_path: str | None = None
+    series: str | None = None
+    series_number: int | None = None
+    brand_name: str = ""
+    brand_title: str = ""
+    signature: str = ""
+    qr: bool = False
+    outline: str | None = "marker"
+
+
+class RenderCarouselPayload(BaseModel):
+    spec: dict[str, Any]
+    prefix: str | None = None
+
+
+class NotifyPayload(BaseModel):
+    type: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class ProbePayload(BaseModel):
+    path: str
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "service": "motivy-desktop-engine"}
+
+
+@app.get("/api/desktop/overview")
+def api_overview():
+    return workspace.get_overview()
+
+
+@app.get("/api/desktop/diagnostics")
+def api_diagnostics():
+    return workspace.get_diagnostics()
+
+
+@app.post("/api/desktop/probe")
+def api_probe(body: ProbePayload):
+    try:
+        return workspace.probe_local_video(body.path)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.post("/api/desktop/notify")
+def api_notify(body: NotifyPayload):
+    workspace.emit_event(body.type, body.payload, forward_http=False)
+    return {"ok": True}
+
+
+@app.get("/api/desktop/events")
+def api_events(since: int = 0):
+    def _stream():
+        seq = since
+        while True:
+            events = workspace.wait_events(seq, timeout=15.0)
+            if events:
+                for ev in events:
+                    seq = max(seq, ev["seq"])
+                    yield f"data: {__import__('json').dumps(ev)}\n\n"
+            else:
+                yield ": keepalive\n\n"
+
+    return StreamingResponse(_stream(), media_type="text/event-stream")
+
+
+@app.get("/api/desktop/assets")
+def api_assets():
+    return workspace.list_assets()
+
+
+@app.get("/api/desktop/history")
+def api_history():
+    return workspace.list_history()
+
+
+@app.get("/api/desktop/projects")
+def api_list_projects():
+    return workspace.list_projects()
+
+
+@app.post("/api/desktop/projects")
+def api_create_project(payload: CreateProjectPayload):
+    try:
+        return workspace.create_video_project(
+            name=payload.name,
+            video_paths=payload.video_paths,
+            fmt=payload.format,
+            script=payload.script,
+            palette=payload.palette,
+            look=payload.look,
+            slug=payload.slug,
+            plage=payload.plage,
+            style_mode=payload.style_mode,
+            sfx_level=payload.sfx_level,
+            photo_paths=payload.photo_paths,
+            voiceover_path=payload.voiceover_path,
+            music_path=payload.music_path,
+        )
+    except Exception as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/desktop/sfx")
+def api_list_or_search_sfx(q: str = ""):
+    if q.strip():
+        return workspace.search_openverse_sfx(q)
+    return {"local": workspace.list_local_sfx(), "openverse": []}
+
+
+@app.post("/api/desktop/sfx/download")
+def api_download_sfx(payload: DownloadSfxPayload):
+    try:
+        return workspace.download_openverse_sfx(payload.url, payload.filename, payload.attribution)
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.post("/api/desktop/sfx/generate")
+def api_generate_sfx(payload: GenerateSfxPayload):
+    try:
+        return workspace.generate_earshot_sfx(
+            description=payload.description,
+            filename=payload.filename,
+            dur=payload.dur,
+            seed=payload.seed,
+            sound=payload.sound,
+        )
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.get("/api/desktop/audio/measure")
+def api_measure_audio(path: str = Query(...)):
+    try:
+        return workspace.inspect_audio_earshot(path)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.get("/api/desktop/projects/{slug}")
+def api_get_project(slug: str):
+    try:
+        return workspace.get_project(slug)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.patch("/api/desktop/projects/{slug}")
+def api_update_project(slug: str, payload: UpdateProjectPayload):
+    try:
+        return workspace.update_video_config(slug, payload.patch)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/desktop/projects/{slug}/transcript")
+def api_get_transcript(slug: str):
+    try:
+        return workspace.get_transcript(slug)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/desktop/projects/{slug}/scenes")
+def api_write_scenes(slug: str, payload: WriteScenesPayload):
+    try:
+        return workspace.write_scenes(slug, payload.scenes_code, payload.scenes_css, payload.dry_run)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.post("/api/desktop/projects/{slug}/run")
+def api_run_steps(slug: str, payload: RunStepsPayload):
+    try:
+        return workspace.start_video_job(slug, payload.steps, payload.redo)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/desktop/projects/{slug}/contact-sheet")
+def api_contact_sheet(slug: str):
+    try:
+        return workspace.render_contact_sheet(slug)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.post("/api/desktop/projects/{slug}/hyperframes-preview")
+def api_hf_preview(slug: str):
+    try:
+        return workspace.launch_hyperframes_preview(slug)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.delete("/api/desktop/projects/{slug}")
+def api_delete_project(slug: str):
+    try:
+        return workspace.delete_project(slug)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/desktop/jobs")
+def api_list_jobs(slug: str | None = None):
+    return workspace.list_jobs(slug)
+
+
+@app.get("/api/desktop/jobs/{job_id}")
+def api_get_job(job_id: str):
+    try:
+        return workspace.get_job(job_id)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/desktop/visuals")
+def api_render_visual(payload: RenderVisualPayload):
+    try:
+        return workspace.render_visual(**payload.model_dump())
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.post("/api/desktop/carousels")
+def api_render_carousel(payload: RenderCarouselPayload):
+    try:
+        return workspace.render_carousel(payload.spec, payload.prefix)
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+
+@app.get("/api/desktop/radar")
+def api_radar(limit: int = Query(12, ge=1, le=30)):
+    try:
+        return workspace.get_radar_alerts(limit)
+    except Exception as e:
+        raise HTTPException(502, str(e))
+
+
+@app.post("/api/desktop/recepteur")
+def api_start_recepteur():
+    try:
+        return workspace.start_recepteur()
+    except Exception as e:
+        raise HTTPException(500, str(e))
+
+
+@app.delete("/api/desktop/recepteur")
+def api_stop_recepteur():
+    return workspace.stop_recepteur()
+
+
+@app.get("/api/desktop/file")
+def api_file(path: str):
+    target = Path(path)
+    if not target.exists() or not target.is_file():
+        raise HTTPException(404, "Fichier introuvable")
+    if not workspace.is_allowed_workspace_file(target):
+        raise HTTPException(403, "Chemin hors du workspace Motivy")
+    return FileResponse(target)

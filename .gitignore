@@ -1,0 +1,46 @@
+# Dépendances
+node_modules/
+laravel/vendor/
+python/venv/
+python/__pycache__/
+**/__pycache__/
+
+# Secrets
+.env
+!.env.example
+
+# Générés
+frontend/dist/
+python/outputs/
+python/clips_work/
+python/assets/custom_avatar_*
+laravel/storage/*.key
+laravel/.phpunit.result.cache
+laravel/public/hot
+
+# Photos personnelles sources (la photothèque est stockée sur le serveur)
+images/
+
+# Photothèque (stockée sur le serveur, jamais versionnée)
+python/assets/photos/
+tts-venv/
+python/music/
+
+# Fichiers de travail vidéo volumineux
+/vidéos/
+/videos/
+# rendus, rushes et caches du moteur de montage (le CODE de publisher/videos est versionné)
+publisher/publications_ready/
+publisher/videos/**/work/
+__pycache__/
+carrousel_*/
+publisher/carousels/_desktop/
+laravel/storage/app/temp/
+/*.png
+
+# QR du récepteur iPhone (contient le code secret du lien)
+publisher/videos/recevoir_qr.png
+
+# Configuration et données personnelles
+.motivy/
+*.tok

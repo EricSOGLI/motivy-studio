@@ -1,0 +1,42 @@
+{
+  "travail": "vidéos/_modele/work",
+  "sortie": "vidéos/_modele/rendus/_modele.mp4",
+  "palette": "roger",
+  "calque": "parole_overlay.html",
+  "sous_titres": "cou",
+  "voix_filtre": "pro",
+  "transcription": "local",
+  "sons": "externe",
+  "face": {
+    "miroir": false,
+    "seuil_db": "auto",
+    "vitesse": 1.0,
+    "zoom": [
+      1.12,
+      1.26
+    ],
+    "visage": [
+      540,
+      800
+    ],
+    "pause_min": 0.2,
+    "garde": [
+      0.12,
+      0.24
+    ],
+    "transcription": "local",
+    "source": "",
+    "flou_fond": "auto"
+  },
+  "parties": [
+    {
+      "face": [
+        0,
+        0
+      ],
+      "evenements": []
+    }
+  ],
+  "medias": {},
+  "script": ""
+}

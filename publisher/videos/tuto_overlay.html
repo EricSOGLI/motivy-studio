@@ -1,0 +1,122 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:G;src:url(__FONTS__/Inter.woff2) format('woff2');font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:G;color:#fff}
+.hide{display:none!important}
+#head{position:absolute;left:0;top:0;width:1080px;height:510px}
+#num{position:absolute;left:64px;top:140px;font:900 230px/1 G;color:var(--b);letter-spacing:-.06em}
+#ttl{position:absolute;left:250px;top:192px;right:40px;font:800 64px/1.02 G;letter-spacing:-.03em}
+#sub{position:absolute;left:252px;top:272px;right:40px;font:400 34px/1.2 G;color:rgba(255,255,255,.72)}
+#act{position:absolute;left:250px;top:345px;background:var(--b);color:#fff;font:700 36px/1 G;padding:16px 24px;border-radius:999px;white-space:nowrap}
+#info{position:absolute;left:250px;top:425px;background:#fff;color:#0B0F1A;font:600 28px/1 G;padding:12px 20px;border-radius:999px;white-space:nowrap}
+.ring{position:absolute;border:7px solid var(--b);border-radius:999px;box-shadow:0 0 0 6px rgba(255,90,31,.25),0 0 30px rgba(255,90,31,.6)}
+.dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 6px rgba(255,90,31,.55)}
+#cap{position:absolute;left:90px;right:150px;top:1400px;text-align:center;font:700 58px/1.18 G;letter-spacing:-.015em;
+  text-shadow:0 2px 4px rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.45)}
+.com{position:absolute;left:70px;right:70px;top:190px}
+.com .lab{font:700 24px G;letter-spacing:.1em;color:#fff;background:var(--b);display:inline-block;padding:6px 12px;margin-bottom:14px}
+.com img{display:block;width:100%;border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.tt{position:absolute;left:70px;right:150px;top:210px}
+.tt b{display:block;font:800 76px/1 G;letter-spacing:-.03em;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+.tt span{display:block;margin-top:14px;font:500 38px/1.25 G;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.tt b em{font-style:normal;color:var(--b)}
+.cta{position:absolute;left:50%;top:230px;display:flex;align-items:center;gap:16px;background:#fff;color:#0B0F1A;padding:20px 32px;border-radius:999px;font:700 38px/1 G;white-space:nowrap;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.fin{position:absolute;inset:0}
+.fin .mq{position:absolute;left:0;right:0;top:620px;display:flex;justify-content:center;align-items:center;gap:30px;font:800 104px/1 G;letter-spacing:-.04em}
+.fin .url{position:absolute;left:0;right:0;top:800px;text-align:center;font:600 38px G;color:var(--b)}
+.fin .pills{position:absolute;left:0;right:0;top:900px;display:flex;justify-content:center;gap:16px}
+.fin .pills span{display:flex;align-items:center;gap:10px;border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:14px 22px;font:500 30px/1 G}
+.fin .pills svg{width:30px;height:30px;stroke:var(--b)}
+.fin .leg{position:absolute;left:0;right:0;top:1040px;text-align:center;font:24px G;color:rgba(255,255,255,.5)}
+/* illustrations animées (traits qui se dessinent, pas de texte penché) */
+.il{position:absolute;inset:0;background:radial-gradient(900px 900px at 80% 10%,rgba(255,90,31,.22),transparent 70%),#0B0F1A}
+.il svg.sc{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.il .draw{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.il .acc{stroke:var(--b)}
+.il .pill{position:absolute;left:50%;display:flex;align-items:center;gap:14px;transform:translateX(-50%);background:#fff;color:#0B0F1A;font:700 40px/1 G;padding:18px 28px;border-radius:999px;white-space:nowrap}
+.il .pill svg{width:40px;height:40px}
+.il .url{position:absolute;left:250px;top:516px;font:600 30px/1 G;color:#0B0F1A}
+</style>
+<div id="root"></div>
+<script>
+const D=__DATA__;document.documentElement.style.setProperty('--b',D.brand);
+const R=document.getElementById('root'),ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();const n=d.firstChild;R.appendChild(n);return n};
+const LOGO=`<svg width="120" height="120" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#FF5A1F"/><g stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 26V18H26"/><path d="M46 26V18H38"/><path d="M18 38V46H26"/><path d="M46 38V46H38"/></g><circle cx="32" cy="32" r="3.5" fill="#fff"/></svg>`;
+const ICON=[`<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>`,
+ `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6M17 4l4 4M21 4l-4 4"/></svg>`,
+ `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>`];
+// scènes d'illustration : renvoient le HTML ; l'animation lit data-k (0..1) calé sur les repères
+const ILLUS={web_app:e=>`<div class="il hide">
+  <svg class="sc" viewBox="0 0 1080 1920">
+    <g class="s0"><rect class="draw" x="160" y="380" width="760" height="420" rx="34" pathLength="1"/>
+      <path class="draw" d="M160 470H920" pathLength="1"/><circle cx="210" cy="425" r="10" fill="#fff"/><circle cx="245" cy="425" r="10" fill="#fff"/><circle cx="280" cy="425" r="10" fill="#fff"/>
+      <rect x="230" y="500" width="620" height="64" rx="32" fill="#fff" class="fillin"/>
+      <rect x="230" y="610" width="380" height="26" rx="13" fill="rgba(255,255,255,.18)" class="fillin"/><rect x="230" y="660" width="520" height="26" rx="13" fill="rgba(255,255,255,.12)" class="fillin"/></g>
+    <g class="s1"><path class="draw acc" d="M540 830V990M490 945l50 50 50-50" pathLength="1"/></g>
+    <g class="s2"><rect class="draw" x="380" y="1030" width="320" height="560" rx="52" pathLength="1"/>
+      ${[0,1,2].map(r=>[0,1,2].map(c=>(r===2&&c===1)?'':`<rect x="${428+c*82}" y="${1100+r*92}" width="62" height="62" rx="16" fill="rgba(255,255,255,.16)" class="fillin"/>`).join('')).join('')}
+      <g class="appic" transform="translate(510 1284)"><rect x="-31" y="-31" width="62" height="62" rx="16" fill="#FF5A1F"/>
+        <g stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(-31 -31) scale(.97)"><path d="M18 26V18H26"/><path d="M46 26V18H38"/><path d="M18 38V46H26"/><path d="M46 38V46H38"/></g></g></g>
+  </svg>
+  <div class="url">${e.url||''}</div>
+  <div class="pill" style="top:1640px"><svg viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M3 3l18 18"/></svg>Sans passer par un store</div>
+</div>`};
+function animIllus(e,t){const r=e.reperes||[e.t0,e.t0+1,e.t0+2],n=e.n,k=i=>ease((t-r[i])/.6);
+  const sc=[[n.querySelector('.s0'),k(0)],[n.querySelector('.s1'),k(1)],[n.querySelector('.s2'),k(1)]];
+  sc.forEach(([g,v])=>{g.querySelectorAll('.draw').forEach(d=>{d.style.strokeDasharray=1;d.style.strokeDashoffset=1-v});g.querySelectorAll('.fillin').forEach(f=>f.style.opacity=v)});
+  n.querySelector('.url').style.opacity=k(0);
+  const a=n.querySelector('.appic'),b=ease((t-r[1]-.45)/.4),bo=b<1?1+.25*Math.sin(b*Math.PI):1;a.setAttribute('transform',`translate(510 1284) scale(${b*bo})`);
+  const pl=n.querySelector('.pill'),q=ease((t-r[2])/.35);pl.style.opacity=q;pl.style.transform=`translateX(-50%) translateY(${(1-q)*30}px)`;
+  return t<r[2]+.5||t-r[1]<1.2}
+const head=el(`<div id="head" class="hide"><div id="num"></div><div id="ttl"></div><div id="sub"></div><div id="act" class="hide"></div><div id="info" class="hide"></div></div>`);
+const num=head.querySelector('#num'),ttl=head.querySelector('#ttl'),sub=head.querySelector('#sub'),act=head.querySelector('#act'),info=head.querySelector('#info');
+// début réel de chaque étape (plusieurs écrans à la suite = une seule entrée animée)
+let lastN=null,lastEnd=-1;
+D.events.forEach(e=>{if(e.type!=='etape')return;e.start=(e.num===lastN&&Math.abs(e.t0-lastEnd)<.05)?D._s:e.t0;D._s=e.start;lastN=e.num;lastEnd=e.t1;
+  e.subStart=e.t0;});
+D.events.forEach(e=>{
+  if(e.type==='anneau'){e.n=el(`<div class="hide"><div class="ring"></div><div class="dot"></div></div>`)}
+  else if(e.type==='commentaire')e.n=el(`<div class="com hide"><div class="lab">${e.label||''}</div><img src="${e.src}"></div>`);
+  else if(e.type==='titre')e.n=el(`<div class="tt hide"><b>${e.titre}</b><span>${e.sous||''}</span></div>`);
+  else if(e.type==='cta')e.n=el(`<div class="cta hide">${e.texte}<svg width="40" height="40" viewBox="0 0 44 44"><path d="M22 6v28M10 22l12 13 12-13" fill="none" stroke="${D.brand}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`);
+  else if(e.type==='illus')e.n=el(ILLUS[e.scene](e));
+  else if(e.type==='fin')e.n=el(`<div class="fin hide"><div class="mq">${LOGO}<span>WhatMedia</span></div><div class="url">${e.url}</div>
+     <div class="pills">${(e.pastilles||[]).map((p,k)=>`<span>${ICON[k%3]}${p}</span>`).join('')}</div><div class="leg">${e.mention||''}</div></div>`);
+});
+const cap=el('<div id="cap" class="hide"></div>');
+function show(n,on){n.classList.toggle('hide',!on)}
+function seek(t){
+  const key=[];let anim=false;
+  // en-tête d'étape
+  const st=D.events.find(e=>e.type==='etape'&&t>=e.t0&&t<e.t1);
+  show(head,!!st);
+  if(st){num.textContent=st.num;ttl.textContent=st.titre;sub.textContent=st.sous||'';
+    const p=t-st.start,b=ease(p/.35);num.style.transform=`scale(${.6+.4*b})`;num.style.opacity=b;
+    ttl.style.opacity=ease((p-.1)/.3);ttl.style.transform=`translateX(${(1-ease((p-.1)/.35))*40}px)`;sub.style.opacity=ease((p-.2)/.3);
+    if(p<.6)anim=true;key.push('s'+st.num);
+    const a=D.events.find(e=>e.type==='anneau'&&e.texte&&t>=e.t0-.35&&t<e.t1);
+    show(act,!!a);if(a){act.textContent=a.texte;const q=ease((t-a.t0+.35)/.25);act.style.opacity=q;act.style.transform=`translateY(${(1-q)*14}px)`;if(q<1)anim=true;key.push('a'+a.t0)}
+    const ps=D.events.find(e=>e.type==='pastille'&&t>=e.t0&&t<e.t1);
+    show(info,!!ps);if(ps){info.textContent=ps.texte;const q=ease((t-ps.t0)/.25);info.style.opacity=q;if(q<1)anim=true;key.push('p'+ps.t0)}}
+  D.events.forEach((e,i)=>{
+    if(!e.n)return;const on=t>=e.t0&&t<e.t1;show(e.n,on);if(!on)return;const p=t-e.t0;
+    if(e.type==='anneau'){const r=e.n.querySelector('.ring'),d=e.n.querySelector('.dot');
+      const rw=e.w||120,rh=e.h||120,s=.7+.3*ease(p/.25)+.05*Math.sin(p*9);
+      Object.assign(r.style,{left:(e.x-rw/2)+'px',top:(e.y-rh/2)+'px',width:rw+'px',height:rh+'px',borderRadius:(e.w?'28px':'999px'),transform:`scale(${s})`,opacity:ease(p/.2)});
+      const tap=(e.t1-e.t0)-.35,q=p-tap;d.style.left=e.x+'px';d.style.top=e.y+'px';d.style.opacity=q>0?Math.max(0,1-q/.35):0;d.style.transform=`scale(${q>0?1+q*2:1})`;anim=true}
+    if(e.type==='commentaire'){const b=ease(p/.35);e.n.style.opacity=b;e.n.style.transform=`translateY(${(1-b)*-30}px) scale(${.94+.06*b})`;if(p<.4)anim=true;
+      const q=e.t1-t;if(q<.25){e.n.style.opacity=q/.25;anim=true}}
+    if(e.type==='titre'){const b=ease(p/.35);e.n.style.opacity=b;e.n.style.transform=`translateY(${(1-b)*24}px)`;if(p<.4)anim=true;const q=e.t1-t;if(q<.25){e.n.style.opacity=q/.25;anim=true}}
+    if(e.type==='cta'){const b=ease(p/.4);e.n.style.opacity=b;e.n.style.transform=`translateX(-50%) translateY(${(1-b)*40}px)`;e.n.querySelector('svg').style.transform=`translateY(${Math.sin(p*6)*5}px)`;anim=true}
+    if(e.type==='illus'){if(animIllus(e,t))anim=true}
+    if(e.type==='fin'){[['.mq',0],['.url',.2],['.pills',.35]].forEach(([c,dl])=>{const b=ease((p-dl)/.4),n=e.n.querySelector(c);n.style.opacity=b;n.style.transform=`translateY(${(1-b)*24}px)`});if(p<.8)anim=true}
+    key.push(i);
+  });
+  // sous-titres (face caméra seulement)
+  const c=D.caps.find(c=>t>=c.lt&&t<c.end);show(cap,!!c);
+  if(c){const full=c.rt!==null&&t>=c.rt;cap.textContent=c.l+(full&&c.r?' '+c.r:'');key.push('c'+c.lt+full)}
+  const k=key.join('|');if(!k)return '';return (anim?'~':'')+k;
+}
+</script>

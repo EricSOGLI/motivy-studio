@@ -1,0 +1,215 @@
+"""Tests pour motivy_mcp et motivy_local (FastAPI + workspace)."""
+from __future__ import annotations
+
+import os
+import tempfile as _tf
+os.environ.setdefault("MOTIVY_TOKEN_FILE", os.path.join(_tf.gettempdir(), "motivy_test_token"))  # ne pas écraser le jeton réel
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+PYTHON_DIR = Path(__file__).resolve().parent.parent
+if str(PYTHON_DIR) not in sys.path:
+    sys.path.insert(0, str(PYTHON_DIR))
+
+import motivy_mcp  # noqa: E402
+from motivy_local import server, workspace  # noqa: E402
+
+
+class MotivyLocalTests(unittest.TestCase):
+    def test_mcp_initialize_and_list_tools(self):
+        init_resp = motivy_mcp.handle_message({
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": "2024-11-05"},
+        })
+        self.assertEqual(init_resp["result"]["serverInfo"]["name"], "motivy-mcp")
+
+        list_resp = motivy_mcp.handle_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        names = [t["name"] for t in list_resp["result"]["tools"]]
+        self.assertIn("motivy_create_video_project", names)
+        self.assertIn("motivy_render_visual", names)
+        self.assertIn("motivy_render_carousel", names)
+        self.assertIn("motivy_get_radar_alerts", names)
+        self.assertIn("motivy_render_contact_sheet", names)
+        self.assertIn("motivy_get_rules", names)
+        self.assertIn("motivy_search_sfx", names)
+        self.assertIn("motivy_download_sfx", names)
+        self.assertIn("motivy_generate_sfx", names)
+        self.assertIn("motivy_inspect_audio", names)
+
+    def test_rules_and_local_sfx_list(self):
+        rules = workspace.get_rules()
+        self.assertIn("Roger Style", rules["roger_style"])
+        sfx = workspace.list_local_sfx()
+        self.assertGreater(len(sfx), 0)
+
+    def test_earshot_generate_and_measure_sfx(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_sfx = workspace.SFX_BUNDLED_DIR
+            try:
+                workspace.SFX_BUNDLED_DIR = Path(tmp)
+                gen = workspace.generate_earshot_sfx("soft wooden desk tap", filename="test-tap.wav")
+                self.assertEqual(gen["name"], "test-tap.wav")
+                self.assertTrue(Path(gen["path"]).exists())
+                listed = workspace.list_local_sfx()
+                self.assertEqual([x["name"] for x in listed], ["test-tap.wav"])
+                measured = workspace.inspect_audio_earshot(gen["path"])
+                self.assertIn("measurements", measured)
+            finally:
+                workspace.SFX_BUNDLED_DIR = orig_sfx
+
+    def test_motion_roger_branche_le_moteur_valide(self):
+        import subprocess
+        from motivy_local import motion
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_videos, orig_projets = workspace.VIDEOS_DIR, motion.PROJETS
+            try:
+                tmp_path = Path(tmp)
+                workspace.VIDEOS_DIR = tmp_path / "videos"
+                motion.PROJETS = tmp_path / "projets"
+                motion.PROJETS.mkdir()
+                rush = tmp_path / "rush.mp4"
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=108x192:d=2",
+                                "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "2", str(rush)], check=True)
+                proj = workspace.create_video_project(name="Test motion", video_paths=[str(rush)],
+                                                      style_mode="motion_roger", script="Bonjour.")
+                self.assertEqual(proj["style_mode"], "motion_roger")
+                self.assertFalse(any(proj["steps"].values()))
+                cfg = proj["config"]
+                self.assertEqual(cfg["palette"], "roger")
+                self.assertEqual(cfg["sous_titres"], "cou")
+                self.assertEqual(cfg["parties"][0]["face"][1], 2.0)
+                # les coupes et les évènements passent par update_video_config
+                workspace.update_video_config(proj["slug"], {"face": {"supprimer": [[0.1, 0.4]], "source": "x"},
+                                                             "parties": cfg["parties"]})
+                cfg2 = workspace.get_project(proj["slug"])["config"]
+                self.assertEqual(cfg2["face"]["supprimer"], [[0.1, 0.4]])
+                self.assertEqual(cfg2["face"]["source"], str(rush).replace("\\", "/"))  # clé non autorisée ignorée
+                # les étapes lancent bien le moteur validé
+                cmds = motion.commandes(workspace._project_dir(proj["slug"]), ["analyse", "rendu", "verification"])
+                textes = " ".join(" ".join(c) for _, c in cmds)
+                for outil in ("phrases.py", "reprises.py", "controle_regles.py", "tuto_vertical.py", "verif_livrable.py"):
+                    self.assertIn(outil, textes)
+                with self.assertRaises(ValueError):  # pas d'exécution de code arbitraire dans ce mode
+                    workspace.write_scenes(proj["slug"], "print('x')")
+            finally:
+                workspace.VIDEOS_DIR, motion.PROJETS = orig_videos, orig_projets
+
+    def test_rural_locks_16_9_and_vlog_accepts_media(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_videos = workspace.VIDEOS_DIR
+            try:
+                tmp_path = Path(tmp)
+                workspace.VIDEOS_DIR = tmp_path
+                photo = tmp_path / "event.jpg"
+                photo.write_bytes(b"jpg")
+                vo = tmp_path / "voix.mp3"
+                vo.write_bytes(b"mp3")
+                proj = workspace.create_video_project(
+                    name="Grok Day Test",
+                    video_paths=[],
+                    style_mode="vlog",
+                    photo_paths=[str(photo)],
+                    voiceover_path=str(vo),
+                )
+                self.assertEqual(proj["style_mode"], "vlog")
+                self.assertEqual(len(proj["assets_photos"]), 1)
+                self.assertIsNotNone(proj["voiceover_audio"])
+            finally:
+                workspace.VIDEOS_DIR = orig_videos
+
+    def test_mcp_returns_image_preview_on_visual_render(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_outputs = workspace.OUTPUTS_DIR
+            orig_history = workspace.HISTORY_FILE
+            import graphic_engine as ge
+            orig_ge_outputs = ge.OUTPUTS_DIR
+            try:
+                tmp_path = Path(tmp)
+                workspace.OUTPUTS_DIR = tmp_path
+                workspace.HISTORY_FILE = tmp_path / "history.json"
+                ge.OUTPUTS_DIR = tmp_path
+
+                resp = motivy_mcp.handle_message({
+                    "jsonrpc": "2.0",
+                    "id": 3,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "motivy_render_visual",
+                        "arguments": {"title": "Vision MCP", "platform": "square_post", "style_slug": "amber_studio"},
+                    },
+                })
+                content = resp["result"]["content"]
+                self.assertEqual(content[0]["type"], "text")
+                self.assertEqual(content[1]["type"], "image")
+                self.assertEqual(content[1]["mimeType"], "image/jpeg")
+            finally:
+                workspace.OUTPUTS_DIR = orig_outputs
+                workspace.HISTORY_FILE = orig_history
+                ge.OUTPUTS_DIR = orig_ge_outputs
+
+    def test_mcp_stdio_roundtrip_list_assets(self):
+        reqs = "\n".join([
+            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),
+            json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+            json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "motivy_list_assets", "arguments": {}}}),
+        ]) + "\n"
+        proc = subprocess.run(
+            [sys.executable, "-u", str(PYTHON_DIR / "motivy_mcp.py")],
+            input=reqs, capture_output=True, text=True, encoding="utf-8", check=True,
+        )
+        lines = [json.loads(l) for l in proc.stdout.strip().splitlines() if l.strip()]
+        self.assertEqual(len(lines), 2)
+        payload = json.loads(lines[1]["result"]["content"][0]["text"])
+        self.assertIn("portrait_post", payload["graphic_platforms"])
+        self.assertIn("orange", payload["video_palettes"])
+
+    def test_fastapi_endpoints_and_visual_render(self):
+        anonyme = TestClient(server.app)
+        self.assertEqual(anonyme.get("/health").json()["ok"], True)
+        # sans jeton : refusé (un site web ne doit pas pouvoir piloter le moteur local)
+        self.assertEqual(anonyme.get("/api/desktop/overview").status_code, 403)
+        self.assertEqual(anonyme.post("/api/desktop/notify", json={"type": "ping"}).status_code, 403)
+        client = TestClient(server.app, headers={"X-Motivy-Token": server.API_TOKEN})
+        self.assertEqual(client.post("/api/desktop/notify", json={"type": "ping"}).json()["ok"], True)
+        self.assertIn("counts", client.get("/api/desktop/overview").json())
+        self.assertIn("mcp_config_snippet", client.get("/api/desktop/diagnostics").json())
+
+        assets = client.get("/api/desktop/assets").json()
+        self.assertIn("amber_studio", assets["graphic_styles"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_outputs = workspace.OUTPUTS_DIR
+            orig_history = workspace.HISTORY_FILE
+            import graphic_engine as ge
+            orig_ge_outputs = ge.OUTPUTS_DIR
+            try:
+                tmp_path = Path(tmp)
+                workspace.OUTPUTS_DIR = tmp_path
+                workspace.HISTORY_FILE = tmp_path / "history.json"
+                ge.OUTPUTS_DIR = tmp_path
+
+                res = client.post("/api/desktop/visuals", json={
+                    "title": "Test **Desktop**",
+                    "subtitle": "Aperçu généré",
+                    "style_slug": "amber_studio",
+                    "platform": "square_post",
+                    "layout": "classic",
+                })
+                self.assertEqual(res.status_code, 200)
+                data = res.json()
+                self.assertTrue(Path(data["file_path"]).exists())
+            finally:
+                workspace.OUTPUTS_DIR = orig_outputs
+                workspace.HISTORY_FILE = orig_history
+                ge.OUTPUTS_DIR = orig_ge_outputs
+
+
+if __name__ == "__main__":
+    unittest.main()
