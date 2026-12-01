@@ -23,10 +23,10 @@ ICI = Path(__file__).resolve().parent
 EMOJI = re.compile('[\U0001F300-\U0001FAFF☀-➿⭐⭕⌀-⏿—]')
 ZONE = re.compile(r'/\* ===== ZONE AGENT : DEBUT =====(.*?)/\* ===== ZONE AGENT : FIN ===== \*/', re.S)
 NE_PAS_LIRE = ('de', 'a', 'emoji', 'lottie', 'media', 'icone', 'logo', 'reperes_mots', 'type', 'scene', 'media', 'medias', 'son', 'son_repere', 'source',
-               'points', 'etapes', 'max', 'depart', 'decimales', 'duree_compte', 'duree_trace', 'reflet', 'anneau', 'fort', 'taille', 'emojis', 'position')
+               'points', 'etapes', 'max', 'depart', 'decimales', 'duree_compte', 'duree_trace', 'reflet', 'anneau', 'fort', 'taille', 'emojis', 'position', 'icone3d', 'mots', 'caractere', 'jusqu_a')
 erreurs, avis = [], []
 cfg = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
-import profil as _pr  # noqa: E402  règles du créateur (profils/<nom>/profil.json)
+import profil as _pr  # noqa: E402  règles du créateur
 PROF = _pr.charger(cfg.get('profil'))
 REG = PROF['regles']
 html = (ICI / cfg.get('calque', 'parole_overlay.html')).read_text(encoding='utf-8')
@@ -48,17 +48,17 @@ for nom, txt in (('projet JSON', json.dumps(cfg, ensure_ascii=False)), ('zone ag
 # 3. réglages
 valide = cfg.get('palette_validee')
 if cfg.get('palette') not in (None, 'nb', 'profil', cfg.get('profil')) and not valide:
-    erreurs.append(f'palette « {cfg.get("palette")} » : les couleurs viennent du profil (ou « nb » pour du noir et blanc strict).')
+    erreurs.append(f'palette « {cfg.get("palette")} » : les couleurs viennent du profil (ou « nb »).')
 for k in ('couleur', 'accent', 'fond', 'sombre', 'halo'):
     if cfg.get(k) and not valide:
-        erreurs.append(f'"{k}" défini à la main ({cfg[k]}) : les couleurs se règlent dans le profil.')
+        erreurs.append(f'"{k}" défini à la main ({cfg[k]}) : interdit sans validation de le créateur.')
 if cfg.get('sous_titres', 'cote') not in ('cou', 'cote', 'deux_cotes'):
     erreurs.append('"sous_titres" doit être « cou », « cote » ou « deux_cotes » (style validé).')
 if cfg.get('voix_filtre') != 'pro':
     erreurs.append('"voix_filtre" doit être « pro ».')
 face = cfg.get('face', {})
 if max(face.get('zoom', [1.12, 1.26])) > REG['zoom_max']:
-    erreurs.append(f'zoom {face.get("zoom")} : pas de zoom rapproché (max {REG["zoom_max"]}, profil).')
+    erreurs.append(f'zoom {face.get("zoom")} : pas de zoom rapproché (max 1.26).')
 if face.get('seuil_db', -50) != 'auto' and face.get('seuil_db', -50) > -48:
     erreurs.append(f'seuil_db {face.get("seuil_db")} : trop haut, coupe les fins de mots (-50).')
 if any(p.get('punchs') for p in cfg.get('parties', [])):
@@ -134,7 +134,7 @@ for p in cfg.get('parties', []):
                 erreurs.append(f'derriere « {e.get("texte")} » : 2 lignes de 2 mots maximum (ex. "ZÉRO|STUDIO").')
         if e.get('scene') == 'objets':
             for it in e.get('items', []):
-                if not isinstance(it, dict) or 'icone' in it or 'logo' in it:
+                if not isinstance(it, dict) or 'icone' in it or 'logo' in it or 'icone3d' in it:  # icone3d : Fluent Emoji 3D, licence MIT
                     continue
                 m = cfg.get('medias', {}).get(it.get('media'), '')
                 if not str(m).endswith('_detoure.png'):
@@ -154,8 +154,22 @@ for p in cfg.get('parties', []):
                     erreurs.append(f'anim {m.name} : couleurs vives : relancer lottie_prendre.py avec --nb.')
                 if '"ty":5' in lt:
                     erreurs.append(f'anim {m.name} : contient du texte (souvent en anglais) : choisir une autre animation.')
+# 7 quater. illustrations réelles (choix de le créateur du 01/12/2026) : UNE seule scène blanche à icônes au trait par vidéo,
+# le reste en vrais plans (Mixkit, Pixabay, captures) et en emojis ou icônes 3D ; au moins 2 vrais plans par vidéo
+SCENES_ICONES_MAX, PLANS_REELS_MIN = REG.get('scenes_icones_max', 1), REG.get('plans_reels_min', 2)
+evs_tous = [e for p in cfg.get('parties', []) for e in p.get('evenements', [])]
+icones = [e for e in evs_tous if e.get('type') == 'maquette' and e.get('scene') == 'objets'
+          and any(isinstance(i, dict) and ('icone' in i or 'logo' in i) for i in e.get('items', []))]
+if len(icones) > SCENES_ICONES_MAX:
+    erreurs.append(f'{len(icones)} scènes blanches à icônes au trait ({", ".join(repr(e.get("titre", "")) for e in icones)}) : '
+                   f'{SCENES_ICONES_MAX} maximum. Remplacer les autres par de vrais plans (stock_pixabay.py, Mixkit, capture_web.py) '
+                   'ou des emojis animés / icônes 3D ("icone3d").')
+plans = [e for e in evs_tous if e.get('type') == 'plan']
+if cfg.get('face') and len(plans) < PLANS_REELS_MIN:
+    erreurs.append(f'{len(plans)} vrai(s) plan(s) : {PLANS_REELS_MIN} minimum par vidéo (plans vidéo Mixkit ou Pixabay en carte, '
+                   'captures de site en navigateur ou téléphone).')
 if nb_emoji > REG['emojis_max']:
-    erreurs.append(f'{nb_emoji} animations d’emojis : {REG["emojis_max"]} maximum (profil).')
+    erreurs.append(f'{nb_emoji} emojis : 3 maximum (pas envahissant).')
 for k, m in cfg.get('medias', {}).items():
     if not Path(m).exists():
         erreurs.append(f'média « {k} » introuvable : {m} (lancer depuis la racine du dépôt).')
@@ -183,11 +197,11 @@ if tr.exists():
                 avis.append(f'repère introuvable pour {e.get("scene") or e["type"]} : « {e["de"]} » / « {e.get("a")} ».')
                 continue
             if t1 - t0 > REG['habillage_max_s'] + 0.5:
-                erreurs.append(f'{e.get("scene") or e["type"]} « {e["de"]} » dure {t1 - t0:.1f} s : {REG["habillage_max_s"]} s maximum, le créateur doit revenir à l’écran.')
+                erreurs.append(f'{e.get("scene") or e["type"]} « {e["de"]} » dure {t1 - t0:.1f} s : 10 s maximum, le créateur doit revenir à l’écran.')
             couvert += max(0, t1 - t0)
     total = W[-1]['end'] - W[0]['start']
     if total and couvert / total > REG['habillage_max_part']:
-        erreurs.append(f'habillages plein écran : {couvert / total:.0%} de la durée (max {REG["habillage_max_part"]:.0%}). Garder le créateur face caméra entre les maquettes.')
+        erreurs.append(f'habillages plein écran : {couvert / total:.0%} de la durée (max 50 %). Garder le créateur face caméra entre les maquettes.')
 
 for a in avis:
     print('AVIS   ', a)

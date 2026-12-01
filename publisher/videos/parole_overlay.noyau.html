@@ -77,6 +77,24 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font
 .tg .sw{flex:none;width:104px;height:58px;border-radius:999px;background:rgba(255,255,255,.16);position:relative}
 .tg .sw i{position:absolute;top:6px;left:6px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .tg .tx{flex:1}
+/* ===== « à éviter » : une page qui défile, pleine de l'excès (ex. tirets cadratins), puis l'icône « interdit » 3D ===== */
+.pgx{position:absolute;left:90px;right:90px;top:430px;height:980px;border-radius:34px;background:#fff;overflow:hidden;
+  box-shadow:0 50px 120px rgba(0,0,0,.55)}
+.pgx .bar{position:relative;z-index:2;height:70px;background:#eceae8;display:flex;align-items:center;gap:12px;padding:0 26px}
+.pgx .bar i{width:18px;height:18px;border-radius:50%;background:#c9c5c2}
+.pgx .txt{position:absolute;left:56px;right:56px;top:120px;font:500 40px/1.55 G;color:#2a2523}
+.pgx .txt .sep{color:var(--b);font-weight:800}
+.pgx .voile{position:absolute;inset:0;background:rgba(10,10,10,0);pointer-events:none}
+.ban3d{position:absolute;left:50%;top:640px;width:560px;height:560px;margin-left:-280px;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55))}
+/* ===== liste à points cachés, dévoilés un par un (à capturer à la fin) ===== */
+.lp{position:absolute;left:70px;right:70px;top:400px}
+.lp .r{display:flex;align-items:center;gap:26px;height:104px;border-bottom:2px solid rgba(255,255,255,.08);position:relative}
+.lp .n{flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font:800 32px G;background:rgba(255,255,255,.1);color:rgba(255,255,255,.55)}
+.lp .r.on .n{background:var(--b);color:#fff}
+.lp .x{flex:1;position:relative;font:700 40px/1.1 G;color:#fff;white-space:nowrap;overflow:hidden}
+.lp .cache{position:absolute;left:92px;top:34px;height:36px;border-radius:18px;background:rgba(255,255,255,.14)}
+.lp .surl{position:absolute;left:84px;right:0;top:12px;bottom:12px;border-radius:16px;background:rgba(135,35,35,.45);transform-origin:left}
 .pillk{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--b);color:var(--c);font:800 40px/1 G;padding:22px 34px;border-radius:999px;white-space:nowrap}
 .cell{display:grid;grid-template-columns:1.3fr 1fr;border-bottom:1.5px solid rgba(21,13,12,.08)}
 .cell div{padding:24px 30px;font:600 36px G}
@@ -371,6 +389,18 @@ const SC={
    <div class="tag">${e.tag||''}</div><div class="h">${e.titre||''}</div>
    <div class="vg" style="top:470px;padding:20px 0"><div class="sh"></div>${it.map(x=>`<div class="tg"><div class="tx">${x.t||x}</div><div class="sw"><i></i></div></div>`).join('')}</div>
    ${e.pill?`<div class="pillk" style="top:1480px">${e.pill}</div>`:''}</div>`},
+ interdit:e=>{const mots=e.mots||['Une idée','un outil','une méthode','un exemple','une astuce','un conseil','une étape','une règle'],
+   sep=String.fromCharCode(parseInt(e.caractere||'2014',16)),txt=Array.from({length:7},(_,k)=>mots.map(m=>m).join(` <span class="sep">${sep}</span> `)).join(` <span class="sep">${sep}</span> `);
+   return `<div class="mq dk hide"><div class="rais"></div><div class="orb" style="right:-220px;top:-80px"></div>
+   <div class="tag">${e.tag||''}</div><div class="h">${e.titre||''}</div>
+   <div class="pgx"><div class="bar"><i></i><i></i><i></i></div><div class="txt">${txt}</div><div class="voile"></div></div>
+   ${e.src3d?`<img class="ban3d" src="${e.src3d}">`:''}${e.pill?`<div class="pillk" style="top:1480px">${e.pill}</div>`:''}</div>`},
+ liste_points:e=>{const it=e.items||[],k=Math.min(it.length,e.jusqu_a||it.length);
+   return `<div class="mq dk hide"><div class="rais"></div><div class="orb" style="left:-240px;top:600px"></div>
+   <div class="tag">${e.tag||''}</div><div class="h">${e.titre||''}</div>
+   <div class="lp">${it.map((x,j)=>`<div class="r${j<k?' on':''}" data-j="${j}"><div class="n">${j+1}</div>${j===k-1&&!e.final?'<div class="surl"></div>':''}
+     ${j<k?`<div class="x">${x.t||x}</div>`:`<div class="cache" style="width:${260+((j*137)%300)}px"></div>`}</div>`).join('')}</div>
+   ${e.pill?`<div class="pillk" style="top:1520px">${e.pill}</div>`:''}</div>`},
  brief:e=>`<div class="mq hide"><div class="tag">Tip 6</div><div class="h">Chez le développeur, <em>venez avec :</em></div>
    ${['Le problème','Vos utilisateurs','La fonctionnalité clé','Votre budget'].map((t,i)=>`<div class="chip4" style="top:${460+i*170}px"><i>${i+1}</i>${t}</div>`).join('')}</div>`
 };
@@ -431,6 +461,18 @@ function seek2(t){
       if(e.scene==='fonction'){st('.grid9 div',j=>e.t0+.25+j*.06,30);n.querySelectorAll('.grid9 .x').forEach((x,j)=>{x.style.width=(120*ease((t-at(0,1.4)-j*.08)/.25))+'%'});
         n.querySelectorAll('.grid9 div:not(.keep)').forEach((x,j)=>{if(t>at(0,1.4)+.6)x.style.opacity=.35});st('.pillk',()=>at(1,d-1.5))}
       if(e.scene==='brief'){st('.chip4',j=>at(j,.4+j*.6))}
+      if(e.scene==='interdit'){const tx=n.querySelector('.pgx .txt'),ti=at(0,Math.min(2.2,d*.45)),q=ease((t-ti)/.45);
+        tx.style.transform=`translateY(${-Math.min(t-e.t0,ti-e.t0+.3)*170}px)`;  /* défile, puis s'arrête sous l'interdit */
+        n.querySelector('.pgx .voile').style.background=`rgba(10,10,10,${.45*q})`;
+        const b=n.querySelector('.ban3d');if(b){const o=t<ti?0:1,s=t<ti?2.4:1+1.4*Math.pow(1-q,3)-.08*Math.sin(Math.min(1,(t-ti)/.6)*Math.PI);
+          b.style.opacity=o*Math.min(1,(t-ti)/.12);b.style.transform=`scale(${s})`}
+        if(t>=ti&&t<ti+.5){const k=Math.sin((t-ti)*70)*Math.max(0,1-(t-ti)/.5)*9;n.querySelector('.pgx').style.transform=`translateX(${k}px)`}else n.querySelector('.pgx').style.transform=''}
+      if(e.scene==='liste_points'){const k=Math.min((e.items||[]).length,e.jusqu_a||(e.items||[]).length);
+        n.querySelectorAll('.lp .r').forEach((r,j)=>{const ti=e.t0+.25+j*.04;r.style.opacity=ease((t-ti)/.3);
+          if(j===k-1&&!e.final){const tr=at(0,.7),q=ease((t-tr)/.5),x=r.querySelector('.x'),s2=r.querySelector('.surl');
+            x.style.clipPath=`inset(0 ${100-100*q}% 0 0)`;r.querySelector('.n').style.transform=`scale(${1+.25*Math.sin(Math.min(1,q)*Math.PI)})`;
+            if(s2){s2.style.transform=`scaleX(${q})`;s2.style.opacity=1-ease((t-tr-.9)/.6)}}});
+        if(e.final){n.querySelectorAll('.lp .x').forEach((x,j)=>{const q=ease((t-e.t0-.5-j*.12)/.35);x.style.clipPath=`inset(0 ${100-100*q}% 0 0)`})}}
       if(n.classList.contains('dk')){/* décor vivant + carte en verre qui monte + reflet qui balaie */
         const ra=n.querySelector('.rais');if(ra)ra.style.transform=`translateX(${-p*14}px)`;
         n.querySelectorAll('.orb').forEach(o=>o.style.transform=`translate(${Math.sin(p*.7)*40}px,${Math.cos(p*.5)*30}px) scale(${1+.06*Math.sin(p*.9)})`);

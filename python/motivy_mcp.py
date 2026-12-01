@@ -35,15 +35,15 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_create_video_project",
-        "description": "Crée un nouveau projet de montage vidéo Motivy (style 'roger_style', 'rural' 16:9 ou 'vlog') à partir des vidéos, photos, voix off et musique locales.",
+        "description": "Crée un nouveau projet de montage vidéo Motivy (moteur motion, style du profil créateur) à partir de la vidéo face caméra et du script.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "name": {"type": "string", "description": "Titre du projet"},
                 "video_paths": {"type": "array", "items": {"type": "string"}, "description": "Chemins absolus des vidéos filmées sur le PC"},
                 "plage": {"type": "array", "items": {"type": "number"}, "description": "[début, fin] en secondes : quand une prise contient plusieurs vidéos (un projet par sujet, même rush)"},
-                "style_mode": {"type": "string", "enum": ["motion_roger", "roger_style", "rural", "vlog"], "default": "motion_roger",
-                               "description": "motion_roger = moteur VALIDÉ de Roger (reprises, mots derrière la tête, emojis, icônes, captures web). Suivre publisher/videos/GUIDE_MONTAGE_AGENT.md."},
+                "style_mode": {"type": "string", "enum": ["motion"], "default": "motion",
+                               "description": "motion = moteur VALIDÉ de Roger (reprises, mots derrière la tête, emojis, icônes, captures web). Suivre publisher/videos/GUIDE_MONTAGE_AGENT.md."},
                 "sfx_level": {"type": "string", "enum": ["sobre", "equilibre", "dynamique"], "default": "sobre"},
                 "format": {"type": "string", "enum": ["9:16", "16:9"], "default": "9:16"},
                 "script": {"type": "string", "description": "Script parlé de référence"},
@@ -59,7 +59,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_run_video_steps",
-        "description": "Lance des étapes. Mode motion_roger : analyse (voix, phrases, transcription, reprises), rendu (contrôle des règles + montage), verification, miniature. Autres modes : étapes du pipeline video_engine (voix, transcription, plan, plans, musique, calque, assemblage, controle, apercu). Peut attendre quelques secondes ou rendre un job_id suivi par motivy_job_status.",
+        "description": "Lance des étapes. Mode motion : analyse (voix, phrases, transcription, reprises), rendu (contrôle des règles + montage), verification, miniature. Peut attendre quelques secondes ou rendre un job_id suivi par motivy_job_status.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -91,7 +91,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_update_video_config",
-        "description": "Met à jour le projet. Mode motion_roger : patch du projet moteur (publisher/videos/projets/<slug>.json) avec les clés script, parties (évènements du plan), medias, face {supprimer, miroir, visage, corrections}. Autres modes : projet.json (blocks, exclude, fix, look, palette, blur, music, script, cams, cam_order).",
+        "description": "Met à jour le projet. Mode motion : patch du projet moteur (publisher/videos/projets/<slug>.json) avec les clés script, parties (évènements du plan), medias, face {supprimer, miroir, visage, corrections}. Autres modes : projet.json (blocks, exclude, fix, look, palette, blur, music, script, cams, cam_order).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -279,7 +279,7 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> Any:
             palette=args.get("palette", "orange"),
             look=args.get("look", "cinema"),
             slug=args.get("slug"),
-            style_mode=args.get("style_mode", "motion_roger"),
+            style_mode=args.get("style_mode", "motion"),
             plage=args.get("plage"),
             sfx_level=args.get("sfx_level", "sobre"),
             photo_paths=args.get("photo_paths"),

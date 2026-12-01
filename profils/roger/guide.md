@@ -10,6 +10,12 @@ captures éventuelles, et un brief rempli (`BRIEF_VIDEO.md`).
 
 ---
 
+> **Avant de choisir les habillages, lire `GUIDE_REFLEXION.md`** (de chaque phrase à la bonne animation). Règle du
+> 01/12/2026 : **une seule scène blanche à icônes au trait par vidéo**, tout le reste en vrais plans (Mixkit,
+> `stock_pixabay.py`, `capture_web.py --mobile`), emojis animés et icônes 3D (`"icone3d"`, Fluent Emoji, MIT),
+> et **au moins 2 vrais plans**. Le contrôleur refuse le rendu sinon. Nouvelles scènes : `interdit` (page pleine de
+> l'excès + icône interdit) et `liste_points` (points cachés dévoilés un à un, liste finale à capturer).
+
 ## 0. Garde-fous automatiques (non contournables)
 
 1. **Le noyau du calque `parole_overlay.html` est verrouillé** (empreinte `parole_overlay.noyau.sha256`). Tu ne

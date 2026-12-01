@@ -66,7 +66,7 @@ class MotivyLocalTests(unittest.TestCase):
             finally:
                 workspace.SFX_BUNDLED_DIR = orig_sfx
 
-    def test_motion_roger_branche_le_moteur_valide(self):
+    def test_motion_branche_le_moteur_valide(self):
         import subprocess
         from motivy_local import motion
         with tempfile.TemporaryDirectory() as tmp:
@@ -80,8 +80,8 @@ class MotivyLocalTests(unittest.TestCase):
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=108x192:d=2",
                                 "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "2", str(rush)], check=True)
                 proj = workspace.create_video_project(name="Test motion", video_paths=[str(rush)],
-                                                      style_mode="motion_roger", script="Bonjour.")
-                self.assertEqual(proj["style_mode"], "motion_roger")
+                                                      style_mode="motion", script="Bonjour.")
+                self.assertEqual(proj["style_mode"], "motion")
                 self.assertFalse(any(proj["steps"].values()))
                 cfg = proj["config"]
                 self.assertIn("profil", cfg)  # couleurs et sous-titres viennent du profil au rendu
@@ -103,29 +103,9 @@ class MotivyLocalTests(unittest.TestCase):
             finally:
                 workspace.VIDEOS_DIR, motion.PROJETS = orig_videos, orig_projets
 
-    def test_rural_locks_16_9_and_vlog_accepts_media(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            orig_videos = workspace.VIDEOS_DIR
-            try:
-                tmp_path = Path(tmp)
-                workspace.VIDEOS_DIR = tmp_path
-                photo = tmp_path / "event.jpg"
-                photo.write_bytes(b"jpg")
-                vo = tmp_path / "voix.mp3"
-                vo.write_bytes(b"mp3")
-                proj = workspace.create_video_project(
-                    name="Grok Day Test",
-                    video_paths=[],
-                    style_mode="vlog",
-                    photo_paths=[str(photo)],
-                    voiceover_path=str(vo),
-                )
-                self.assertEqual(proj["style_mode"], "vlog")
-                self.assertEqual(len(proj["assets_photos"]), 1)
-                self.assertIsNotNone(proj["voiceover_audio"])
-            finally:
-                workspace.VIDEOS_DIR = orig_videos
-
+    def test_un_seul_moteur(self):
+        with self.assertRaises(ValueError):
+            workspace.create_video_project(name="x", video_paths=[], style_mode="vlog")
     def test_mcp_returns_image_preview_on_visual_render(self):
         with tempfile.TemporaryDirectory() as tmp:
             orig_outputs = workspace.OUTPUTS_DIR

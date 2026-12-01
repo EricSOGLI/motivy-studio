@@ -50,7 +50,7 @@ class CreateProjectPayload(BaseModel):
     look: str = "cinema"
     slug: str | None = None
     plage: list[float] | None = None  # [début, fin] : une prise qui contient plusieurs vidéos
-    style_mode: str = Field("motion_roger", pattern=r"^(motion_roger|roger_style|rural|vlog)$")
+    style_mode: str = Field("motion", pattern=r"^(motion|motion_roger)$")  # un seul moteur (motion_roger : ancien nom)
     sfx_level: str = Field("sobre", pattern=r"^(sobre|equilibre|dynamique)$")
     photo_paths: list[str] | None = None
     voiceover_path: str | None = None

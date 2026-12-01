@@ -2,7 +2,7 @@ const desktop = window.motivyDesktop;
 const API = desktop?.apiBase || 'http://127.0.0.1:8765';
 
 const state = {
-  styleMode: 'motion_roger',
+  styleMode: 'motion',
   files: [],
   fileInfos: [],
   photoPaths: [],
@@ -177,8 +177,8 @@ function renderHome() {
 }
 
 const STYLE_META = {
-  motion_roger: {
-    label: 'Motion Roger',
+  motion: {
+    label: 'Motion',
     videosLabel: 'Vidéo face caméra (une prise, 9:16)',
     placeholder: 'Ex : Freelance ou full remote ?',
     lock169: false,
@@ -187,38 +187,11 @@ const STYLE_META = {
     showRoger: false,
     defaultLook: 'cinema',
   },
-  roger_style: {
-    label: 'Roger Style',
-    videosLabel: 'Vidéo(s) filmée(s) sur ton PC',
-    placeholder: 'Ex : Pourquoi ton API plante en prod',
-    lock169: false,
-    showVlog: false,
-    showRoger: true,
-    defaultLook: 'cinema',
-  },
-  rural: {
-    label: 'Style Rural (16:9)',
-    videosLabel: 'Vidéo(s) filmée(s) en public (16:9 Paysage)',
-    placeholder: 'Ex : Retour terrain depuis le resto à Cotonou',
-    lock169: true,
-    showVlog: false,
-    showRoger: false,
-    defaultLook: 'naturel',
-  },
-  vlog: {
-    label: 'Style Vlog / Event',
-    videosLabel: 'Clips vidéo de l\'événement (multi-rushes)',
-    placeholder: 'Ex : Grok Day Cotonou - Les coulisses',
-    lock169: false,
-    showVlog: true,
-    showRoger: true,
-    defaultLook: 'cinema',
-  },
 };
 
 function applyStyleMode(mode) {
   state.styleMode = mode;
-  const meta = STYLE_META[mode] || STYLE_META.roger_style;
+  const meta = STYLE_META[mode] || STYLE_META.motion;
   document.querySelectorAll('#v-style-cards .style-card').forEach((c) => {
     c.classList.toggle('active', c.dataset.style === mode);
   });
@@ -431,7 +404,7 @@ function renderProjectsList() {
     item.innerHTML = `
       <div>
         <div><strong>${p.name}</strong></div>
-        <div class="muted mono">${p.style_mode || 'roger_style'} · ${p.format} · ${p.palette}</div>
+        <div class="muted mono">${p.style_mode || 'motion'} · ${p.format} · ${p.palette}</div>
       </div>
       <span class="pill-tag">${doneCount}/8</span>
     `;
@@ -544,9 +517,9 @@ $('vdc-save').addEventListener('click', async () => {
 
 $('vd-copy-brief').addEventListener('click', async () => {
   if (!state.selectedSlug) return;
-  const styleMode = state.selectedDetail?.style_mode || 'roger_style';
-  const brief = styleMode === 'motion_roger'
-    ? `Monte le projet Motivy "${state.selectedSlug}" (mode motion_roger) en suivant publisher/videos/GUIDE_MONTAGE_AGENT.md : motivy_get_transcript (phrases, mots, reprises détectées), vérifie chaque reprise à la loupe (publisher/videos/reprises.py <projet> <de>-<a>), écris face.supprimer, les corrections et les évènements (parties) avec motivy_update_video_config, lance motivy_run_video_steps avec ["rendu", "verification"], puis regarde la planche et la planche des évènements. Montre toujours le sujet à l'écran (capture_web.py).`
+  const styleMode = state.selectedDetail?.style_mode || 'motion';
+  const brief = styleMode === 'motion'
+    ? `Monte le projet Motivy "${state.selectedSlug}" (mode motion) en suivant publisher/videos/GUIDE_MONTAGE_AGENT.md : motivy_get_transcript (phrases, mots, reprises détectées), vérifie chaque reprise à la loupe (publisher/videos/reprises.py <projet> <de>-<a>), écris face.supprimer, les corrections et les évènements (parties) avec motivy_update_video_config, lance motivy_run_video_steps avec ["rendu", "verification"], puis regarde la planche et la planche des évènements. Montre toujours le sujet à l'écran (capture_web.py).`
     : `Monte le projet Motivy "${state.selectedSlug}" (style: ${styleMode}) via le serveur MCP motivy : appelle motivy_get_rules, lis la transcription avec motivy_get_transcript, configure les coupes avec motivy_update_video_config, choisis les bruitages avec motivy_search_sfx, écris et teste scenes.py avec motivy_write_scenes, lance motivy_run_video_steps puis vérifie avec motivy_render_contact_sheet.`;
   await desktop.copyText(brief);
   $('v-create-msg').textContent = `Brief copié dans le presse-papiers pour "${state.selectedSlug}".`;
@@ -563,8 +536,8 @@ async function runProjectSteps(steps) {
 }
 
 function prepSteps(mode) {
-  // Motion Roger : analyse = voix + phrases + transcription mot à mot + détection des reprises
-  return mode === 'motion_roger' ? ['analyse'] : ['voix', 'transcription', 'plan'];
+  // Motion : analyse = voix + phrases + transcription mot à mot + détection des reprises
+  return mode === 'motion' ? ['analyse'] : ['voix', 'transcription', 'plan'];
 }
 
 $('vd-run-prep').addEventListener('click', () => runProjectSteps(prepSteps(state.selectedDetail?.style_mode)));
@@ -908,7 +881,7 @@ function renderSettings() {
   if (!state.diag) return;
   $('s-groq-badge').textContent = state.diag.groq_configured ? 'Groq API OK' : 'Groq non configuré';
   $('s-mcp-json').value = JSON.stringify({ mcpServers: state.diag.mcp_config_snippet }, null, 2);
-  $('s-rules').textContent = [state.diag.rules?.roger_style, state.diag.rules?.video_rules].filter(Boolean).join('\n\n────────────────────────\n\n') || 'Aucune règle trouvée.';
+  $('s-rules').textContent = [state.diag.rules?.guide_profil, state.diag.rules?.video_rules].filter(Boolean).join('\n\n────────────────────────\n\n') || 'Aucune règle trouvée.';
   $('s-open-videos').onclick = () => desktop.openPath(state.diag.videos_dir);
   $('s-open-outputs').onclick = () => desktop.openPath(state.diag.outputs_dir);
 }
@@ -1016,7 +989,7 @@ async function boot() {
     state.carouselSlides = defaultSlides();
     renderSlidesEditor();
     $('c-spec').value = JSON.stringify(builderToSpec(), null, 2);
-    applyStyleMode('motion_roger');
+    applyStyleMode('motion');
     renderSettings();
 
     const pill = $('engine-status');

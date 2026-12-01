@@ -12,7 +12,6 @@ Le JSON décrit :
 Cache dans « travail » : supprimer clip_*.mp4 si une partie change.
 """
 import hashlib
-import os
 import json
 import re
 import re
@@ -438,8 +437,8 @@ def etape_vo(cfg, work, k, step, t, vo):
 
 # ---------------------------------------------------------------- assemblage
 def hauteur_cou(base, n=5, rapport=1.45):
-    """Haut des sous-titres « cou » : juste sous le menton, estimé depuis le haut et la largeur de la tête
-    (silhouette rembg, médiane sur n images ; rapport hauteur/largeur de la tête donné par le profil)."""
+    """Haut des sous-titres « cou » : juste sous le menton de le créateur, estimé depuis le haut et la largeur de sa tête
+    (silhouette rembg, médiane sur n images)."""
     import numpy as np
     from rembg import new_session, remove
     ses, duree, cous = new_session('u2net_human_seg'), fe.probe(base), []
@@ -461,7 +460,7 @@ def hauteur_cou(base, n=5, rapport=1.45):
 
 
 def fond_net(base, n=3):
-    """Le décor est-il net ? Rapport entre les contours les plus nets du décor (cadres, affiches) et ceux du créateur
+    """Le décor est-il net ? Rapport entre les contours les plus nets du décor (cadres, affiches) et ceux de le créateur
     (99,5e centile du laplacien). Un mur uni ne fausse plus la mesure. > 0,55 = décor net, le créateur ne l'a pas flouté."""
     import cv2
     import numpy as np
@@ -582,6 +581,24 @@ def emoji_png(code):
         f.parent.mkdir(parents=True, exist_ok=True)
         import urllib.request
         f.write_bytes(urllib.request.urlopen(f'https://fonts.gstatic.com/s/e/notoemoji/latest/{code}/512.png', timeout=30).read())
+    return f.resolve().as_uri()
+
+
+def icone3d(nom):
+    """Icône 3D Fluent Emoji (Microsoft, licence MIT), PNG transparent mis en cache : nom anglais, ex. "prohibited",
+    "light bulb", "laptop" (liste : github.com/microsoft/fluentui-emoji/tree/main/assets)."""
+    import urllib.parse
+    import urllib.request
+    n = nom.strip().lower().replace('_', ' ')
+    f = ROOT / 'assets' / 'icones3d' / f"{n.replace(' ', '_')}.png"
+    if not f.exists():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        dossier = urllib.parse.quote(n[:1].upper() + n[1:])
+        url = f"https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/{dossier}/3D/{n.replace(' ', '_')}_3d.png"
+        try:
+            f.write_bytes(urllib.request.urlopen(url, timeout=30).read())
+        except Exception as exc:
+            sys.exit(f'icône 3D introuvable : « {nom} » ({exc}). Voir github.com/microsoft/fluentui-emoji/tree/main/assets')
     return f.resolve().as_uri()
 
 
@@ -708,7 +725,11 @@ def main():
                     e['src'] = emoji_png(ev['emoji'])
                     if ev.get('anime', True):  # emoji animé Noto (Google, CC BY 4.0 : créditer dans la description)
                         e['lottie_data'] = emoji_anime(ev['emoji'])
+                if 'icone3d' in ev:
+                    e['src3d'] = icone3d(ev['icone3d'])
                 for it in e.get('items', []):
+                    if isinstance(it, dict) and 'icone3d' in it:
+                        it['src'] = icone3d(it['icone3d'])
                     if isinstance(it, dict) and 'icone' in it:
                         it['svg'] = icone(it['icone'])
                     if isinstance(it, dict) and 'logo' in it:

@@ -26,7 +26,9 @@ DEFAUT = {
                'zoom_max': 1.26,                         # pas de zoom plus serré que ça sur le visage
                'emojis_max': 5,                          # animations d'emojis par vidéo (un groupe compte pour 1)
                'habillage_max_s': 10,                    # durée max d'une scène plein écran
-               'habillage_max_part': 0.5},               # part max de la vidéo couverte par des scènes plein écran
+               'habillage_max_part': 0.5,                # part max de la vidéo couverte par des scènes plein écran
+               'scenes_icones_max': 1,                   # scènes blanches à icônes au trait par vidéo
+               'plans_reels_min': 2},                    # vrais plans minimum (vidéos réelles, captures de site)
     'flou_fond': 'auto',                                 # auto | 0 | force (sigma)
     'sons': 'externe',                                   # externe (vrais sons via real-sfx) | interne (synthétisés)
     'avatar': 'avatar',                                  # dossier des sprites, relatif au profil

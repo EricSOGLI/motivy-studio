@@ -33,7 +33,7 @@ if str(ROOT_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT_DIR / "scripts"))
 
 from . import config as _cfg  # noqa: E402  configuration utilisateur (~/.motivy/config.toml)
-from . import motion  # noqa: E402  mode « Motion Roger » (moteur validé de publisher/videos)
+from . import motion  # noqa: E402  mode « Motion » (moteur validé de publisher/videos)
 
 _JOBS_LOCK = threading.Lock()
 _JOBS: dict[str, dict[str, Any]] = {}
@@ -226,7 +226,7 @@ def _project_status(proj_dir: Path) -> dict[str, Any]:
     return {
         "slug": proj_dir.name,
         "name": data.get("title") or data.get("name", proj_dir.name),
-        "style_mode": data.get("style_mode", "roger_style"),
+        "style_mode": data.get("style_mode", "motion"),
         "sfx_level": data.get("sfx_level", "sobre"),
         "format": data.get("format", "9:16"),
         "look": data.get("look", "cinema"),
@@ -285,15 +285,17 @@ def create_video_project(
     palette: str = "orange",
     look: str = "cinema",
     slug: str | None = None,
-    style_mode: str = "roger_style",
+    style_mode: str = "motion",
     sfx_level: str = "sobre",
     photo_paths: list[str] | None = None,
     voiceover_path: str | None = None,
     music_path: str | None = None,
     plage: list[float] | None = None,
 ) -> dict[str, Any]:
-    if style_mode not in ("roger_style", "rural", "vlog", motion.MODE):
-        raise ValueError(f"style_mode invalide : choisir '{motion.MODE}', 'roger_style', 'rural' ou 'vlog'.")
+    if style_mode == "motion_roger":  # ancien nom
+        style_mode = motion.MODE
+    if style_mode != motion.MODE:
+        raise ValueError(f"style_mode invalide : Motivy n'a plus qu'un moteur, « {motion.MODE} » (le style vient du profil).")
     if style_mode == "rural":
         fmt = "16:9"
     if fmt not in ("9:16", "16:9"):
@@ -446,7 +448,7 @@ def write_scenes(slug: str, scenes_code: str, scenes_css: str | None = None, dry
 
     data = json.loads(proj_file.read_text(encoding="utf-8"))
     if data.get("style_mode") == motion.MODE:
-        raise ValueError("Mode Motion Roger : pas de scenes.py. Écris les évènements avec update_video_config "
+        raise ValueError("Mode Motion : pas de scenes.py. Écris les évènements avec update_video_config "
                          "(clé 'parties'), selon publisher/videos/GUIDE_MONTAGE_AGENT.md.")
     scenes_path = pdir / data.get("scenes", "scenes.py")
     scenes_path.write_text(scenes_code, encoding="utf-8")
@@ -457,8 +459,7 @@ def write_scenes(slug: str, scenes_code: str, scenes_css: str | None = None, dry
     result: dict[str, Any] = {"slug": slug, "scenes_path": str(scenes_path), "dry_run_executed": False}
     plan_file = pdir / "work" / "plan.json"
     if dry_run and plan_file.exists():
-        from video_engine import config as ve_config
-        from video_engine.overlay.builder import Overlay
+        raise RuntimeError("Ancien moteur retiré : les habillages passent par le moteur motion (projet JSON, évènements).")
 
         proj = ve_config.load(str(proj_file))
         plan = json.loads(plan_file.read_text(encoding="utf-8"))
@@ -494,7 +495,8 @@ def start_video_job(slug: str, steps: list[str] | None = None, redo: list[str] |
     else:
         valid_steps = [s for s in (steps or []) if s in STEP_NAMES or s == "apercu"]
         valid_redo = [s for s in (redo or []) if s in STEP_NAMES]
-        cmd = [sys.executable, "-m", "video_engine", str(proj_file)] + valid_steps
+        raise RuntimeError("Ancien moteur retiré : ce projet n'est pas un projet motion. Recrée-le avec Motivy.")
+        cmd = []
         if valid_redo:
             cmd += ["--refaire", ",".join(valid_redo)]
         cmds = [(None, cmd)]
@@ -803,8 +805,7 @@ def launch_hyperframes_preview(slug: str) -> dict[str, Any]:
 
     preview_dir = pdir / "work" / "preview"
     if not (preview_dir / "index.html").exists():
-        from video_engine import config as ve_config
-        from video_engine.overlay import builder
+        raise RuntimeError("Ancien moteur retiré : voir le moteur motion.")
 
         proj = ve_config.load(str(proj_file))
         plan = json.loads(plan_file.read_text(encoding="utf-8"))

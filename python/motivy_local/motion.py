@@ -1,8 +1,8 @@
-"""Mode « Motion Roger » : branche l'app Desktop / le MCP sur le moteur validé de publisher/videos
+"""Mode « Motion » : branche l'app Desktop / le MCP sur le moteur validé de publisher/videos
 (tuto_vertical.py + reprises.py + controle_regles.py + verif_livrable.py + miniature_pro.py).
 
 Un projet de ce mode a deux fichiers :
-  vidéos/<slug>/projet.json                 : fiche de l'app (style_mode = motion_roger, pointeur vers le projet moteur)
+  vidéos/<slug>/projet.json                 : fiche de l'app (style_mode = motion, pointeur vers le projet moteur)
   publisher/videos/projets/<slug>.json      : projet du moteur (coupes, évènements, script…), copie du modèle validé
 Le travail et les rendus restent dans vidéos/<slug>/ (work/, rendus/) pour que l'app puisse les afficher."""
 from __future__ import annotations
@@ -20,7 +20,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 MOTEUR = ROOT_DIR / "publisher" / "videos"
 PROJETS = MOTEUR / "projets"
 MODELE = PROJETS / "_modele.json"  # projet vierge, copié à chaque nouveau projet
-MODE = "motion_roger"
+MODE = "motion"
 ETAPES = ["analyse", "rendu", "verification", "miniature"]
 # clés qu'un agent (MCP) ou l'app peut modifier dans le projet moteur
 CLES = {"script", "parties", "medias", "corrections"}
@@ -35,7 +35,7 @@ def creer(pdir: Path, slug: str, titre: str, videos: list[Path], script: str,
           plage: list[float] | None = None, profil: str = "") -> dict[str, Any]:
     """plage = [début, fin] en secondes : une prise qui contient plusieurs vidéos (une par projet)."""
     if not videos:
-        raise ValueError("Le mode Motion Roger demande une vidéo face caméra.")
+        raise ValueError("Le mode Motion demande une vidéo face caméra.")
     src = videos[0]
     duree = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(src)],
                                  capture_output=True, text=True).stdout or 0)
