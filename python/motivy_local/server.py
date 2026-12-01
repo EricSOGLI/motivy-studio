@@ -35,7 +35,8 @@ async def _verifie_jeton(request: Request, call_next):
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    # l'interface Electron (file://, origine « null ») et localhost seulement ; le jeton reste obligatoire
+    allow_origin_regex=r"^(null|file://.*|https?://(127\.0\.0\.1|localhost)(:\d+)?)$",
     allow_methods=["*"],
     allow_headers=["*"],
 )

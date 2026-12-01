@@ -45,7 +45,7 @@ function checkHealth() {
 async function ensurePythonBackend() {
   if (await checkHealth()) return;
 
-  apiProcess = spawn('py', ['-m', 'uvicorn', 'motivy_local.server:app', '--host', API_HOST, '--port', String(API_PORT)], {
+  apiProcess = spawn(process.env.MOTIVY_PYTHON || 'py', ['-m', 'uvicorn', 'motivy_local.server:app', '--host', API_HOST, '--port', String(API_PORT)], {
     cwd: PYTHON_DIR,
     stdio: 'ignore',
     windowsHide: true,

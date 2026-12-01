@@ -159,7 +159,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_get_radar_alerts",
-        "description": "Récupère les dernières alertes et scripts générés par Motivy Radar.",
+        "description": "Récupère les dernières publications repérées par le radar Motivy (créateurs suivis), avec l'idée générée s'il y a une clé API.",
         "inputSchema": {
             "type": "object",
             "properties": {"limit": {"type": "integer", "default": 10}},
@@ -169,6 +169,17 @@ TOOLS: list[dict[str, Any]] = [
         "name": "motivy_get_rules",
         "description": "Lit le profil du créateur (couleurs, sous-titres, règles), son guide de plans et le guide du moteur. À lire avant tout montage.",
         "inputSchema": {"type": "object", "properties": {"profil": {"type": "string", "description": "nom du profil (sinon celui de la configuration)"}}},
+    },
+    {
+        "name": "motivy_radar_add",
+        "description": "Ajoute un créateur à suivre dans le radar (réseau : youtube, tiktok, instagram ou x ; adresse https de son profil ou de sa chaîne).",
+        "inputSchema": {"type": "object", "properties": {"nom": {"type": "string"}, "reseau": {"type": "string", "enum": ["youtube", "tiktok", "instagram", "x"]},
+                                                         "url": {"type": "string"}}, "required": ["nom", "reseau", "url"]},
+    },
+    {
+        "name": "motivy_radar_scan",
+        "description": "Lance le radar maintenant : nouvelles publications des créateurs suivis, alerte Discord si le webhook est configuré. Sert d'inspiration, jamais à copier.",
+        "inputSchema": {"type": "object", "properties": {"essai": {"type": "boolean", "default": False}}},
     },
     {
         "name": "motivy_list_profiles",
@@ -259,6 +270,12 @@ TOOLS: list[dict[str, Any]] = [
 
 
 def dispatch_tool(name: str, args: dict[str, Any]) -> Any:
+    if name == "motivy_radar_add":
+        from motivy_local import radar
+        return radar.ajouter(args["nom"], args["reseau"], args["url"])
+    if name == "motivy_radar_scan":
+        from motivy_local import radar
+        return radar.scanner(essai=bool(args.get("essai")))
     if name == "motivy_list_profiles":
         from motivy_local import profils
         return [{"nom": x["nom"], "dossier": x["dossier"]} for x in profils.lister()]

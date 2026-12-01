@@ -1091,41 +1091,9 @@ def stop_recepteur() -> dict[str, Any]:
 
 
 def get_radar_alerts(limit: int = 12) -> list[dict[str, Any]]:
-    raise RuntimeError("Radar : module en cours de réécriture en Python (étape 4 du plan open source).")
-
-
-def _ancien_radar_ssh(limit: int = 12) -> list[dict[str, Any]]:  # à supprimer avec l'étape 4
-    limit = max(1, min(int(limit), 30))
-    php = (
-        "echo json_encode("
-        "\\App\\Models\\RadarItem::with(['creator:id,name,platform,handle_or_id', 'content:id,title,body,status'])"
-        "->where('status', 'processed')->latest()->take(" + str(limit) + ")->get()"
-        "->map(fn($i) => ["
-        "'id' => $i->id,"
-        "'creator' => $i->creator?->name,"
-        "'handle' => $i->creator?->handle_or_id,"
-        "'platform' => $i->platform,"
-        "'url' => $i->url,"
-        "'source_title' => $i->title,"
-        "'concept_format' => $i->concept_format,"
-        "'content_id' => $i->content?->id,"
-        "'script_title' => $i->content?->title,"
-        "'script_body' => $i->content?->body,"
-        "'created_at' => $i->created_at?->toIso8601String(),"
-        "]), JSON_UNESCAPED_UNICODE);"
-    )
-    remote_cmd = f"cd $MOTIVY_RADAR_DIR && php artisan tinker --execute={json.dumps(php)}"
-    res = subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=6", os.environ.get("MOTIVY_RADAR_SSH", ""), remote_cmd],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
-    )
-    if res.returncode != 0:
-        raise RuntimeError(f"Impossible de lire les alertes Radar sur le serveur : {res.stderr.strip()}")
-    raw = res.stdout.strip()
-    start = raw.find("[")
-    if start == -1:
-        return []
-    return json.loads(raw[start:])
+    """Dernières publications repérées par le radar (base locale ~/.motivy/radar.db)."""
+    from . import radar
+    return radar.alertes(limit)
 
 
 def is_allowed_workspace_file(path: Path) -> bool:

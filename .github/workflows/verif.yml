@@ -1,0 +1,15 @@
+name: Vérification
+on: [push, pull_request]
+jobs:
+  syntaxe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntaxe Python
+        run: python -m compileall -q python publisher/videos
+      - name: Profil d'exemple et contrôleur
+        run: |
+          python -c "import sys; sys.path.insert(0, 'publisher/videos'); import profil; p = profil.charger('roger'); assert p['sous_titres']['style'] == 'cou'"

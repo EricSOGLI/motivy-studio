@@ -12,6 +12,7 @@ Le JSON décrit :
 Cache dans « travail » : supprimer clip_*.mp4 si une partie change.
 """
 import hashlib
+import os
 import json
 import re
 import re
@@ -643,6 +644,14 @@ def main():
     cfg.setdefault('sous_titres_y', prof['sous_titres'].get('y'))
     cfg.setdefault('sons', prof['sons'])
     cfg['face'].setdefault('flou_fond', prof['flou_fond'])
+    try:  # mode léger (machine modeste) : ~/.motivy/config.toml « leger = true »
+        import tomllib
+        _conf = Path(os.environ.get('MOTIVY_HOME') or Path.home() / '.motivy') / 'config.toml'
+        if _conf.exists() and tomllib.loads(_conf.read_text(encoding='utf-8')).get('leger'):
+            cfg['face']['flou_fond'] = 0
+            print('mode léger : pas de flou du décor', flush=True)
+    except Exception:
+        pass
     work = Path(cfg['travail'])
     work.mkdir(parents=True, exist_ok=True)
     fcfg = dict(cfg['face'], travail=str(work))

@@ -20,6 +20,7 @@ DEFAUTS = {
     "dossier_reception": str(Path.home() / "Videos" / "Motivy"),  # vidéos reçues depuis le téléphone
     "avatar": str(DOSSIER / "avatar"),                  # sprites de l'avatar : closed, ah, oh, ee, shock (.png)
     "ssh_groq": "",                                     # hôte SSH qui détient la clé Groq (facultatif, avancé)
+    "leger": False,                                     # machine modeste : pas de flou du décor
 }
 
 MODELE = """# Configuration de Motivy (modifiable aussi depuis l'application)
@@ -31,6 +32,8 @@ dossier_reception = "{dossier_reception}"
 avatar = "{avatar}"
 # hôte SSH qui détient la clé Groq (facultatif ; sinon clé dans le coffre du système)
 ssh_groq = ""
+# machine modeste : true pour désactiver le flou du décor (rendu bien plus rapide)
+leger = false
 """
 
 

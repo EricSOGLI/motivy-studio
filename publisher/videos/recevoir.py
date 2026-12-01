@@ -17,6 +17,7 @@ DOSSIER = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / 'Videos' / '
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8790
 CODE = secrets.token_urlsafe(12)
 MAX = 8 * 1024 ** 3  # 8 Go par fichier
+VIDEOS = {'.mov', '.mp4', '.m4v', '.hevc', '.mkv', '.webm', '.avi', '.3gp'}  # seules les vidéos sont acceptées
 
 PAGE = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Envoyer vers le PC</title>
@@ -74,7 +75,10 @@ class H(BaseHTTPRequestHandler):
         n = int(self.headers.get('Content-Length', 0))
         if not 0 < n <= MAX:
             return self._rep(413, 'taille refusée')
-        cible = nom_sur(unquote(self.headers.get('X-Nom', 'video.mov')))
+        nom = unquote(self.headers.get('X-Nom', 'video.mov'))
+        if Path(nom).suffix.lower() not in VIDEOS:
+            return self._rep(415, 'seules les vidéos sont acceptées')
+        cible = nom_sur(nom)
         tmp = cible.with_name(cible.name + '.part')
         reste = n
         with open(tmp, 'wb') as out:
