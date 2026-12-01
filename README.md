@@ -10,6 +10,8 @@ Montage face caméra automatique, piloté par ton IA (Claude Code ou Antigravity
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-0a0a0a)
 ![MCP](https://img.shields.io/badge/MCP-Claude%20Code%20%7C%20Antigravity-f3a48e)
 
+**Site : [motivy.nealix.org](https://motivy.nealix.org)**
+
 *English: Motivy is an open source, local-first video editing toolkit for talking-head creators, driven by your own
 AI assistant through MCP. Docs are in French for now.*
 
