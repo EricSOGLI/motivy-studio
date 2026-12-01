@@ -66,8 +66,8 @@ flowchart LR
 ## Installation (Windows 10 ou 11)
 
 ```powershell
-git clone https://github.com/<ton-compte>/motivy.git
-cd motivy
+git clone https://github.com/rogerfarolix/motivy-studio.git
+cd motivy-studio
 powershell -ExecutionPolicy Bypass -File installateur\installer.ps1
 ```
 

@@ -1,11 +1,11 @@
-# Guide de montage des vidéos de Roger Gnanih (pour tout agent : Gemini, Claude, Codex…)
+# Guide du moteur de montage Motivy (pour tout agent : Gemini, Claude, Codex…)
 
-Ce guide décrit **exactement** la façon dont les vidéos de Roger sont montées. Il est le résultat de dizaines
+Ce guide décrit **exactement** la façon dont les vidéos du créateur sont montées. Il est le résultat de dizaines
 d'allers-retours avec lui : chaque règle ci-dessous corrige une erreur réelle. **Une règle de ce guide l'emporte
 toujours sur ton goût, sur les modèles d'inspiration et sur les habitudes du web.** Si une règle te semble gêner,
-demande à Roger avant de t'en écarter.
+demande au créateur avant de t'en écarter.
 
-Entrées fournies par Roger pour chaque vidéo : le rush (vidéo tournée), le script lu au téléprompteur, les
+Entrées fournies par le créateur pour chaque vidéo : le rush (vidéo tournée), le script lu au téléprompteur, les
 captures éventuelles, et un brief rempli (`BRIEF_VIDEO.md`).
 
 ---
@@ -47,7 +47,7 @@ d'écrire le fichier projet JSON et de **vérifier**.
 | `stt.py` | Transcription locale (faster-whisper) : `"transcription": "local"` dans le projet et dans `face` |
 | `miniature.py <config.json>` | Miniatures 9:16 / 4:5 / 16:9 |
 | `sfx_gen.py` | Bibliothèque d'effets sonores libres de droits (`assets/sfx/`) |
-| `controle_regles.py <projet.json>` | Règles de Roger, AVANT rendu (aussi lancé par `tuto_vertical.py`) |
+| `controle_regles.py <projet.json>` | Règles du créateur, AVANT rendu (aussi lancé par `tuto_vertical.py`) |
 | `capture_commentaire.py` | Recadre et floute une capture de commentaire |
 | `detourer.py <url> <dossier> <nom>` | Vraie photo d'objet détourée (fond transparent) pour la scène `objets` |
 | `lottie_prendre.py <url> <dossier> <nom> --nb` | Animation Lottie vérifiée, en gris, avec aperçu, pour la scène `anim` |
@@ -55,19 +55,19 @@ d'écrire le fichier projet JSON et de **vérifier**.
 | `verif_livrable.py <projet.json> <video.mp4>` | Toute la vérification finale en une commande (`VERIF_<nom>.md` + planche) |
 
 Projet modèle (à copier pour une nouvelle vidéo) : `projets/materiel_commencer_v2.json` (motion design validé par
-Roger le 24/11/2026). Les autres projets sont d'anciennes vidéos dont les médias ont été supprimés.
+le créateur le 24/11/2026). Les autres projets sont d'anciennes vidéos dont les médias ont été supprimés.
 **Ne modifie jamais le style partagé du calque (sous-titres, couleurs par défaut) pour une vidéo** : ajoute une
-option ou une scène. Une modification du style par défaut change toutes les vidéos suivantes de Roger.
+option ou une scène. Une modification du style par défaut change toutes les vidéos suivantes du créateur.
 
 ---
 
 ## 2. Déroulé obligatoire (dans cet ordre, sans en sauter)
 
-1. **Inventaire** : `ffprobe` de chaque fichier. Les rushes de Roger sont en portrait 4K 30 i/s.
+1. **Inventaire** : `ffprobe` de chaque fichier. Les rushes du créateur sont en portrait 4K 30 i/s.
 2. **Sens de l'image** : extraire une image et lire un texte (t-shirt, affiche). Texte à l'envers = `"miroir": true`
    (caméra frontale). C'est le cas de presque tous ses rushes : vérifie à chaque fois, ne suppose pas.
 3. **Position du visage** sur l'image retournée → `"visage": [x, y]` en coordonnées 1080x1920.
-4. **Reprises (l'étape que tu as ratée sur camera_aise et deja_dit : Roger l'a vu tout de suite)** :
+4. **Reprises (l'étape que tu as ratée sur camera_aise et deja_dit : le créateur l'a vu tout de suite)** :
    - mets le texte du téléprompteur dans le projet : `"script": "..."` (le contrôleur refuse sans) ;
    - `phrases.py`, puis `reprises.py <projet.json>` : liste des zones suspectes (répétition, hors script, mot étiré) ;
    - CHAQUE zone passe à la loupe : `reprises.py <projet.json> <de>-<a>` (mots isolés + énergie du son). Repère la
@@ -80,7 +80,7 @@ option ou une scène. Une modification du style par défaut change toutes les vi
    - après chaque coupe, relis la JONCTION dans le son monté (`work/verif.wav`) : un reste de la 1re prise s'entend
      comme un mot parasite (« Laravel qui est-ce qu'on… ») : repousse la borne jusqu'au silence suivant ;
    - passage en anglais : loupe avec `--en` (en français, Whisper le « traduit » et cache la reprise). Erreur réelle
-     (kcnx4075) : « authorized to work in… to work in this country » écarté à tort comme « pause naturelle » ;
+     « authorized to work in… to work in this country » écarté à tort comme « pause naturelle » ;
    - **sous-titres** : après les coupes, `reprises.py <projet.json> --sous-titres` compare les mots affichés au
      script. Mot manquant = Whisper l'a daté dans la zone coupée (la 1re prise) : recale son temps dans
      `work/transcript.json` sur la bonne prise (temps de la loupe). Faute (« Calavie », « organisé ») :
@@ -97,7 +97,7 @@ option ou une scène. Une modification du style par défaut change toutes les vi
    chronologique. Tester à blanc avec `Finder` (voir `tuto_vertical.py`).
 8. **Rendu** (`tuto_vertical.py`), puis `verif_livrable.py` (§ 8). Livrer seulement si tout est vert.
 
-### Économie (obligatoire : Roger paie chaque lecture et chaque rendu)
+### Économie (obligatoire : le créateur paie chaque lecture et chaque rendu)
 - Ne relis pas les fichiers en entier : `grep` / lecture d'un passage. Ne réécris jamais un outil existant.
 - Ne lance **aucun rendu complet** avant que `controle_regles.py` dise OK : un rendu raté coûte 10 minutes.
 - Teste une scène seule sur une image (calque + `seek(t)` + capture), pas en rendant toute la vidéo.
@@ -113,13 +113,13 @@ option ou une scène. Une modification du style par défaut change toutes les vi
 
 - Pauses : `"pause_min": 0.2, "garde": [0.12, 0.24]`, `"vitesse": 1.0`. Seuil **`"seuil_db": "auto"`** (bruit de fond du rush + 14 dB). Un seuil fixe de -50 dB a COUPÉ DES MOTS sur un rush enregistré bas (voix à -34 dB) : « work from » et « pouvez » perdus. `verif_livrable.py` échoue maintenant si des mots du script manquent dans le son monté (« MOTS PERDUS »).
   (silences mesurés en RMS par `phrases.py`). **Ne monte pas le seuil à -42** : on coupe des fins de mots.
-- Débit naturel : `"vitesse": 1.0` (Roger trouvait 1.05 trop rapide). Jamais d'accélération sans sa demande.
-- **Pas de zoom rapproché** (Roger : « oublie les zooms »). Cadrage : `"zoom": [1.12, 1.26]` alterné aux fins de
+- Débit naturel : `"vitesse": 1.0` (le créateur trouvait 1.05 trop rapide). Jamais d'accélération sans sa demande.
+- **Pas de zoom rapproché** (le créateur : « oublie les zooms »). Cadrage : `"zoom": [1.12, 1.26]` alterné aux fins de
   phrase, rien de plus proche. Pas de `punchs`.
 - Son : `"voix_filtre": "pro"` (RNNoise + égaliseur + de-esser + compression + -14 LUFS). Ne remplace pas RNNoise par
   `afftdn` : il débruite moins bien.
 - Effets sonores : discrets (whoosh à l'entrée d'une maquette, tick sur les cartes mot par mot, ding final).
-  **Pas de « pop » sur les sous-titres** (Roger ne le veut pas).
+  **Pas de « pop » sur les sous-titres** (le créateur ne le veut pas).
 - Musique : jamais un titre commercial intégré (détection des plateformes). Piste libre seulement, sous les parties
   sans voix.
 
@@ -131,11 +131,11 @@ option ou une scène. Une modification du style par défaut change toutes les vi
 - **Centrés au niveau du cou**, juste sous le menton : hauteur mesurée automatiquement (`hauteur_cou`, silhouette rembg) ou forcée par `"sous_titres_y"`.
 - **Jamais contre les bords** : zone de 130 px à 950 px (boutons TikTok à droite).
 - **Une seule ligne** (22 caractères max par groupe), sinon elle touche le micro. Aucune couleur, aucun mot-clé géant, rien en oblique.
-- Les **mots derrière la tête** (`derriere`) restent : Roger les adore.
+- Les **mots derrière la tête** (`derriere`) restent : le créateur les adore.
 
 ### Ancien style « côté » (encore accepté)
 
-Référence : `C:/Users/roger/Downloads/Mathieu_Junior_on_Reels___Facebook__1_.mp4`. Ancien défaut : `"sous_titres": "cote"`.
+Référence : une vidéo de créateur au style « côté ». Ancien défaut : `"sous_titres": "cote"`.
 
 - **Blancs**, police **Inter 500** (fine), **44 px**, casse normale (**pas de majuscules**), ombre douce.
 - **Des deux côtés du visage, à hauteur des yeux** (`y 800` en 1080x1920) : alternance gauche (`left: 40px, width: 270px`, aligné à droite) ↔ droite (`left: 695px, width: 235px`, s'arrête à `930 px` pour préserver les **150 px** des boutons TikTok).
@@ -168,7 +168,7 @@ Types d'évènements disponibles (calque `parole_overlay.html`) :
 - **Scènes motion « pro »** (01/12/2026, fond noir, halo bordeaux, carte en verre avec reflet) : `maquette` + `scene` :
   `compteur` (`valeur`, `depart`, `prefixe`, `suffixe`, `anneau: true` + `max`, `etapes: [18, 54, 90]`, `legende`),
   `barres` (`items: [{t, v}]`, `unite`, `fort`), `courbe` (`points`, `fin`, `legende`), `verre` (`items` = liste qui
-  s'active, une ligne par `reperes_mots`). **Uniquement des chiffres dits par Roger** (sinon `source` vérifiée). 10 s max.
+  s'active, une ligne par `reperes_mots`). **Uniquement des chiffres dits par le créateur** (sinon `source` vérifiée). 10 s max.
 - `kinetic` : phrase choc, 2 mots à la fois sur fond blanc (mots remplis depuis la transcription).
 - `maquette` + `scene` : scènes dans `SC` (téléphone de messages `messages`, pastilles `contrats`/`troc`/`brief`,
   étiquette qui se retourne `etiquette`, article dans un téléphone `article`, comparatif `deux_ia`, etc.).
@@ -178,13 +178,13 @@ Types d'évènements disponibles (calque `parole_overlay.html`) :
   (affichée en carte plein écran, scène `capture`).
 - Scènes génériques à préférer : `liste`, `tableau`, `citation`, `objets` (vraies images détourées), `anim`
   (animation Lottie), `capture`.
-- `cta`, puis partie `fin` (2 à 4 mots, signature « Roger Gnanih »).
+- `cta`, puis partie `fin` (2 à 4 mots, signature « le créateur »).
 
 Règles de lisibilité (le spectateur regarde sur un téléphone) :
 - Texte d'une maquette : **jamais moins de 30 px**, titres 58 à 66 px. Si tu dois réduire, enlève du texte.
 - La maquette occupe la hauteur utile (de 420 à 1600 px). Pas de carte minuscule perdue en haut.
 - Fond de maquette **opaque** (pas de visage fantôme derrière).
-- Un élément apparaît **au mot près** quand Roger le dit (`reperes_mots`).
+- Un élément apparaît **au mot près** quand le créateur le dit (`reperes_mots`).
 - Zones de sécurité TikTok/Reels : rien d'important au-dessus de 140 px, dans les 150 px de droite, ni en bas à
   gauche sous 1550 px.
 
@@ -194,18 +194,18 @@ Règles de contenu (non négociables) :
 - **Ne rien inventer** : chiffres, prix, noms, citations viennent du script, des captures ou d'une source vérifiée
   (et la source s'affiche). Un exemple fictif est marqué « Exemple ». Erreur à ne pas refaire : prix inventés
   (« Caméra 4K 1 200 000 FCFA », « Micro 350 000 FCFA ») alors que le script ne les donne pas.
-- Pas d'image protégée (jeu, film, logo de marque) : utiliser la capture d'un article de presse, ou demander à Roger.
+- Pas d'image protégée (jeu, film, logo de marque) : utiliser la capture d'un article de presse, ou demander au créateur.
 - Vie privée : flouter noms, photos de profil, contacts, galerie, adresses e-mail.
 - Police : Inter partout (SF Pro n'est pas licenciable).
 
-**Le motion design de Roger (référence : `publications_ready/templates_motion/template1.mp4`)** : Roger reste
+**Le motion design du créateur (référence : `publications_ready/templates_motion/template1.mp4`)** : le créateur reste
 à l'écran et le décor vit autour de lui. À chaque phrase, demande-toi : « qu'est-ce qu'on pourrait VOIR ici ? »
 Un objet, un geste, une émotion, un logiciel, un mot fort. Vise **un visuel toutes les 5 à 8 s**, en alternant :
-- `derriere` : 1 ou 2 mots géants **derrière la tête** de Roger (il est détouré automatiquement, image par image).
+- `derriere` : 1 ou 2 mots géants **derrière la tête** du créateur (il est détouré automatiquement, image par image).
   `{"type": "derriere", "de": "...", "a": "...", "texte": "ZÉRO|STUDIO", "y": 300}` (`|` = ligne ; mots dits
-  par Roger ; noir par défaut, `"clair": true` sur un fond sombre). 2 à 3 par vidéo, 1,5 à 3 s chacun.
-  **Placement automatique** : ne mets PAS de `y`. Le moteur MESURE le haut réel de la tête sur le détourage de Roger
-  pendant l'évènement (Roger bouge : une position fixe cachait « AUTORISÉE ») et place le texte pour que la tête recouvre le bas de la
+  par le créateur ; noir par défaut, `"clair": true` sur un fond sombre). 2 à 3 par vidéo, 1,5 à 3 s chacun.
+  **Placement automatique** : ne mets PAS de `y`. Le moteur MESURE le haut réel de la tête sur le détourage du créateur
+  pendant l'évènement (le créateur bouge : une position fixe cachait « AUTORISÉE ») et place le texte pour que la tête recouvre le bas de la
   dernière ligne. Si besoin, `"tete": 650` (haut de la tête en pixels) ajuste. Vérifie sur la planche des
   évènements (`planche_evenements_<nom>.jpg`) : texte lisible ET tête devant les lettres.
 - `emoji` : emoji animé (Noto, Google) qui arrive en glissant, grossit, s'anime, puis devient translucide.
@@ -215,24 +215,24 @@ Un objet, un geste, une émotion, un logiciel, un mot fort. Vise **un visuel tou
   Licence CC BY 4.0 : ajouter « Emojis animés : Noto Emoji (Google), CC BY 4.0 » à la description.
 - `objets` avec **icônes** : `"items": [{"icone": "camera", "t": "Des caméras"}]` (icônes Lucide, libres :
   liste sur lucide.dev/icons, nom en anglais : camera, mic, lamp, smartphone, headphones, image, monitor,
-  wallet, clapperboard, video...). C'est la solution par défaut quand Roger nomme des objets.
+  wallet, clapperboard, video...). C'est la solution par défaut quand le créateur nomme des objets.
 - `plan` dans un cadre, avec zoom doux sur la zone utile (comme un enregistrement d'écran « intelligent ») :
   `{"type": "plan", "media": "...", "cadre": "navigateur" | "telephone", "url": "...", "texte": "VS Code",
   "zooms": [{"t": 1.0, "x": 0.25, "y": 0.3, "s": 1.8}]}` (`t` en secondes depuis le début du plan ; `x`, `y` =
-  point visé de 0 à 1 ; `s` = grossissement). Seuls les écrans zooment, **jamais le visage de Roger**.
+  point visé de 0 à 1 ; `s` = grossissement). Seuls les écrans zooment, **jamais le visage du créateur**.
 - Effets sonores discrets (déjà réglés bas dans le moteur) : ne pas les monter.
 
-**Flou du décor** : `face.flou_fond: "auto"` (défaut du mode Motion Roger). Le moteur mesure la netteté du décor
-(hors silhouette) : s'il est net (Roger a oublié de flouter à la prise de vue), flou « portrait » léger ; Roger ET
+**Flou du décor** : `face.flou_fond: "auto"` (défaut du mode Motion le créateur). Le moteur mesure la netteté du décor
+(hors silhouette) : s'il est net (le créateur a oublié de flouter à la prise de vue), flou « portrait » léger ; le créateur ET
 son micro restent nets. Valeur fixe possible (`9` léger, `14` marqué) ou `0` pour ne rien faire.
 
-**Avatar 3D de Roger** (sprites faits avec Gemini : `assets/avatar_roger/`) : `{"type": "avatar", "de": "...",
+**Avatar 3D du créateur** (sprites faits avec Gemini : `assets/avatar_roger/`) : `{"type": "avatar", "de": "...",
 "a": "...", "expression": "parle" | "choc", "cote": "gauche" | "droite"}`. « parle » : l'avatar monte du bas et sa
-bouche suit le volume réel de la voix de Roger (comme s'il parlait avec lui) ; « choc » : réaction surprise avec
+bouche suit le volume réel de la voix du créateur (comme s'il parlait avec lui) ; « choc » : réaction surprise avec
 tremblement. 1 ou 2 par vidéo, 2 à 5 s, sur un aparté, une conclusion ou une mise en garde. Pas du même côté que
 les sous-titres quand ils sont proches.
 
-**MONTRER LE SUJET (obligatoire)** : si Roger parle d'un documentaire, d'un site, d'une appli, d'un outil, d'un
+**MONTRER LE SUJET (obligatoire)** : si le créateur parle d'un documentaire, d'un site, d'une appli, d'un outil, d'un
 article ou d'une offre, ce sujet DOIT apparaître à l'écran. Erreur réelle (alphago) : une vidéo sur un documentaire
 sans jamais montrer le documentaire. Outil : `python publisher/videos/capture_web.py <url> <assets>/<nom>.mp4 [durée]
 [défilement_px]` (Playwright filme la vraie page, bannières cookies refusées), puis regarder `<nom>_apercu.jpg` et
@@ -240,7 +240,7 @@ l'utiliser en `{"type": "plan", "media": "<nom>", "cadre": "navigateur", "url": 
 "zooms": [{"t": 0.6, "x": 0.36, "y": 0.5, "s": 1.45}]}` (zoom doux sur la zone utile). Page OFFICIELLE de préférence
 (chaîne de l'éditeur, site de l'outil). Aucune donnée personnelle visible.
 
-**Vraies images d'objets (obligatoire dès que Roger nomme un objet concret : micro, écouteurs, lumière, téléphone…)** :
+**Vraies images d'objets (obligatoire dès que le créateur nomme un objet concret : micro, écouteurs, lumière, téléphone…)** :
 1. Chercher une photo libre de droits de l'objet seul, de face, sur fond uni : Pexels, Pixabay, Unsplash (gratuits,
    sans attribution), sinon Wikimedia Commons (licence à vérifier, citer l'auteur si CC BY). Objet compact de
    préférence (un câble fin se détoure mal).
@@ -250,20 +250,20 @@ l'utiliser en `{"type": "plan", "media": "<nom>", "cadre": "navigateur", "url": 
    `{"type": "maquette", "scene": "objets", "de": "...", "a": "...", "tag": "...", "titre": "...",
    "items": [{"media": "micro", "t": "Le micro de tes écouteurs", "s": "suffit pour commencer"}],
    "reperes_mots": ["écouteurs"], "pill": "..."}` (le `media` pointe vers un `*_detoure.png` dans `medias`).
-   Un prix ne s'affiche (`"s"`) que si Roger le dit. Chaque photo porte `"licence"` : domaine public, CC0,
-   Pexels, Pixabay, Unsplash ou photo de Roger. **Pas de CC BY / CC BY-SA** : dans ce cas, une icône.
+   Un prix ne s'affiche (`"s"`) que si le créateur le dit. Chaque photo porte `"licence"` : domaine public, CC0,
+   Pexels, Pixabay, Unsplash ou photo du créateur. **Pas de CC BY / CC BY-SA** : dans ce cas, une icône.
 4. Capture de commentaire : `{"type": "commentaire", "media": "...", "de": "...", "a": "...", "tag": "...",
    "titre": "..."}` (carte plein écran ; `media` = le `*_floute.png`).
 
-**Roger doit rester à l'écran** : habillages plein écran (maquette, plan, commentaire, kinetic) **50 % de la durée
+**le créateur doit rester à l'écran** : habillages plein écran (maquette, plan, commentaire, kinetic) **50 % de la durée
 au maximum**, **10 s maximum** chacun, et toujours un retour face caméra entre deux habillages. Le contrôleur bloque
-sinon. Erreur à ne pas refaire (v3) : 65 % de maquettes, un tableau de 12 s, Roger visible 1 image sur 5.
+sinon. Erreur à ne pas refaire (v3) : 65 % de maquettes, un tableau de 12 s, le créateur visible 1 image sur 5.
 
 **Animations Lottie (scène `anim`)** : une petite animation dessinée qui illustre UNE idée (une ampoule qui
 s'allume, un micro, une coche, un téléphone qui vibre).
 1. Chercher sur lottiefiles.com (gratuites, licence Lottie Simple) : style plat, sans texte, sans fond si possible.
 2. `python publisher/videos/lottie_prendre.py <url .json ou .lottie> <dossier assets> <nom> --nb` (`--nb` = gris,
-   palette de Roger) ; **regarder** `<nom>_apercu.png` (6 images de l'animation).
+   palette du créateur) ; **regarder** `<nom>_apercu.png` (6 images de l'animation).
 3. `{"type": "maquette", "scene": "anim", "lottie": "<clé medias du .json>", "de": "...", "a": "...", "tag": "...",
    "titre": "...", "legende": "...", "pill": "...", "boucle": true, "vitesse": 1}`. Elle se joue image par image,
    calée sur la vidéo. Le contrôleur refuse les couleurs vives (sans `--nb`) et les calques de texte.
@@ -297,7 +297,7 @@ Les modèles servent pour **le rythme et les idées de scènes**, pas pour le st
 
 ## 7. Format Motion.md : écris le plan de montage avant de toucher au JSON
 
-Inspiré d'OpenMotion (github.com/nexu-io/openmotion). Avant le JSON, écris (et montre à Roger si le brief le
+Inspiré d'OpenMotion (github.com/nexu-io/openmotion). Avant le JSON, écris (et montre au créateur si le brief le
 demande) le plan plan par plan :
 
 ```
@@ -319,7 +319,7 @@ Puis traduis chaque plan en évènement JSON. Un plan sans source pour ses chiff
 python publisher/videos/verif_livrable.py <projet.json> <video.mp4>
 ```
 Elle lance `controle_regles.py`, `verif_son.py`, `ffprobe` (1080x1920, son 48 kHz, image = son), fabrique
-`planche_<nom>.jpg` (24 images) et compte les images où Roger est visible (au moins 12/24). Elle écrit tout dans
+`planche_<nom>.jpg` (24 images) et compte les images où le créateur est visible (au moins 12/24). Elle écrit tout dans
 `VERIF_<nom>.md`. Ensuite, **une seule fois**, regarde la planche : sous-titres lisibles, rien de coupé ni de penché,
 captures, objets et animations bien visibles, flous en place. Dis honnêtement ce qui n'a pas pu être vérifié.
 
@@ -328,19 +328,19 @@ captures, objets et animations bien visibles, flous en place. Dis honnêtement c
 ## 9. Livrables
 
 - `publisher/publications_ready/<projet>/<projet>.mp4` (1080x1920, 30 i/s, H.264 + AAC, -14 LUFS)
-- Miniature EN COULEUR (Roger : « pourquoi toujours noir et blanc ? ») : `"fond"` sombre teinté + `"halo"` et `"accent"`
+- Miniature EN COULEUR (le créateur : « pourquoi toujours noir et blanc ? ») : `"fond"` sombre teinté + `"halo"` et `"accent"`
   de la couleur du sujet (bleu tech, rouge, vert…), logos (`"logo"`) dans leur vraie couleur de marque, icônes avec
   `"couleur"`. La palette noir et blanc reste celle de la VIDÉO, pas des miniatures. Exemple validé :
   `publications_ready/alphago/miniature_pro.json`.
-- Miniature : `miniature_pro.py <config.json>` (Roger détouré, tuiles d'icônes en verre, titre avec mot surligné ;
+- Miniature : `miniature_pro.py <config.json>` (le créateur détouré, tuiles d'icônes en verre, titre avec mot surligné ;
   modèle : `publications_ready/materiel_commencer_v2/miniature_pro.json`). Méthode, en 2 rendus maximum :
   1. extraire 8 images du rush (une planche) et choisir : regard caméra, geste, bouche peu ouverte ;
-  2. titre = idée de la vidéo avec les mots de Roger : surtitre (question ou contexte, 3 à 5 mots), titre en
+  2. titre = idée de la vidéo avec les mots du créateur : surtitre (question ou contexte, 3 à 5 mots), titre en
      2 lignes courtes dont le « mot » surligné ; pastille de 1 ou 2 mots ; 3 à 5 tuiles (icônes Lucide ou logos
      Simple Icons des outils cités) autour de la tête, 1 ou 2 floues et `derriere` pour la profondeur ;
   3. vérifier `miniature.png` ET `miniature_4x5.png` (grille Instagram) : tête entière, titre lisible.
 - Description (TikTok/Reels/Shorts), accroche LinkedIn, commentaire à épingler (lien vers toute vidéo citée)
-- Rien n'est publié ni programmé sans le feu vert de Roger.
+- Rien n'est publié ni programmé sans le feu vert du créateur.
 
 ---
 
@@ -348,5 +348,5 @@ captures, objets et animations bien visibles, flous en place. Dis honnêtement c
 
 Pour les vidéos musicales, parodies, promos et explainers **100 % motion design** (sans face-caméra tourné pour la vidéo) :
 - Suivre le guide dédié [GUIDE_MOTION_HYPERFRAMES.md](GUIDE_MOTION_HYPERFRAMES.md) (caméra continue 2.5D/3D, typo cinétique mot à mot sur `stt`, zéro grille carrée, zéro italique, zéro barre de sous-titre redondante).
-- Réutiliser directement les sprites alignés de l'avatar 3D de Roger dans `publisher/videos/assets/avatar_roger/` (`closed`, `ah`, `oh`, `ee`, `shock`), ou régénérer/aligner un nouvel avatar avec `python publisher/videos/avatar_align.py`.
+- Réutiliser directement les sprites alignés de l'avatar 3D du créateur dans `publisher/videos/assets/avatar_roger/` (`closed`, `ah`, `oh`, `ee`, `shock`), ou régénérer/aligner un nouvel avatar avec `python publisher/videos/avatar_align.py`.
 - Projet modèle de référence : `videos/claudes-plan/`.

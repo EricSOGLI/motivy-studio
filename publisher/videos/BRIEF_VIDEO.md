@@ -1,7 +1,7 @@
 # Brief vidéo (à remplir par Roger, à donner à l'agent avec GUIDE_MONTAGE_AGENT.md)
 
 ## 1. Fichiers
-- Rush : `C:/Users/roger/Videos/...`
+- Rush : `~/Videos/Motivy/...`
 - Script lu au téléprompteur : (coller ci-dessous)
 - Captures / médias fournis (et ce qu'ils montrent) :
   - `...` : ...

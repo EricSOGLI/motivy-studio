@@ -86,7 +86,7 @@ option ou une scène. Une modification du style par défaut change toutes les vi
    - après chaque coupe, relis la JONCTION dans le son monté (`work/verif.wav`) : un reste de la 1re prise s'entend
      comme un mot parasite (« Laravel qui est-ce qu'on… ») : repousse la borne jusqu'au silence suivant ;
    - passage en anglais : loupe avec `--en` (en français, Whisper le « traduit » et cache la reprise). Erreur réelle
-     (kcnx4075) : « authorized to work in… to work in this country » écarté à tort comme « pause naturelle » ;
+     « authorized to work in… to work in this country » écarté à tort comme « pause naturelle » ;
    - **sous-titres** : après les coupes, `reprises.py <projet.json> --sous-titres` compare les mots affichés au
      script. Mot manquant = Whisper l'a daté dans la zone coupée (la 1re prise) : recale son temps dans
      `work/transcript.json` sur la bonne prise (temps de la loupe). Faute (« Calavie », « organisé ») :
@@ -141,7 +141,7 @@ option ou une scène. Une modification du style par défaut change toutes les vi
 
 ### Ancien style « côté » (encore accepté)
 
-Référence : `C:/Users/roger/Downloads/Mathieu_Junior_on_Reels___Facebook__1_.mp4`. Ancien défaut : `"sous_titres": "cote"`.
+Référence : une vidéo de créateur au style « côté ». Ancien défaut : `"sous_titres": "cote"`.
 
 - **Blancs**, police **Inter 500** (fine), **44 px**, casse normale (**pas de majuscules**), ombre douce.
 - **Des deux côtés du visage, à hauteur des yeux** (`y 800` en 1080x1920) : alternance gauche (`left: 40px, width: 270px`, aligné à droite) ↔ droite (`left: 695px, width: 235px`, s'arrête à `930 px` pour préserver les **150 px** des boutons TikTok).
