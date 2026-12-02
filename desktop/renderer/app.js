@@ -543,16 +543,6 @@ function prepSteps(mode) {
 $('vd-run-prep').addEventListener('click', () => runProjectSteps(prepSteps(state.selectedDetail?.style_mode)));
 $('vd-run-all').addEventListener('click', () => runProjectSteps([]));
 
-$('vd-hf-preview').addEventListener('click', async () => {
-  if (!state.selectedSlug) return;
-  $('v-create-msg').textContent = 'Lancement de HyperFrames Preview…';
-  try {
-    await api(`/api/desktop/projects/${state.selectedSlug}/hyperframes-preview`, { method: 'POST' });
-    $('v-create-msg').textContent = 'Aperçu HyperFrames démarré.';
-  } catch (err) {
-    $('v-create-msg').textContent = err.message;
-  }
-});
 
 async function makeContactSheet() {
   if (!state.selectedSlug) return;

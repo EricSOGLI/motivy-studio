@@ -440,46 +440,6 @@ def get_transcript(slug: str) -> dict[str, Any]:
     }
 
 
-def write_scenes(slug: str, scenes_code: str, scenes_css: str | None = None, dry_run: bool = True) -> dict[str, Any]:
-    pdir = _project_dir(slug)
-    proj_file = pdir / "projet.json"
-    if not proj_file.exists():
-        raise FileNotFoundError(f"Projet introuvable : {slug}")
-
-    data = json.loads(proj_file.read_text(encoding="utf-8"))
-    if data.get("style_mode") == motion.MODE:
-        raise ValueError("Mode Motion : pas de scenes.py. Écris les évènements avec update_video_config "
-                         "(clé 'parties'), selon publisher/videos/GUIDE_MONTAGE_AGENT.md.")
-    scenes_path = pdir / data.get("scenes", "scenes.py")
-    scenes_path.write_text(scenes_code, encoding="utf-8")
-
-    if scenes_css is not None:
-        (pdir / "scenes.css").write_text(scenes_css, encoding="utf-8")
-
-    result: dict[str, Any] = {"slug": slug, "scenes_path": str(scenes_path), "dry_run_executed": False}
-    plan_file = pdir / "work" / "plan.json"
-    if dry_run and plan_file.exists():
-        raise RuntimeError("Ancien moteur retiré : les habillages passent par le moteur motion (projet JSON, évènements).")
-
-        proj = ve_config.load(str(proj_file))
-        plan = json.loads(plan_file.read_text(encoding="utf-8"))
-        ov = Overlay(proj, plan)
-        ov.run_scenes()
-        result.update({
-            "dry_run_executed": True,
-            "ok": True,
-            "duration": ov.dur,
-            "total": ov.total,
-            "captions_count": len(ov.captions()),
-            "graphics_count": len(ov.gfx_list),
-            "sfx_count": len(ov.sfx_list),
-            "broll_count": len(ov.broll_list),
-            "screens_count": len(ov.screen_list),
-        })
-    emit_event("project_updated", {"slug": slug})
-    return result
-
-
 def start_video_job(slug: str, steps: list[str] | None = None, redo: list[str] | None = None, wait_seconds: float = 0.0) -> dict[str, Any]:
     pdir = _project_dir(slug)
     proj_file = pdir / "projet.json"
@@ -495,8 +455,7 @@ def start_video_job(slug: str, steps: list[str] | None = None, redo: list[str] |
     else:
         valid_steps = [s for s in (steps or []) if s in STEP_NAMES or s == "apercu"]
         valid_redo = [s for s in (redo or []) if s in STEP_NAMES]
-        raise RuntimeError("Ancien moteur retiré : ce projet n'est pas un projet motion. Recrée-le avec Motivy.")
-        cmd = []
+        raise RuntimeError("Ce projet n'est pas un projet motion (ancien moteur retiré). Recrée-le avec Motivy.")
         if valid_redo:
             cmd += ["--refaire", ",".join(valid_redo)]
         cmds = [(None, cmd)]
@@ -792,27 +751,6 @@ def render_contact_sheet(slug: str, source: str = "auto", cols: int = 4, rows: i
     )
     emit_event("project_updated", {"slug": slug})
     return {"slug": slug, "source": str(target), "file_path": str(out_jpg.resolve()), "duration": dur}
-
-
-def launch_hyperframes_preview(slug: str) -> dict[str, Any]:
-    pdir = _project_dir(slug)
-    proj_file = pdir / "projet.json"
-    if not proj_file.exists():
-        raise FileNotFoundError(f"Projet introuvable : {slug}")
-    plan_file = pdir / "work" / "plan.json"
-    if not plan_file.exists():
-        raise FileNotFoundError("plan.json manquant : lance d'abord l'étape plan.")
-
-    preview_dir = pdir / "work" / "preview"
-    if not (preview_dir / "index.html").exists():
-        raise RuntimeError("Ancien moteur retiré : voir le moteur motion.")
-
-        proj = ve_config.load(str(proj_file))
-        plan = json.loads(plan_file.read_text(encoding="utf-8"))
-        builder.build(proj, plan, ("preview",))
-
-    subprocess.Popen("npx hyperframes preview", cwd=str(preview_dir), shell=True)
-    return {"slug": slug, "preview_dir": str(preview_dir)}
 
 
 def delete_project(slug: str) -> dict[str, Any]:

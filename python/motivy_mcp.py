@@ -102,20 +102,6 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "motivy_write_scenes",
-        "description": "Écrit scenes.py (et optionnellement scenes.css) pour un projet vidéo et valide immédiatement à sec avec Overlay.run_scenes() si plan.json existe.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "slug": {"type": "string"},
-                "scenes_code": {"type": "string", "description": "Contenu Python complet de scenes.py"},
-                "scenes_css": {"type": "string", "description": "CSS optionnel pour scenes.css"},
-                "dry_run": {"type": "boolean", "default": True},
-            },
-            "required": ["slug", "scenes_code"],
-        },
-    },
-    {
         "name": "motivy_list_assets",
         "description": "Liste les photos détourées (images/detoures/), styles visuels, gabarits, formats, palettes vidéo et thèmes de carrousels.",
         "inputSchema": {"type": "object", "properties": {}},
@@ -316,13 +302,6 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> Any:
         return workspace.get_transcript(args["slug"])
     if name == "motivy_update_video_config":
         return workspace.update_video_config(args["slug"], args["patch"])
-    if name == "motivy_write_scenes":
-        return workspace.write_scenes(
-            slug=args["slug"],
-            scenes_code=args["scenes_code"],
-            scenes_css=args.get("scenes_css"),
-            dry_run=bool(args.get("dry_run", True)),
-        )
     if name == "motivy_list_assets":
         return workspace.list_assets()
     if name == "motivy_render_visual":

@@ -98,8 +98,6 @@ class MotivyLocalTests(unittest.TestCase):
                 textes = " ".join(" ".join(c) for _, c in cmds)
                 for outil in ("phrases.py", "reprises.py", "controle_regles.py", "tuto_vertical.py", "verif_livrable.py"):
                     self.assertIn(outil, textes)
-                with self.assertRaises(ValueError):  # pas d'exécution de code arbitraire dans ce mode
-                    workspace.write_scenes(proj["slug"], "print('x')")
             finally:
                 workspace.VIDEOS_DIR, motion.PROJETS = orig_videos, orig_projets
 

@@ -14,7 +14,7 @@ from . import workspace
 app = FastAPI(title="Motivy Desktop Local Engine", version="1.0.0")
 
 # Jeton secret : sans lui, n'importe quel site ouvert dans le navigateur pourrait piloter ce serveur
-# (CORS ouvert) et faire exécuter du code (scenes.py). Écrit dans ~/.motivy/api_token, lu par l'app et le MCP.
+# et piloter le moteur. Écrit dans ~/.motivy/api_token, lu par l'app et le MCP.
 import secrets as _secrets
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -79,12 +79,6 @@ class UpdateProjectPayload(BaseModel):
 class RunStepsPayload(BaseModel):
     steps: list[str] | None = None
     redo: list[str] | None = None
-
-
-class WriteScenesPayload(BaseModel):
-    scenes_code: str
-    scenes_css: str | None = None
-    dry_run: bool = True
 
 
 class RenderVisualPayload(BaseModel):
@@ -324,16 +318,6 @@ def api_get_transcript(slug: str):
         raise HTTPException(404, str(e))
 
 
-@app.post("/api/desktop/projects/{slug}/scenes")
-def api_write_scenes(slug: str, payload: WriteScenesPayload):
-    try:
-        return workspace.write_scenes(slug, payload.scenes_code, payload.scenes_css, payload.dry_run)
-    except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
-    except Exception as e:
-        raise HTTPException(422, str(e))
-
-
 @app.post("/api/desktop/projects/{slug}/run")
 def api_run_steps(slug: str, payload: RunStepsPayload):
     try:
@@ -348,16 +332,6 @@ def api_run_steps(slug: str, payload: RunStepsPayload):
 def api_contact_sheet(slug: str):
     try:
         return workspace.render_contact_sheet(slug)
-    except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
-    except Exception as e:
-        raise HTTPException(422, str(e))
-
-
-@app.post("/api/desktop/projects/{slug}/hyperframes-preview")
-def api_hf_preview(slug: str):
-    try:
-        return workspace.launch_hyperframes_preview(slug)
     except FileNotFoundError as e:
         raise HTTPException(404, str(e))
     except Exception as e:
