@@ -1,4 +1,4 @@
-# Installation de Motivy sur Windows 10/11.
+﻿# Installation de Motivy sur Windows 10/11.
 # Clic droit > « Exécuter avec PowerShell », ou :  powershell -ExecutionPolicy Bypass -File installateur\installer.ps1
 # Ce script installe ce qui manque (Python 3.12, ffmpeg, Node.js) avec winget, prépare un environnement Python isolé,
 # installe l'application de bureau, branche Motivy sur Claude Code et/ou Antigravity, et crée un raccourci.
