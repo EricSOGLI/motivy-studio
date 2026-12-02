@@ -179,7 +179,7 @@ function renderHome() {
 const STYLE_META = {
   motion: {
     label: 'Motion',
-    videosLabel: 'Vidéo face caméra (une prise, 9:16)',
+    videosLabel: '2. Ta vidéo (depuis le PC ou le téléphone)',
     placeholder: 'Ex : Freelance ou full remote ?',
     lock169: false,
     lock916: true,
@@ -393,7 +393,7 @@ function renderProjectsList() {
   const box = $('v-projects');
   box.innerHTML = '';
   if (!list.length) {
-    box.innerHTML = '<span class="muted">Aucun projet vidéo trouvé.</span>';
+    box.innerHTML = q ? '<span class="muted">Aucun projet ne correspond.</span>' : '<div class="vide"><strong>Aucun montage pour l’instant.</strong><br>Envoie ta vidéo depuis ton téléphone (onglet Montage vidéo), puis dis à ton IA : « monte ma vidéo avec Motivy ». Ton projet apparaîtra ici.</div>';
     return;
   }
 
@@ -874,6 +874,7 @@ function renderSettings() {
   $('s-rules').textContent = [state.diag.rules?.guide_profil, state.diag.rules?.video_rules].filter(Boolean).join('\n\n────────────────────────\n\n') || 'Aucune règle trouvée.';
   $('s-open-videos').onclick = () => desktop.openPath(state.diag.videos_dir);
   $('s-open-outputs').onclick = () => desktop.openPath(state.diag.outputs_dir);
+  afficherIA('.ia-etat').catch(() => {});
 }
 
 $('s-copy-mcp').addEventListener('click', async () => {
@@ -983,6 +984,7 @@ async function boot() {
     await Promise.all([loadProjects(), loadHistory()]);
     connectEvents();
     ouvrirAccueil(false).catch(() => {});
+    afficherPremiersPas();
   } catch {
     const pill = $('engine-status');
     pill.querySelector('span:last-child').textContent = 'Démarrage moteur…';
@@ -1012,6 +1014,7 @@ async function ouvrirAccueil(force = false) {
   $('accueil-etape').textContent = r.accueil_fait ? 'Mon profil' : 'Bienvenue';
   $('accueil-plus-tard').textContent = r.accueil_fait ? 'Fermer' : 'Plus tard';
   $('accueil').classList.remove('hidden');
+  afficherIA('.ia-etat').catch(() => {});
   $('a-nom').focus();
 }
 
@@ -1059,6 +1062,7 @@ async function enregistrerAccueil(ev) {
     }
     $('accueil').classList.add('hidden');
     await ouvrirAccueil(false);
+    afficherPremiersPas();
     toast('Profil enregistré. Ouvre Claude Code ou Antigravity et dis : « monte ma vidéo avec Motivy ».');
   } catch (e) {
     msg.textContent = `Impossible d'enregistrer : ${e.message || e}`;
@@ -1079,5 +1083,68 @@ function toast(message) {
   clearTimeout(t._minuterie);
   t._minuterie = setTimeout(() => t.classList.remove('visible'), 6000);
 }
+
+/* ---------- Ton IA : branchement, premiers pas, réglages lisibles ---------- */
+function ligneIA(nom, e) {
+  const ok = e.installe && e.branche;
+  const etat = !e.installe ? 'pas installé' : e.branche ? (e.skill ? 'branché' : 'branché (skill manquant)') : 'installé, pas encore branché';
+  return `<div class="ia-ligne"><span class="voyant ${ok ? 'vert' : e.installe ? 'orange' : 'gris'}"></span><strong>${nom}</strong><span class="muted">${etat}</span></div>`;
+}
+
+async function afficherIA(cible) {
+  const r = await api('/api/desktop/ia');
+  state.ia = r;
+  const html = ligneIA('Claude Code', r.claude) + ligneIA('Antigravity', r.antigravity);
+  document.querySelectorAll(cible).forEach((el) => { el.innerHTML = html; });
+  const aucun = !r.claude.installe && !r.antigravity.installe;
+  document.querySelectorAll('.ia-aide').forEach((el) => {
+    el.textContent = aucun
+      ? 'Installe Claude Code (abonnement Claude) ou Antigravity (compte Google), puis clique sur « Brancher Motivy ».'
+      : 'Une fois branché, redémarre ton IA puis dis-lui la phrase ci-dessous.';
+  });
+  return r;
+}
+
+async function brancherIA(bouton) {
+  bouton.disabled = true;
+  try {
+    await api('/api/desktop/ia/brancher', { method: 'POST' });
+    await afficherIA('.ia-etat');
+    toast('Motivy est branché. Redémarre Claude Code ou Antigravity pour qu\'il voie les outils Motivy.');
+  } catch (e) {
+    toast(`Branchement impossible : ${e.message || e}`);
+  } finally {
+    bouton.disabled = false;
+  }
+}
+
+async function copierPhrase() {
+  const phrase = state.ia?.phrase || 'Monte la vidéo que je viens d\'envoyer avec Motivy. Voici mon script : ';
+  try { await (desktop?.copyText ? desktop.copyText(phrase) : navigator.clipboard.writeText(phrase)); toast('Phrase copiée : colle-la dans ton IA avec ton script.'); }
+  catch { toast(phrase); }
+}
+
+async function afficherPremiersPas() {
+  try {
+    const p = await api('/api/desktop/progression');
+    const etapes = [
+      ['profil', 'Ton profil', 'Ton nom et ton style', () => ouvrirAccueil(true)],
+      ['video', 'Ta vidéo', 'Envoie-la depuis ton téléphone', () => { document.querySelector('.nav-item[data-tab="video"]').click(); }],
+      ['montage', 'Ton montage', 'Demande-le à ton IA', copierPhrase],
+    ];
+    const box = $('premiers-pas');
+    box.classList.toggle('hidden', p.profil && p.video && p.montage);
+    box.querySelector('.pp-liste').innerHTML = etapes.map(([k, t, d], i) => `
+      <button type="button" class="pp-etape ${p[k] ? 'fait' : ''}" data-i="${i}">
+        <span class="pp-num">${p[k] ? '✓' : i + 1}</span><span><strong>${t}</strong><br><span class="muted">${d}</span></span>
+      </button>`).join('');
+    box.querySelectorAll('.pp-etape').forEach((b) => { b.onclick = etapes[+b.dataset.i][3]; });
+  } catch { /* serveur pas encore prêt */ }
+}
+
+document.querySelectorAll('.ia-brancher').forEach((b) => b.addEventListener('click', () => brancherIA(b)));
+document.querySelectorAll('.ia-copier').forEach((b) => b.addEventListener('click', copierPhrase));
+
+$('s-profil')?.addEventListener('click', () => ouvrirAccueil(true));
 
 boot();

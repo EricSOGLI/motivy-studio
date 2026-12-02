@@ -177,6 +177,51 @@ def api_profil(payload: ProfilPayload):
     return {"nom": r["nom"], "dossier": r["dossier"]}
 
 
+def _etat_ia() -> dict:
+    """Claude Code et Antigravity : installés ? Motivy y est-il branché (serveur MCP + skill) ?"""
+    import json as _json
+    import shutil as _shutil
+    maison = Path.home()
+
+    def mcp_dans(fichier: Path) -> bool:
+        try:
+            return "motivy" in (_json.loads(fichier.read_text(encoding="utf-8") or "{}").get("mcpServers") or {})
+        except Exception:
+            return False
+
+    claude_installe = bool(_shutil.which("claude")) or (maison / ".claude").exists()
+    gemini_installe = (maison / ".gemini").exists() or bool(_shutil.which("antigravity"))
+    return {
+        "claude": {"installe": claude_installe, "branche": mcp_dans(maison / ".claude.json"),
+                   "skill": (maison / ".claude" / "skills" / "motivy-montage" / "SKILL.md").exists()},
+        "antigravity": {"installe": gemini_installe, "branche": mcp_dans(maison / ".gemini" / "config" / "mcp_config.json"),
+                        "skill": (maison / ".gemini" / "skills" / "motivy-montage" / "SKILL.md").exists()},
+        "phrase": "Monte la vidéo que je viens d'envoyer avec Motivy. Voici mon script : ",
+    }
+
+
+@app.get("/api/desktop/ia")
+def api_ia():
+    return _etat_ia()
+
+
+@app.post("/api/desktop/ia/brancher")
+def api_ia_brancher():
+    from . import brancher_ia
+    return {"fait": brancher_ia.brancher(), **_etat_ia()}
+
+
+@app.get("/api/desktop/progression")
+def api_progression():
+    """Premiers pas : profil fait, vidéo reçue, montage lancé."""
+    from . import config
+    c = config.lire()
+    dossier = Path(c.get("dossier_reception") or "")
+    videos = [f for f in dossier.glob("*") if f.suffix.lower() in {".mov", ".mp4", ".m4v", ".mkv", ".webm"}] if dossier.exists() else []
+    projets = workspace.list_projects() if hasattr(workspace, "list_projects") else []
+    return {"profil": bool(c.get("nom") and c.get("profil")), "video": bool(videos or projets), "montage": bool(projets)}
+
+
 @app.get("/api/desktop/diagnostics")
 def api_diagnostics():
     return workspace.get_diagnostics()

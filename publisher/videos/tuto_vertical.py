@@ -635,10 +635,10 @@ def main():
     # règles du profil vérifiées AVANT tout rendu (un agent ne peut pas les contourner)
     if subprocess.run([sys.executable, str(ROOT / 'controle_regles.py'), sys.argv[1]]).returncode:
         sys.exit('Rendu refusé : corrige les règles signalées ci-dessus.')
-    import profil as pr
-    prof = pr.charger(cfg.get('profil'))  # style du créateur (profils/<nom>/profil.json)
+    import profil as _profil
+    prof = _profil.charger(cfg.get('profil'))  # style du créateur (profils/<nom>/profil.json)
     pal = {'nb': dict(couleur='#111111', accent='#ffffff', fond='#ffffff', sombre='#0a0a0a', halo='rgba(255,255,255,.06)')}.get(
-        cfg.get('palette'), pr.palette(prof))  # « nb » : noir et blanc strict ; sinon les couleurs du profil
+        cfg.get('palette'), _profil.palette(prof))  # « nb » : noir et blanc strict ; sinon les couleurs du profil
     cfg = dict(cfg, **{k: v for k, v in pal.items() if k not in cfg})  # palette appliquée partout (fonds compris)
     cfg.setdefault('sous_titres', prof['sous_titres']['style'])
     cfg.setdefault('sous_titres_y', prof['sous_titres'].get('y'))
@@ -800,7 +800,7 @@ def main():
     if cfg.get('sous_titres', 'cote') == 'cou' and not cou_y:
         cou_y = hauteur_cou(base, rapport=prof['visage']['rapport_tete'])
         print(f'sous-titres au niveau du cou : y = {cou_y} px', flush=True)
-    av = pr.avatar(prof)
+    av = _profil.avatar(prof)
     for e in events:
         if e.get('type') == 'avatar':  # avatar 3D du créateur : profils/<nom>/avatar/{closed,ah,oh,ee,shock}.png
             if not av:

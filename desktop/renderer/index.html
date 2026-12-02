@@ -40,11 +40,11 @@
           <button class="nav-item" data-tab="visual">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
             <span>Visuels</span>
-          </button>
+          <span class="beta">bêta</span></button>
           <button class="nav-item" data-tab="carousel">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M2 7v10M22 7v10" stroke-linecap="round"/></svg>
             <span>Carrousels</span>
-          </button>
+          <span class="beta">bêta</span></button>
           <button class="nav-item" data-tab="radar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span>Alertes Radar</span>
@@ -112,6 +112,11 @@
                   <img class="hero-portrait hidden" id="hero-portrait" alt="" />
                 </div>
 
+                <div class="premiers-pas hidden" id="premiers-pas">
+                  <div class="section-head"><h2>Premiers pas</h2><span class="muted">Trois étapes, puis c'est parti</span></div>
+                  <div class="pp-liste"></div>
+                </div>
+
                 <div class="section-head">
                   <h2>Vue d'ensemble</h2>
                   <span class="muted">Statistiques locales en temps réel</span>
@@ -174,29 +179,24 @@
                 <div class="card-head">
                   <div>
                     <h2>Nouveau montage vidéo</h2>
-                    <div class="muted">1. Choisis le style de vidéo — les bons outils s'affichent</div>
+                    <div class="muted">Le plus simple : dis à ton IA « monte ma vidéo avec Motivy ». Ou prépare le projet ici.</div>
                   </div>
                   <span class="pill-tag" id="v-mode-badge">Motion</span>
                 </div>
 
-                <!-- ÉTAPE 1 : CHOIX DU STYLE -->
-                <div class="field">
-                  <label>1. Style de vidéo</label>
+                <div class="field hidden">
                   <div class="style-cards" id="v-style-cards">
-                    <button type="button" class="style-card active" data-style="motion">
-                      <strong>Motion</strong>
-                      <span>Ton profil · Reprises coupées · Vrais plans · Emojis et icônes 3D · Vrais sons</span>
-                    </button>
+                    <button type="button" class="style-card active" data-style="motion"><strong>Motion</strong></button>
                   </div>
                 </div>
 
                 <div class="field">
-                  <label>Titre du projet</label>
+                  <label>1. Titre de la vidéo</label>
                   <input id="v-name" type="text" placeholder="Ex : Pourquoi ton API plante en prod" />
                 </div>
 
                 <div class="field">
-                  <label id="v-videos-label">Vidéo(s) filmée(s) sur ton PC</label>
+                  <label id="v-videos-label">2. Ta vidéo (depuis le PC ou le téléphone)</label>
                   <div class="dropzone" id="v-dropzone">
                     <div class="row">
                       <button type="button" class="btn secondary" id="v-pick">Choisir vidéo(s)…</button>
@@ -244,6 +244,13 @@
                   </div>
                 </div>
 
+                <div class="field">
+                  <label>3. Ton script (le texte lu au téléprompteur)</label>
+                  <textarea id="v-script" rows="4" placeholder="Colle ici le texte exact que tu as lu : il sert à repérer les reprises et à vérifier les sous-titres."></textarea>
+                </div>
+
+                <details class="avance">
+                  <summary>Réglages avancés</summary>
                 <div class="row-3">
                   <div class="field">
                     <label>Format</label>
@@ -267,9 +274,7 @@
                     <label>Palette</label>
                     <select id="v-palette">
                       <option value="orange">orange</option>
-                      <option value="roger">roger</option>
-                      <option value="codebox">codebox</option>
-                    </select>
+                                                                </select>
                   </div>
                 </div>
 
@@ -283,13 +288,10 @@
                   </select>
                 </div>
 
-                <div class="field">
-                  <label>Script / fil conducteur (optionnel)</label>
-                  <textarea id="v-script" rows="4" placeholder="Colle ici ton script ou les points clés pour guider Antigravity / Claude…"></textarea>
-                </div>
+                </details>
 
                 <div class="actions">
-                  <button type="button" class="btn primary" id="v-create-prep">Créer &amp; Préparer (Voix + Transcription)</button>
+                  <button type="button" class="btn primary" id="v-create-prep">Créer et analyser</button>
                   <button type="button" class="btn secondary" id="v-create-only">Créer seulement</button>
                 </div>
                 <div class="feedback" id="v-create-msg"></div>
@@ -581,28 +583,33 @@
             <div class="grid-2">
               <div class="card">
                 <div class="card-head">
-                  <h2>Configuration MCP (Antigravity &amp; Claude)</h2>
+                  <h2>Ton IA</h2>
                   <span class="pill-tag" id="s-groq-badge">Vérif…</span>
                 </div>
-                <p class="muted" style="margin-bottom:12px">
-                  Motivy Desktop et le serveur MCP partagent le même moteur Python. Tout ce que Gemini ou Claude génère apparaît ici en temps réel.
-                </p>
-                <div class="field">
-                  <label>Configuration mcp_config.json / .mcp.json</label>
-                  <textarea id="s-mcp-json" rows="9" class="mono" readonly></textarea>
-                </div>
+                <p class="muted" style="margin-bottom:12px">Motivy est piloté par ton IA. Vérifie ici qu'elle est bien branchée.</p>
+                <div class="ia-etat"></div>
+                <p class="muted petit ia-aide"></p>
                 <div class="actions">
-                  <button type="button" class="btn primary" id="s-copy-mcp">Copier config MCP</button>
-                  <button type="button" class="btn secondary" id="s-open-videos">Ouvrir dossier vidéos/</button>
-                  <button type="button" class="btn ghost" id="s-open-outputs">Ouvrir outputs/</button>
+                  <button type="button" class="btn primary ia-brancher">Brancher Motivy</button>
+                  <button type="button" class="btn secondary ia-copier">Copier la phrase à dire à ton IA</button>
+                  <button type="button" class="btn secondary" id="s-profil">Mon profil et mes clés</button>
                 </div>
+                <div class="actions" style="margin-top:8px">
+                  <button type="button" class="btn ghost" id="s-open-videos">Ouvrir le dossier des vidéos</button>
+                  <button type="button" class="btn ghost" id="s-open-outputs">Ouvrir le dossier des créations</button>
+                </div>
+                <details class="avance">
+                  <summary>Configuration MCP (pour les développeurs)</summary>
+                  <textarea id="s-mcp-json" rows="9" class="mono" readonly></textarea>
+                  <button type="button" class="btn ghost" id="s-copy-mcp" style="margin-top:8px">Copier la configuration</button>
+                </details>
                 <div class="feedback" id="s-msg"></div>
               </div>
 
               <div class="card">
                 <div class="card-head">
-                  <h2>Règles de production actives</h2>
-                  <span class="muted">vidéos/CLAUDE.md</span>
+                  <h2>Ton style et les règles du moteur</h2>
+                  <span class="muted">profil + guide</span>
                 </div>
                 <pre class="rules-pre" id="s-rules">Chargement…</pre>
               </div>
@@ -658,6 +665,16 @@
             <div class="field"><label for="a-groq">Clé Groq (transcription rapide, idées du radar)</label><input id="a-groq" type="password" placeholder="gratuite sur console.groq.com" /><span class="etat" data-cle="groq"></span></div>
           </div>
           <p class="muted petit">Laisse vide pour garder ce qui est déjà enregistré.</p>
+        </fieldset>
+
+        <fieldset class="accueil-bloc">
+          <legend>5. Ton IA</legend>
+          <div class="ia-etat"></div>
+          <p class="muted petit ia-aide"></p>
+          <div class="actions" style="margin-bottom:12px">
+            <button type="button" class="btn secondary ia-brancher">Brancher Motivy</button>
+            <button type="button" class="btn ghost ia-copier">Copier la phrase à dire à ton IA</button>
+          </div>
         </fieldset>
 
         <div class="accueil-pied">
