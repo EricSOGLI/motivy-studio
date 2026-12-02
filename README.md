@@ -156,7 +156,7 @@ Tes vidéos ne sont jamais supprimées.
 - [Guide de réflexion](publisher/videos/GUIDE_REFLEXION.md) : comment choisir l'animation qui va avec chaque phrase.
 - [Guide du moteur](publisher/videos/GUIDE_MONTAGE_AGENT.md) : tous les types d'évènements et leurs options.
 - [Audit](docs/AUDIT.md) : sécurité, licences, limites connues.
-- [Plan open source](docs/PLAN_OPEN_SOURCE.md) : la suite du projet.
+- [Feuille de route](docs/PLAN_OPEN_SOURCE.md) : ce qui est en place et ce qui vient ensuite.
 - [Sécurité](SECURITY.md) : signaler une faille.
 
 ## Limites connues

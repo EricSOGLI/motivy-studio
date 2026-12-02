@@ -1,8 +1,8 @@
 # Guide de réflexion : de chaque phrase à la bonne animation
 
-À lire AVANT de choisir les habillages d'une vidéo face caméra. Le guide de montage dit **comment** utiliser le
-moteur ; ce guide dit **quoi** montrer. Un bon montage ne décore pas : il montre ce que la personne dit, au moment
-où elle le dit, avec une image que le spectateur comprend sans le son.
+À lire AVANT de choisir les habillages d'une vidéo face caméra. Le guide du moteur explique comment l'utiliser, ce guide-ci
+aide à choisir quoi montrer. L'image doit montrer ce que la personne dit, au moment où elle le dit, et se
+comprendre sans le son.
 
 ## 1. Méthode, phrase par phrase
 
@@ -39,12 +39,15 @@ Questions à se poser pour chaque phrase :
 
 ## 3. Rythme et quotas (vérifiés par le contrôleur)
 
+Les valeurs viennent du profil du créateur (`regles` dans `profil.json`). Celles ci-dessous sont celles du profil
+d'exemple `roger` ; le profil par défaut est plus souple.
+
 - Un visuel toutes les 5 à 8 secondes, seulement sur les phrases qui s'y prêtent.
 - Toujours revenir au visage entre deux habillages plein écran ; 10 s maximum chacun, 50 % de la vidéo maximum
   (valeurs du profil du créateur).
-- **Une seule scène blanche à icônes au trait par vidéo.** Tout le reste : vrais plans, captures, emojis animés,
+- Une seule scène blanche à icônes au trait par vidéo (`scenes_icones_max`). Tout le reste : vrais plans, captures, emojis animés,
   icônes 3D, scènes motion (compteur, courbe, verre, interdit, liste_points).
-- **Au moins 2 vrais plans par vidéo** (vidéo réelle ou capture de site).
+- Au moins 2 vrais plans par vidéo, vidéo réelle ou capture de site (`plans_reels_min`).
 - Emojis animés : 5 animations maximum (un groupe compte pour 1).
 
 ## 4. Sources et licences
@@ -63,13 +66,13 @@ choisis au créateur avant le rendu.
 ## 5. Liste de contrôle avant d'envoyer une vidéo
 
 1. Chaque phrase qui nomme un objet, une situation ou un refus a-t-elle sa vraie image ?
-2. Combien de vrais plans ? (2 minimum.) Combien de scènes à icônes au trait ? (1 maximum.)
+2. Le nombre de vrais plans et de scènes à icônes au trait respecte-t-il le profil ?
 3. Les énumérations annoncées ont-elles leur liste qui se dévoile ?
 4. La planche des évènements est-elle regardée image par image (rien de coupé, rien de vide, textes lisibles) ?
 5. Les vrais sons sont-ils posés et la critique real-sfx lue (voix à 10, rien au-dessus de la voix) ?
 6. Aucune répétition de lecture (téléprompteur) : relire la transcription autour des mots répétés.
 
-## 6. Exemples tirés des vidéos de Roger
+## 6. Exemples tirés des vidéos du profil d'exemple
 
 - « Évitez les tirets cadratins à répétition » : scène `interdit`, page qui défile pleine de tirets, icône interdit 3D.
 - « Voici les 10 points à vérifier » : `liste_points` vide, puis un dévoilement à chaque « 1. », « 2. »..., puis la

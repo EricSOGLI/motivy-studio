@@ -29,7 +29,8 @@ réfléchis au montage et tu pilotes Motivy avec ses outils MCP (`motivy_*`). Pa
    - une énumération annoncée : `liste_points` qui se dévoile, liste finale à capturer ;
    - un chiffre dit : `compteur` ; une liste de vérifications : `verre` ; un site cité : capture réelle ;
    - une émotion : emoji animé ; le concept clé : mot derrière la tête.
-   Quotas du profil : une seule scène à icônes au trait, au moins 2 vrais plans, retour au visage entre deux scènes.
+   Respecte les quotas du profil (`regles` : scènes à icônes, vrais plans, durée des scènes) et reviens au visage
+   entre deux scènes plein écran.
    **Montre ce plan (et les plans vidéo choisis) à l'utilisateur avant le rendu.**
 4. **Configuration** : `motivy_update_video_config` (évènements, coupes, corrections).
 5. **Rendu** : `motivy_run_video_steps` avec `rendu` puis `verification` ; suis le job avec `motivy_job_status`.

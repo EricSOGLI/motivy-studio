@@ -17,6 +17,7 @@ L'application te prévient au démarrage quand une nouvelle version est publiée
 - Vérification des mises à jour au démarrage, avec les nouveautés et un bouton « Mettre à jour ».
 - Script de mise à jour (`installateur/mettre_a_jour.ps1`) et de désinstallation (`installateur/desinstaller.ps1`).
 - Guide « Ton premier montage », pas à pas.
+- Feuille de route, règles de contribution, politique de sécurité et code de conduite.
 - Détection des faux départs dans la recherche de reprises (silence dans un mot que Whisper a étiré).
 
 ### Modifié
@@ -32,6 +33,8 @@ L'application te prévient au démarrage quand une nouvelle version est publiée
   transcription se fait maintenant en local.
 - Le rendu plantait quand un profil était utilisé (conflit de nom dans le moteur).
 - Le filtre de voix ne trouvait plus son modèle de réduction de bruit.
+- Les images de la documentation n'étaient pas envoyées dans le dépôt (règle trop large du `.gitignore`).
+- L'écran de réception parlait d'iPhone au lieu de téléphone.
 - L'installateur n'installait pas Electron sur les machines réglées en `NODE_ENV=production`, ignorait l'option
   `-Leger` et affichait des accents illisibles.
 

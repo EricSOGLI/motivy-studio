@@ -16,8 +16,10 @@ ce qui a été vérifié, et ce qui a été corrigé ou reste à faire.
 | Interface Electron | `contextIsolation: true`, `nodeIntegration: false`, page chargée en local | Bon |
 | Secrets | Clés API et webhook Discord dans le coffre du système (`keyring`) ; jamais dans un fichier ni affichés | Bon |
 | Historique Git | Aucun secret trouvé (motifs Groq, Anthropic, Google, Discord, GitHub, Laravel) ; dépôt public né d'un historique neuf | Bon |
-| Commandes système | Une seule commande avec `shell=True`, à texte fixe (aperçu HyperFrames) | Accepté |
-| Branchement IA | Fusionne la configuration MCP existante, sauvegarde le fichier avant modification (`.avant_motivy`) | Bon |
+| Commandes système | Aucun appel avec `shell=True` ; les commandes sont passées en liste d'arguments | Bon |
+| Branchement IA | Fusionne la configuration MCP existante, sauvegarde le fichier avant modification (`.avant_motivy`) ; `--retirer` n'enlève que l'entrée « motivy » | Bon |
+| Mises à jour | Lecture de la dernière release GitHub (API publique, sans jeton, au plus toutes les 6 h) ; la mise à jour fait `git pull --ff-only` et ne touche pas `~/.motivy` | Bon |
+| Liens externes | L'application n'ouvre que des liens `https://github.com/` et `https://motivy.nealix.org/` | Bon |
 
 ## 2. Données personnelles
 
@@ -37,7 +39,7 @@ ce qui a été vérifié, et ce qui a été corrigé ou reste à faire.
 | Polices (Inter, Geist, Poppins, Instrument Serif, IBM Plex Mono) | SIL OFL 1.1 | fichiers OFL fournis |
 | Icônes au trait | Lucide, ISC | mention dans chaque SVG |
 | Icônes 3D | Fluent Emoji (Microsoft), MIT | téléchargées à la demande |
-| Emojis animés | Noto Animated Emoji (Google), CC BY 4.0 | **mention obligatoire** dans la description des vidéos |
+| Emojis animés | Noto Animated Emoji (Google), CC BY 4.0 | mention obligatoire dans la description des vidéos |
 | Sons | bibliothèque `sons_reels` générée en local (earshot) | libres |
 | Plans vidéo | Mixkit, Pixabay | gratuits, sans attribution ; la source est notée dans `<nom>_source.json` |
 | lottie-web | MIT | |
@@ -46,9 +48,9 @@ ce qui a été vérifié, et ce qui a été corrigé ou reste à faire.
 
 - Le contrôleur de règles refuse le rendu si le profil n'est pas respecté (zoom, emojis, durée des scènes, part de
   la vidéo en plein écran, scènes à icônes, vrais plans).
-- La vérification de livraison retranscrit tout le son monté pour détecter les mots coupés. **Limite connue** :
+- La vérification de livraison retranscrit tout le son monté pour détecter les mots coupés. Limite connue :
   sur une longue vidéo, Whisper saute parfois une courte suite de mots dans la transcription d'ensemble, ce qui
-  donne une fausse alerte. Retranscrire le passage seul pour trancher (cas rencontré : « FAQ, une »).
+  donne une fausse alerte. Il faut alors retranscrire le passage seul pour trancher (cas rencontré : « FAQ, une »).
 - Tests : 8 tests de l'application locale (API, jeton, MCP, profils, moteur unique). Le moteur vidéo lui-même est
   vérifié par ses planches de contrôle, pas par des tests unitaires.
 

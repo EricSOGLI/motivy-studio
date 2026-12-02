@@ -19,7 +19,7 @@ laravel/.phpunit.result.cache
 laravel/public/hot
 
 # Photos personnelles sources (la photothèque est stockée sur le serveur)
-images/
+/images/
 
 # Photothèque (stockée sur le serveur, jamais versionnée)
 python/assets/photos/
