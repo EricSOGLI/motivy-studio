@@ -7,3 +7,4 @@ Ce produit inclut :
 - les icônes 3D Fluent Emoji de Microsoft (licence MIT), téléchargées à la demande ;
 - les emojis animés Noto de Google (CC BY 4.0) : mention obligatoire « Emojis animés : Noto Emoji (Google), CC BY 4.0 » dans la description des vidéos qui les utilisent ;
 - lottie-web (licence MIT).
+- le modèle de réduction de bruit rnnoise « sh » (GregorR/rnnoise-models, licence BSD).

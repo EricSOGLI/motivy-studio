@@ -40,7 +40,7 @@ def voix_pro_filtre(src):
     i_raw = float(vals[-1]) if vals else -24.0
     pre = max(-6.0, min(28.0, -22.0 - i_raw))
     post = max(-4.0, min(8.0, -15.5 - (i_raw + pre)))
-    return (f'{eq},volume={pre:.1f}dB,arnndn=m=python/video_engine/rnnoise_sh.rnnn:mix=0.25,'
+    return (f'{eq},volume={pre:.1f}dB,arnndn=m=publisher/videos/assets/rnnoise_sh.rnnn:mix=0.25,'
             f'acompressor=threshold=-20dB:ratio=2.4:attack=15:release=250:makeup=1.5,'
             f'volume={post:.1f}dB,alimiter=limit=0.87:attack=5:release=60')
 PHONE_TOP, PHONE_H = 520, 1180  # écran du téléphone : sous l'en-tête, au-dessus de la zone de description TikTok/Reels
