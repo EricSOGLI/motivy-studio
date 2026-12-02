@@ -40,8 +40,8 @@ for i, q in enumerate(db < -50):
             gaps.append(round((i - st) * 0.02, 2))
         st = None
 print(f'{len(segs)} segments, {len(a) / 16000:.1f} s ; pauses de plus de 0,25 s restantes : {len(gaps)} {gaps[:12]}')
-env = Path(__file__).resolve().parents[2] / 'laravel' / '.env'
-key = next(l.split('=', 1)[1].strip().strip('"') for l in env.read_text(encoding='utf-8').splitlines() if l.startswith('GROQ_API_KEY='))
+import stt as _stt
+key = _stt.cle_groq()  # sans clé : transcription locale
 textes = []
 for t0 in range(0, int(len(a) / 16000) + 1, 30):
     seg = a[t0 * 16000:(t0 + 30) * 16000]  # tranches jointives, sans chevauchement : une répétition est réelle
@@ -51,7 +51,7 @@ for t0 in range(0, int(len(a) / 16000) + 1, 30):
         o.setsampwidth(2)
         o.setframerate(16000)
         o.writeframes((seg * 32767).astype(np.int16).tobytes())
-    if cfg.get('transcription') == 'local':
+    if cfg.get('transcription') == 'local' or not key:
         import stt
         txt = stt.transcrire(buf, mots=False)['text']
         print(f'[{t0:3d}s] {txt}')

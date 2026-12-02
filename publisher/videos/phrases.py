@@ -60,8 +60,8 @@ for s, e in speech:
         phr[-1][1] = e
     elif e - s > 0.12:
         phr.append([s, e])
-env = Path(__file__).resolve().parents[2] / 'laravel' / '.env'
-key = next(l.split('=', 1)[1].strip().strip('"') for l in env.read_text(encoding='utf-8').splitlines() if l.startswith('GROQ_API_KEY='))
+import stt as _stt
+key = _stt.cle_groq()  # sans clé : transcription locale
 cache = work / 'phrases.json'
 old = {f"{p['de']}-{p['a']}": p['texte'] for p in json.loads(cache.read_text(encoding='utf-8'))} if cache.exists() else {}
 out = []
@@ -75,7 +75,7 @@ for s, e in phr:
             o.setsampwidth(2)
             o.setframerate(sr)
             o.writeframes((seg * 32767).astype(np.int16).tobytes())
-        if cfg.get('transcription') == 'local':
+        if cfg.get('transcription') == 'local' or not key:
             import stt
             old[k] = stt.transcrire(buf, 'Euh, hmm, je... je reprends. ' + face.get('vocabulaire', ''), mots=False)['text']
             out.append(dict(de=round(s, 2), a=round(e, 2), texte=old[k]))

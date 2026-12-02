@@ -51,14 +51,13 @@ def transcribe(cfg, work):
         return json.loads(out.read_text(encoding='utf-8'))
     mp3 = work / 'voix.mp3'
     run(['ffmpeg', '-v', 'error', '-y', '-i', cfg['source'], '-vn', '-ac', '1', '-ar', '16000', '-b:a', '64k', str(mp3)])
-    if cfg.get('transcription') == 'local':
+    import stt as _stt
+    key = _stt.cle_groq()  # sans clé : transcription locale
+    if cfg.get('transcription') == 'local' or not key:
         import stt
         res = stt.transcrire(mp3, 'Euh, hmm, bah... ' + cfg.get('vocabulaire', ''))
         out.write_text(json.dumps(res, ensure_ascii=False), encoding='utf-8')
         return res
-    env = Path(__file__).resolve().parents[2] / 'laravel' / '.env'
-    key = next(l.split('=', 1)[1].strip().strip('"') for l in env.read_text(encoding='utf-8').splitlines()
-               if l.startswith('GROQ_API_KEY='))
     r = httpx.post('https://api.groq.com/openai/v1/audio/transcriptions', headers={'Authorization': 'Bearer ' + key},
                    files={'file': ('voix.mp3', mp3.read_bytes(), 'audio/mpeg')},
                    data={'model': 'whisper-large-v3', 'language': 'fr', 'response_format': 'verbose_json',

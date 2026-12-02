@@ -28,3 +28,17 @@ def transcrire(chemin, prompt='', mots=True):
         for w in (s.words or []):
             words.append(dict(word=w.word, start=round(w.start, 3), end=round(w.end, 3)))
     return dict(text=' '.join(texte), words=words)
+
+
+def cle_groq():
+    """Clé Groq (transcription rapide) : variable GROQ_API_KEY, sinon coffre du système (keyring, « motivy »/« groq »).
+    Sans clé : None, et la transcription se fait en local (faster-whisper)."""
+    import os
+    k = os.environ.get('GROQ_API_KEY')
+    if not k:
+        try:
+            import keyring
+            k = keyring.get_password('motivy', 'groq')
+        except Exception:
+            k = None
+    return k or None
