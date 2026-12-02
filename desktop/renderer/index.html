@@ -84,7 +84,7 @@
             </button>
 
             <div class="user-pill">
-              <img id="user-avatar-img" alt="Roger" />
+              <img id="user-avatar-img" class="hidden" alt="" />
               <div>
                 <div class="user-name">Mon profil</div>
                 <div class="user-role"></div>
@@ -101,15 +101,15 @@
                 <div class="hero-banner">
                   <div class="hero-copy">
                     <div class="hero-date" id="hero-date">Studio Créatif Local</div>
-                    <h1>Prêt à créer, Roger ?</h1>
-                    <p>Dépose tes rushes ou ton idée : Antigravity et Claude pilotent le moteur vidéo, les visuels et les carrousels en direct.</p>
+                    <h1 id="hero-titre">Prêt à créer ?</h1>
+                    <p>Envoie ta vidéo depuis ton téléphone, puis demande à ton IA (Claude Code ou Antigravity) : « monte ma vidéo avec Motivy ». Tu suis tout ici.</p>
                     <div class="hero-actions">
                       <button type="button" class="btn white" data-goto="video">+ Nouveau montage</button>
                       <button type="button" class="btn glass" data-goto="visual">Nouveau visuel</button>
                       <button type="button" class="btn glass" data-goto="carousel">Carrousel</button>
                     </div>
                   </div>
-                  <img class="hero-portrait" id="hero-portrait" alt="Roger" />
+                  <img class="hero-portrait hidden" id="hero-portrait" alt="" />
                 </div>
 
                 <div class="section-head">
@@ -613,6 +613,61 @@
       </div>
     </div>
 
+    <!-- Accueil du premier lancement (et « Mon profil » dans les réglages) -->
+    <div class="accueil-fond hidden" id="accueil">
+      <form class="accueil" id="accueil-form" autocomplete="off">
+        <div class="accueil-tete">
+          <div class="accueil-etape" id="accueil-etape">Bienvenue</div>
+          <h2>Configurons Motivy pour toi</h2>
+          <p class="muted">Deux minutes. Tout reste sur ton PC ; les clés vont dans le coffre de Windows, jamais dans un fichier.</p>
+        </div>
+
+        <fieldset class="accueil-bloc">
+          <legend>1. Toi</legend>
+          <div class="grid-2">
+            <div class="field"><label for="a-nom">Ton nom (fin de vidéo, miniatures)</label><input id="a-nom" required maxlength="80" placeholder="Ex : Awa Koné" /></div>
+            <div class="field"><label for="a-signature">Ta signature (facultatif)</label><input id="a-signature" maxlength="120" placeholder="Ex : monsite.com ou @moncompte" /></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="accueil-bloc">
+          <legend>2. Ton style</legend>
+          <div class="field">
+            <label for="a-profil-choix">Partir de</label>
+            <select id="a-profil-choix"></select>
+          </div>
+          <div id="a-profil-nouveau" class="grid-3">
+            <div class="field"><label for="a-couleur">Couleur principale</label><input id="a-couleur" type="color" value="#872323" /></div>
+            <div class="field"><label for="a-accent">Couleur sur fond sombre</label><input id="a-accent" type="color" value="#f3a48e" /></div>
+            <div class="field"><label for="a-soustitres">Sous-titres</label>
+              <select id="a-soustitres"><option value="cou">Sous le menton, centrés</option><option value="cote">À côté de la tête</option></select></div>
+          </div>
+          <p class="muted petit">Tu pourras affiner ton style plus tard en discutant avec ton IA : « affine mon profil Motivy ».</p>
+        </fieldset>
+
+        <fieldset class="accueil-bloc">
+          <legend>3. Ton PC</legend>
+          <div class="field"><label for="a-dossier">Dossier où arrivent les vidéos du téléphone</label><input id="a-dossier" /></div>
+          <label class="case"><input type="checkbox" id="a-leger" /> Machine modeste : mode léger (pas de flou du décor, rendu bien plus rapide)</label>
+        </fieldset>
+
+        <fieldset class="accueil-bloc">
+          <legend>4. Facultatif</legend>
+          <div class="grid-2">
+            <div class="field"><label for="a-discord">Webhook Discord (alertes du radar)</label><input id="a-discord" type="password" placeholder="https://discord.com/api/webhooks/..." /><span class="etat" data-cle="discord_webhook"></span></div>
+            <div class="field"><label for="a-pixabay">Clé Pixabay (plans vidéo en 1080p)</label><input id="a-pixabay" type="password" placeholder="gratuite sur pixabay.com/api/docs" /><span class="etat" data-cle="pixabay"></span></div>
+            <div class="field"><label for="a-groq">Clé Groq (transcription rapide, idées du radar)</label><input id="a-groq" type="password" placeholder="gratuite sur console.groq.com" /><span class="etat" data-cle="groq"></span></div>
+          </div>
+          <p class="muted petit">Laisse vide pour garder ce qui est déjà enregistré.</p>
+        </fieldset>
+
+        <div class="accueil-pied">
+          <span class="muted petit" id="accueil-msg"></span>
+          <button type="button" class="btn ghost" id="accueil-plus-tard">Plus tard</button>
+          <button type="submit" class="btn primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
     <script src="./app.js"></script>
   </body>
 </html>

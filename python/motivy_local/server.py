@@ -130,6 +130,59 @@ def api_overview():
     return workspace.get_overview()
 
 
+class ConfigPayload(BaseModel):
+    nom: str | None = Field(None, max_length=80)
+    signature: str | None = Field(None, max_length=120)
+    profil: str | None = Field(None, max_length=80)
+    dossier_reception: str | None = Field(None, max_length=400)
+    leger: bool | None = None
+
+
+class SecretPayload(BaseModel):
+    nom: str = Field(..., max_length=40)
+    valeur: str = Field("", max_length=400)
+
+
+class ProfilPayload(BaseModel):
+    nom: str = Field(..., min_length=1, max_length=80)
+    profil: dict = Field(default_factory=dict)
+    guide: str = Field("", max_length=40000)
+
+
+@app.get("/api/desktop/config")
+def api_config():
+    from . import config, profils
+    c = config.lire()
+    return {"config": c, "profils": [x["nom"] for x in profils.lister()], "secrets": config.secrets_presents(),
+            "accueil_fait": bool(c.get("nom") and c.get("profil")), "avatar": str(config.DOSSIER / "avatar" / "photo.png")}
+
+
+@app.post("/api/desktop/config")
+def api_config_ecrire(payload: ConfigPayload):
+    from . import config
+    return {"config": config.ecrire(payload.model_dump(exclude_none=True))}
+
+
+@app.post("/api/desktop/secret")
+def api_secret(payload: SecretPayload):
+    from . import config
+    try:
+        config.ranger_secret(payload.nom, payload.valeur)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"secrets": config.secrets_presents()}
+
+
+@app.post("/api/desktop/profils")
+def api_profil(payload: ProfilPayload):
+    from . import profils
+    try:
+        r = profils.enregistrer(payload.nom, payload.profil, payload.guide)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"nom": r["nom"], "dossier": r["dossier"]}
+
+
 @app.get("/api/desktop/diagnostics")
 def api_diagnostics():
     return workspace.get_diagnostics()

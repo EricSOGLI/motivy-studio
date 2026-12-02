@@ -961,12 +961,6 @@ async function boot() {
     state.diag = diag;
 
     $('hero-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const heroPhoto = assets.detoures.includes('presentation_offre.png') ? 'presentation_offre.png' : assets.detoures[0];
-    if (heroPhoto) {
-      const url = fileUrl(`${assets.detoures_dir}/${heroPhoto}`);
-      $('hero-portrait').src = url;
-      $('user-avatar-img').src = url;
-    }
 
     $('g-style').innerHTML = assets.graphic_styles.map((s) => `<option value="${s}">${s}</option>`).join('');
     $('g-avatar').innerHTML = ['<option value="">(avatar par défaut)</option>', ...assets.detoures.map((p) => `<option value="${p}">${p}</option>`)].join('');
@@ -998,11 +992,102 @@ async function boot() {
 
     await Promise.all([loadProjects(), loadHistory()]);
     connectEvents();
+    ouvrirAccueil(false).catch(() => {});
   } catch {
     const pill = $('engine-status');
     pill.querySelector('span:last-child').textContent = 'Démarrage moteur…';
     setTimeout(boot, 800);
   }
+}
+
+/* ---------- Accueil : configuration du premier lancement (et « Mon profil ») ---------- */
+const NOUVEAU_PROFIL = '__nouveau__';
+
+async function ouvrirAccueil(force = false) {
+  const r = await api('/api/desktop/config');
+  state.config = r;
+  majIdentite(r.config);
+  if (r.accueil_fait && !force) return;
+  const c = r.config;
+  $('a-nom').value = c.nom || '';
+  $('a-signature').value = c.signature || '';
+  $('a-dossier').value = c.dossier_reception || '';
+  $('a-leger').checked = !!c.leger;
+  const opts = r.profils.map((p) => `<option value="${p}" ${p === c.profil ? 'selected' : ''}>Profil existant : ${p}</option>`);
+  $('a-profil-choix').innerHTML = `<option value="${NOUVEAU_PROFIL}" ${c.profil ? '' : 'selected'}>Créer mon profil</option>` + opts.join('');
+  basculerNouveauProfil();
+  document.querySelectorAll('#accueil .etat').forEach((e) => {
+    e.textContent = r.secrets[e.dataset.cle] ? 'Déjà enregistrée' : '';
+  });
+  $('accueil-etape').textContent = r.accueil_fait ? 'Mon profil' : 'Bienvenue';
+  $('accueil-plus-tard').textContent = r.accueil_fait ? 'Fermer' : 'Plus tard';
+  $('accueil').classList.remove('hidden');
+  $('a-nom').focus();
+}
+
+function basculerNouveauProfil() {
+  $('a-profil-nouveau').classList.toggle('hidden', $('a-profil-choix').value !== NOUVEAU_PROFIL);
+}
+
+function majIdentite(c) {
+  const nom = (c && c.nom) || '';
+  $('hero-titre').textContent = nom ? `Prêt à créer, ${nom} ?` : 'Prêt à créer ?';
+  document.querySelector('.user-name').textContent = nom || 'Mon profil';
+  document.querySelector('.user-role').textContent = (c && c.signature) || (c && c.profil ? `profil ${c.profil}` : '');
+}
+
+async function enregistrerAccueil(ev) {
+  ev.preventDefault();
+  const msg = $('accueil-msg');
+  msg.textContent = 'Enregistrement…';
+  try {
+    const nom = $('a-nom').value.trim();
+    let profil = $('a-profil-choix').value;
+    if (profil === NOUVEAU_PROFIL) {
+      const r = await api('/api/desktop/profils', {
+        method: 'POST',
+        body: JSON.stringify({
+          nom,
+          profil: {
+            nom,
+            signature: $('a-signature').value.trim(),
+            couleurs: { principale: $('a-couleur').value, accent: $('a-accent').value, fond: '#ffffff', sombre: '#0a0a0a', halo: 'rgba(255,255,255,.06)' },
+            sous_titres: { style: $('a-soustitres').value, y: null },
+          },
+        }),
+      });
+      profil = r.nom;
+    }
+    await api('/api/desktop/config', {
+      method: 'POST',
+      body: JSON.stringify({ nom, signature: $('a-signature').value.trim(), profil, dossier_reception: $('a-dossier').value.trim(), leger: $('a-leger').checked }),
+    });
+    for (const [champ, cle] of [['a-discord', 'discord_webhook'], ['a-pixabay', 'pixabay'], ['a-groq', 'groq']]) {
+      const v = $(champ).value.trim();
+      if (v) await api('/api/desktop/secret', { method: 'POST', body: JSON.stringify({ nom: cle, valeur: v }) });
+      $(champ).value = '';
+    }
+    $('accueil').classList.add('hidden');
+    await ouvrirAccueil(false);
+    toast('Profil enregistré. Ouvre Claude Code ou Antigravity et dis : « monte ma vidéo avec Motivy ».');
+  } catch (e) {
+    msg.textContent = `Impossible d'enregistrer : ${e.message || e}`;
+  }
+}
+
+$('accueil-form').addEventListener('submit', enregistrerAccueil);
+$('a-profil-choix').addEventListener('change', basculerNouveauProfil);
+$('accueil-plus-tard').addEventListener('click', () => $('accueil').classList.add('hidden'));
+document.querySelector('.user-pill').addEventListener('click', () => ouvrirAccueil(true));
+document.querySelector('.user-pill').title = 'Mon profil et mes réglages';
+
+function toast(message) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = message;
+  t.classList.add('visible');
+  clearTimeout(t._minuterie);
+  t._minuterie = setTimeout(() => t.classList.remove('visible'), 6000);
 }
 
 boot();

@@ -41,7 +41,7 @@ def lire() -> dict:
     """Configuration fusionnée avec les valeurs par défaut (le fichier est créé s'il n'existe pas)."""
     if not FICHIER.exists():
         DOSSIER.mkdir(parents=True, exist_ok=True)
-        FICHIER.write_text(MODELE.format(**{k: v.replace("\\", "/") for k, v in DEFAUTS.items()}), encoding="utf-8")
+        FICHIER.write_text(MODELE.format(**{k: str(v).replace("\\", "/") for k, v in DEFAUTS.items()}), encoding="utf-8")
     try:
         donnees = tomllib.loads(FICHIER.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):
@@ -51,3 +51,47 @@ def lire() -> dict:
 
 def valeur(cle: str) -> str:
     return str(lire().get(cle, DEFAUTS.get(cle, "")))
+
+
+CLES_SECRETES = ("discord_webhook", "groq", "pixabay", "anthropic", "gemini")
+
+
+def _toml(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return '"' + str(v).replace("\\", "/").replace('"', "'") + '"'
+
+
+def ecrire(maj: dict) -> dict:
+    """Met à jour ~/.motivy/config.toml (seulement les clés connues). Renvoie la configuration complète."""
+    actuelle = lire()
+    for k, v in maj.items():
+        if k in DEFAUTS and v is not None:
+            actuelle[k] = bool(v) if isinstance(DEFAUTS[k], bool) else str(v).strip()
+    lignes = ["# Configuration de Motivy (modifiable aussi depuis l'application)"]
+    lignes += [f"{k} = {_toml(actuelle[k])}" for k in DEFAUTS]
+    FICHIER.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    return lire()
+
+
+def secrets_presents() -> dict:
+    """Quelles clés sont rangées dans le coffre du système (jamais leur valeur)."""
+    try:
+        import keyring
+        return {k: bool(keyring.get_password("motivy", k)) for k in CLES_SECRETES}
+    except Exception:
+        return {k: False for k in CLES_SECRETES}
+
+
+def ranger_secret(nom: str, valeur: str) -> bool:
+    if nom not in CLES_SECRETES:
+        raise ValueError(f"clé inconnue : {nom}")
+    import keyring
+    if valeur.strip():
+        keyring.set_password("motivy", nom, valeur.strip())
+    else:
+        try:
+            keyring.delete_password("motivy", nom)
+        except Exception:
+            pass
+    return True
