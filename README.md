@@ -123,6 +123,7 @@ Le radar sert à l'**inspiration** : il ne copie jamais le contenu d'un autre cr
 
 ## Documentation
 
+- **[Ton premier montage, pas à pas](docs/PREMIER_MONTAGE.md)** : de l'installation à la vidéo publiée.
 - [Guide de réflexion](publisher/videos/GUIDE_REFLEXION.md) : de chaque phrase à la bonne animation.
 - [Guide du moteur](publisher/videos/GUIDE_MONTAGE_AGENT.md) : tous les types d'évènements et leurs options.
 - [Audit](docs/AUDIT.md) : sécurité, licences, limites connues.
