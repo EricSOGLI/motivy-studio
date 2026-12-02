@@ -51,7 +51,7 @@ Etape 'Configuration'
 $env:PYTHONPATH = Join-Path $Racine 'python'
 & $PyVenv -c "from motivy_local import config; config.lire(); print('Configuration :', config.FICHIER)"
 if ($Leger) {
-    & $PyVenv -c "from motivy_local import config; f=config.FICHIER; t=f.read_text(encoding='utf-8'); f.write_text(t if 'leger' in t else t+'\nleger = true\n', encoding='utf-8'); print('Mode léger activé')"
+    & $PyVenv -c "from motivy_local import config; config.ecrire({'leger': True}); print('Mode léger activé')"
 }
 
 Etape 'Branchement sur ton IA (Claude Code / Antigravity)'
