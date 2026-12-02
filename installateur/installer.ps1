@@ -4,7 +4,10 @@
 # installe l'application de bureau, branche Motivy sur Claude Code et/ou Antigravity, et crée un raccourci.
 # Rien n'est envoyé sur Internet en dehors des téléchargements des outils. Relançable sans risque.
 
-param([switch]$Leger)  # -Leger : machine modeste (pas de flou du décor, rendu plus rapide)
+param(
+    [switch]$Leger,          # machine modeste : pas de flou du décor, rendu plus rapide
+    [switch]$PasDeRaccourci  # ne pas créer le raccourci sur le bureau (tests)
+)
 
 $ErrorActionPreference = 'Stop'
 $Racine = Split-Path -Parent $PSScriptRoot
@@ -54,6 +57,7 @@ if ($Leger) {
 Etape 'Branchement sur ton IA (Claude Code / Antigravity)'
 & $PyVenv -m motivy_local.brancher_ia
 
+if (-not $PasDeRaccourci) {
 Etape 'Raccourci'
 $Lanceur = Join-Path $Donnees 'Motivy.cmd'
 @"
@@ -67,6 +71,7 @@ $Bureau = [Environment]::GetFolderPath('Desktop')
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $Bureau 'Motivy.lnk'))
 $s.TargetPath = $Lanceur; $s.WorkingDirectory = (Join-Path $Racine 'desktop'); $s.WindowStyle = 7
 $s.IconLocation = (Join-Path $Racine 'desktop\icon.ico'); $s.Save()
+}
 
 Write-Host "`nMotivy est installé. Raccourci « Motivy » sur le bureau." -ForegroundColor Green
 Write-Host 'Premier lancement : les modèles (détourage, transcription) se téléchargent tout seuls, une seule fois.'
