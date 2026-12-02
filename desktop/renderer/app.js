@@ -595,6 +595,7 @@ async function pollJob() {
     if (job.status === 'done' || job.status === 'error') {
       state.activeJobId = null;
       await loadProjects();
+      if (job.status === 'done') proposerEtoile();
     }
   } catch {
     state.activeJobId = null;
@@ -1174,5 +1175,25 @@ $('maj-plus-tard').addEventListener('click', () => {
   try { localStorage.setItem('motivy-maj-ignoree', state.version?.derniere || ''); } catch { /* rien */ }
   $('maj').classList.add('hidden');
 });
+
+/* ---------- Étoile GitHub : proposée une seule fois, après le premier montage réussi ---------- */
+const DEPOT = 'https://github.com/rogerfarolix/motivy-studio';
+function ouvrirDepot(e) {
+  e?.preventDefault();
+  if (desktop?.openExternal) desktop.openExternal(DEPOT); else window.open(DEPOT);
+}
+function etoileDejaProposee() {
+  try { return localStorage.getItem('motivy-etoile') === 'vue'; } catch { return true; }
+}
+function fermerEtoile() {
+  try { localStorage.setItem('motivy-etoile', 'vue'); } catch { /* rien */ }
+  $('etoile').classList.add('hidden');
+}
+function proposerEtoile() {
+  if (!etoileDejaProposee()) $('etoile').classList.remove('hidden');
+}
+$('etoile-donner').addEventListener('click', () => { ouvrirDepot(); fermerEtoile(); });
+$('etoile-plus-tard').addEventListener('click', fermerEtoile);
+$('lien-etoile').addEventListener('click', ouvrirDepot);
 
 boot();

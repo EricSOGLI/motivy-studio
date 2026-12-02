@@ -6,7 +6,12 @@ une correction, le deuxième pour une nouveauté, le premier pour un changement 
 
 L'application te prévient au démarrage quand une nouvelle version est publiée, et la met à jour en un clic.
 
-## [Non publié]
+## [0.2.1] - 2026-12-02
+
+### Ajouté
+- Après ton premier montage réussi, un encart propose une fois de mettre une étoile au dépôt GitHub (« Plus tard »
+  le ferme pour de bon). Un lien discret reste dans la barre latérale.
+- L'installateur et le README rappellent que Motivy est gratuit et qu'une étoile aide d'autres créateurs à le trouver.
 
 ### Sécurité
 - Application : toutes les données affichées (titres du radar, noms de projets, messages d'erreur) sont échappées
@@ -60,5 +65,6 @@ L'application te prévient au démarrage quand une nouvelle version est publiée
 Première version : moteur de montage face caméra, profil créateur, scènes animées, vrais plans et vrais sons,
 radar, récepteur téléphone, branchement MCP sur Claude Code et Antigravity, installateur Windows.
 
+[0.2.1]: https://github.com/rogerfarolix/motivy-studio/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/rogerfarolix/motivy-studio/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/rogerfarolix/motivy-studio/releases/tag/v0.1.0

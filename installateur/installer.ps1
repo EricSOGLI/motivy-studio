@@ -78,3 +78,5 @@ if ($PasDeRaccourci) { Write-Host "`nMotivy est installé." -ForegroundColor Gre
 else { Write-Host "`nMotivy est installé. Double-clique sur le raccourci « Motivy » de ton bureau." -ForegroundColor Green }
 Write-Host 'Au premier lancement, un écran te demande ton nom et ton style ; les modèles (détourage, transcription)'
 Write-Host 'se téléchargent tout seuls la première fois. Ensuite, dans Claude Code ou Antigravity : « monte ma vidéo avec Motivy ».'
+Write-Host "`nMotivy est gratuit. Si l'outil te sert, une étoile sur GitHub aide d'autres créateurs à le trouver :"
+Write-Host 'https://github.com/rogerfarolix/motivy-studio' -ForegroundColor Cyan

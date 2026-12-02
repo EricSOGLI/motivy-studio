@@ -5,12 +5,16 @@
 Tu filmes face caméra avec ton téléphone, Motivy monte la vidéo sur ton PC.
 Ton IA (Claude Code ou Antigravity) pilote le montage en suivant ton style.
 
+[![Étoiles](https://img.shields.io/github/stars/rogerfarolix/motivy-studio?style=flat&label=%C3%A9toiles&color=0a0a0a)](https://github.com/rogerfarolix/motivy-studio/stargazers)
 [![Licence Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-872323)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0a0a0a)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-0a0a0a)
 ![MCP](https://img.shields.io/badge/MCP-Claude%20Code%20%7C%20Antigravity-f3a48e)
 
 Site : [motivy.nealix.org](https://motivy.nealix.org) · [Journal des versions](CHANGELOG.md)
+
+**Motivy est gratuit. S'il t'est utile, mets une étoile au dépôt (bouton ☆ Star en haut à droite) :
+ça aide d'autres créateurs à le trouver.**
 
 *English: Motivy is an open source, local-first video editing toolkit for talking-head creators, driven by your own
 AI assistant through MCP. Docs are in French for now.*
