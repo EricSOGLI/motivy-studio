@@ -124,7 +124,7 @@ def statut(pdir: Path, fiche: dict[str, Any]) -> dict[str, Any]:
 
 def transcription(pdir: Path) -> dict[str, Any]:
     work = pdir / "work"
-    lire_json = lambda f: json.loads(f.read_text(encoding="utf-8")) if f.exists() else None  # noqa: E731
+    lire_json = lambda f: json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     rep = work / "reprises.txt"
     return {"phrases": lire_json(work / "phrases.json"),
             "mots": (lire_json(work / "transcript.json") or {}).get("words"),

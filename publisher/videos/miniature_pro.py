@@ -49,7 +49,7 @@ else:
     im = Image.open(f).convert('RGB')
 
 # 2. détourage (modèle « personne »)
-from rembg import new_session, remove  # noqa: E402
+from rembg import new_session, remove
 
 pt = (1080, round(1080 * im.height / im.width))
 m = remove(im.resize(pt), session=new_session('u2net_human_seg'), only_mask=True).resize(im.size, Image.BILINEAR)
@@ -91,7 +91,7 @@ def tuile(t):
             f'filter:blur({t.get("flou", 0)}px)"><div class="ic" style="color:{t.get("couleur", "#fff")}">{icone(t)}</div></div>')
 
 
-u = lambda p: p.resolve().as_uri()  # noqa: E731
+u = lambda p: p.resolve().as_uri()
 page = f"""<html><head><style>
 @font-face{{font-family:G;src:url({u(ICI / 'assets' / 'fonts' / 'Inter.woff2')}) format('woff2');font-weight:100 900}}
 body{{margin:0;width:1080px;height:1920px;overflow:hidden;background:{fond};font-family:G;position:relative}}

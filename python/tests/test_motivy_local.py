@@ -18,8 +18,8 @@ PYTHON_DIR = Path(__file__).resolve().parent.parent
 if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 
-import motivy_mcp  # noqa: E402
-from motivy_local import server, workspace  # noqa: E402
+import motivy_mcp
+from motivy_local import server, workspace
 
 
 class MotivyLocalTests(unittest.TestCase):
@@ -189,6 +189,37 @@ class MotivyLocalTests(unittest.TestCase):
                 workspace.OUTPUTS_DIR = orig_outputs
                 workspace.HISTORY_FILE = orig_history
                 ge.OUTPUTS_DIR = orig_ge_outputs
+
+
+class ProtectionsTests(unittest.TestCase):
+    def test_webhook_discord_refuse_une_autre_adresse(self):
+        from motivy_local import config
+        with self.assertRaises(ValueError):
+            config.ranger_secret("discord_webhook", "file:///C:/Windows/win.ini")
+        with self.assertRaises(ValueError):
+            config.ranger_secret("discord_webhook", "https://exemple.com/api/webhooks/1/abc")
+
+    def test_cle_inconnue_refusee(self):
+        from motivy_local import config
+        with self.assertRaises(ValueError):
+            config.ranger_secret("mot_de_passe", "x")
+
+    def test_slug_de_projet_hors_dossier_refuse(self):
+        for slug in ("../secret", "..", "a/b", ""):
+            with self.assertRaises(ValueError):
+                workspace._project_dir(slug)
+
+    def test_ancien_projet_refuse_sans_planter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orig = workspace.VIDEOS_DIR
+            try:
+                workspace.VIDEOS_DIR = Path(tmp)
+                (Path(tmp) / "ancien").mkdir()
+                (Path(tmp) / "ancien" / "projet.json").write_text('{"style_mode": "ancien"}', encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "ancien moteur"):
+                    workspace.start_video_job("ancien", ["rendu"])
+            finally:
+                workspace.VIDEOS_DIR = orig
 
 
 if __name__ == "__main__":

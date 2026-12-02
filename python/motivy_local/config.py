@@ -7,6 +7,7 @@ Rien de personnel n'est codé en dur dans Motivy : dossier de réception, signat
 from __future__ import annotations
 
 import os
+import re
 import tomllib
 from pathlib import Path
 
@@ -80,18 +81,21 @@ def secrets_presents() -> dict:
         import keyring
         return {k: bool(keyring.get_password("motivy", k)) for k in CLES_SECRETES}
     except Exception:
-        return {k: False for k in CLES_SECRETES}
+        return dict.fromkeys(CLES_SECRETES, False)
 
 
 def ranger_secret(nom: str, valeur: str) -> bool:
     if nom not in CLES_SECRETES:
         raise ValueError(f"clé inconnue : {nom}")
     import keyring
-    if valeur.strip():
-        keyring.set_password("motivy", nom, valeur.strip())
+    valeur = valeur.strip()
+    if nom == "discord_webhook" and valeur and not re.match(r"^https://(discord|discordapp)\.com/api/webhooks/", valeur):
+        raise ValueError("Le webhook Discord doit commencer par https://discord.com/api/webhooks/")
+    if valeur:
+        keyring.set_password("motivy", nom, valeur)
     else:
         try:
             keyring.delete_password("motivy", nom)
-        except Exception:
-            pass
+        except keyring.errors.PasswordDeleteError:
+            pass  # rien à effacer
     return True

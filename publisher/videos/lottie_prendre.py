@@ -62,10 +62,10 @@ print(f'{dst}  durée {(d["op"] - d.get("ip", 0)) / d["fr"]:.1f} s, {d.get("w")}
       f'{", CALQUES TEXTE : " + str(textes) + " (à éviter)" if textes else ""}')
 
 # aperçu : 6 images de l'animation côte à côte
-from playwright.sync_api import sync_playwright  # noqa: E402
+from playwright.sync_api import sync_playwright
 
 lib = (Path(__file__).resolve().parent / 'assets' / 'lottie.min.js').resolve().as_uri()
-page_html = (f'<html><body style="margin:0;background:#fff;display:flex">'
+page_html = ('<html><body style="margin:0;background:#fff;display:flex">'
              + ''.join(f'<div id="a{i}" style="width:300px;height:300px"></div>' for i in range(6))
              + f'<script src="{lib}"></script><script>const D={json.dumps(d)};'
              'for(let i=0;i<6;i++){const a=lottie.loadAnimation({container:document.getElementById("a"+i),renderer:"svg",'

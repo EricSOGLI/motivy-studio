@@ -13,7 +13,7 @@ PYTHON_DIR = Path(__file__).resolve().parent
 if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 
-from motivy_local import workspace  # noqa: E402
+from motivy_local import workspace
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_INFO = {"name": "motivy-mcp", "version": "1.0.0"}

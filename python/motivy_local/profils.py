@@ -19,7 +19,7 @@ from typing import Any
 from . import config as _cfg
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "publisher" / "videos"))
-import profil as _moteur  # noqa: E402  (DEFAUT, chargement, fusion)
+import profil as _moteur
 
 DOSSIER = _cfg.DOSSIER / "profils"
 COULEUR = re.compile(r"^#[0-9a-fA-F]{6}$")

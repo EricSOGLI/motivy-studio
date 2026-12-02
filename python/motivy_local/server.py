@@ -248,9 +248,9 @@ def api_probe(body: ProbePayload):
     try:
         return workspace.probe_local_video(body.path)
     except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
     except Exception as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
 
 
 @app.post("/api/desktop/notify")
@@ -309,7 +309,7 @@ def api_create_project(payload: CreateProjectPayload):
             music_path=payload.music_path,
         )
     except Exception as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.get("/api/desktop/sfx")
@@ -324,7 +324,7 @@ def api_download_sfx(payload: DownloadSfxPayload):
     try:
         return workspace.download_openverse_sfx(payload.url, payload.filename, payload.attribution)
     except Exception as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
 
 
 @app.post("/api/desktop/sfx/generate")
@@ -338,7 +338,7 @@ def api_generate_sfx(payload: GenerateSfxPayload):
             sound=payload.sound,
         )
     except Exception as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
 
 
 @app.get("/api/desktop/audio/measure")
@@ -346,9 +346,9 @@ def api_measure_audio(path: str = Query(...)):
     try:
         return workspace.inspect_audio_earshot(path)
     except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
     except Exception as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
 
 
 @app.get("/api/desktop/projects/{slug}")
@@ -356,9 +356,9 @@ def api_get_project(slug: str):
     try:
         return workspace.get_project(slug)
     except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.patch("/api/desktop/projects/{slug}")
@@ -366,9 +366,9 @@ def api_update_project(slug: str, payload: UpdateProjectPayload):
     try:
         return workspace.update_video_config(slug, payload.patch)
     except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
     except Exception as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.get("/api/desktop/projects/{slug}/transcript")
@@ -376,7 +376,7 @@ def api_get_transcript(slug: str):
     try:
         return workspace.get_transcript(slug)
     except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
 
 
 @app.post("/api/desktop/projects/{slug}/run")
@@ -384,9 +384,9 @@ def api_run_steps(slug: str, payload: RunStepsPayload):
     try:
         return workspace.start_video_job(slug, payload.steps, payload.redo)
     except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
     except Exception as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.post("/api/desktop/projects/{slug}/contact-sheet")
@@ -394,9 +394,9 @@ def api_contact_sheet(slug: str):
     try:
         return workspace.render_contact_sheet(slug)
     except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
     except Exception as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
 
 
 @app.delete("/api/desktop/projects/{slug}")
@@ -404,9 +404,9 @@ def api_delete_project(slug: str):
     try:
         return workspace.delete_project(slug)
     except FileNotFoundError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
     except Exception as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @app.get("/api/desktop/jobs")
@@ -419,7 +419,7 @@ def api_get_job(job_id: str):
     try:
         return workspace.get_job(job_id)
     except KeyError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
 
 
 @app.post("/api/desktop/visuals")
@@ -427,7 +427,7 @@ def api_render_visual(payload: RenderVisualPayload):
     try:
         return workspace.render_visual(**payload.model_dump())
     except Exception as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
 
 
 @app.post("/api/desktop/carousels")
@@ -435,7 +435,7 @@ def api_render_carousel(payload: RenderCarouselPayload):
     try:
         return workspace.render_carousel(payload.spec, payload.prefix)
     except Exception as e:
-        raise HTTPException(422, str(e))
+        raise HTTPException(422, str(e)) from e
 
 
 @app.get("/api/desktop/radar")
@@ -443,7 +443,7 @@ def api_radar(limit: int = Query(12, ge=1, le=30)):
     try:
         return workspace.get_radar_alerts(limit)
     except Exception as e:
-        raise HTTPException(502, str(e))
+        raise HTTPException(502, str(e)) from e
 
 
 @app.post("/api/desktop/recepteur")
@@ -451,7 +451,7 @@ def api_start_recepteur():
     try:
         return workspace.start_recepteur()
     except Exception as e:
-        raise HTTPException(500, str(e))
+        raise HTTPException(500, str(e)) from e
 
 
 @app.delete("/api/desktop/recepteur")

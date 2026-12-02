@@ -136,6 +136,8 @@ def _discord(texte: str) -> bool:
     url = _secret("discord_webhook")
     if not url:
         return False
+    if not re.match(r"^https://(discord|discordapp)\.com/api/webhooks/", url):
+        raise ValueError("Le webhook Discord doit commencer par https://discord.com/api/webhooks/")
     for i in range(0, len(texte), 1900):  # limite de Discord : 2000 caractères par message
         req = urllib.request.Request(url, data=json.dumps({"content": texte[i:i + 1900]}).encode(),
                                      headers={"Content-Type": "application/json", **UA})

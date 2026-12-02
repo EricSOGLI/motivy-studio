@@ -26,7 +26,7 @@ NE_PAS_LIRE = ('de', 'a', 'emoji', 'lottie', 'media', 'icone', 'logo', 'reperes_
                'points', 'etapes', 'max', 'depart', 'decimales', 'duree_compte', 'duree_trace', 'reflet', 'anneau', 'fort', 'taille', 'emojis', 'position', 'icone3d', 'mots', 'caractere', 'jusqu_a')
 erreurs, avis = [], []
 cfg = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
-import profil as _pr  # noqa: E402  règles du créateur
+import profil as _pr
 PROF = _pr.charger(cfg.get('profil'))
 REG = PROF['regles']
 html = (ICI / cfg.get('calque', 'parole_overlay.html')).read_text(encoding='utf-8')

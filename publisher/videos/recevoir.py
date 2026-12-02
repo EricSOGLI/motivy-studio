@@ -4,6 +4,7 @@ Affiche un lien + un QR code (fichier recevoir_qr.png ouvert à l'écran). Sur l
 choisir les vidéos (« Taille réelle » si iOS le propose, pour garder la qualité 4K), envoyer.
 Sécurité : le lien contient un code secret à usage de cette session ; seul l'envoi de fichiers est possible,
 dans le seul dossier choisi. Arrêter avec Ctrl+C quand les vidéos sont arrivées."""
+import hmac
 import os
 import re
 import secrets
@@ -64,13 +65,13 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
-        if self.path == f'/{CODE}':
+        if hmac.compare_digest(self.path, f'/{CODE}'):
             return self._rep(200, PAGE.replace('__CODE__', CODE).replace('__DOSSIER__', str(DOSSIER)),
                              'text/html; charset=utf-8')
         self._rep(404, 'introuvable')
 
     def do_PUT(self):
-        if self.path != f'/{CODE}/envoi':
+        if not hmac.compare_digest(self.path, f'/{CODE}/envoi'):
             return self._rep(403, 'lien invalide')
         n = int(self.headers.get('Content-Length', 0))
         if not 0 < n <= MAX:
@@ -119,4 +120,5 @@ if __name__ == '__main__':
             os.startfile(f)
     except Exception:
         pass
-    ThreadingHTTPServer(('0.0.0.0', PORT), H).serve_forever()
+    # n'écoute que sur l'adresse du Wi-Fi (pas sur les autres cartes réseau du PC)
+    ThreadingHTTPServer((ip_locale(), PORT), H).serve_forever()

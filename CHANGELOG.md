@@ -6,6 +6,20 @@ une correction, le deuxième pour une nouveauté, le premier pour un changement 
 
 L'application te prévient au démarrage quand une nouvelle version est publiée, et la met à jour en un clic.
 
+## [Non publié]
+
+### Sécurité
+- Application : toutes les données affichées (titres du radar, noms de projets, messages d'erreur) sont échappées
+  avant d'entrer dans la page, et une politique de sécurité du contenu (CSP) bloque tout script extérieur.
+- Application : « Ouvrir » n'accepte plus que des dossiers et des fichiers médias ou documents, la fenêtre tourne en
+  bac à sable et refuse de naviguer ailleurs ou d'ouvrir de nouvelles fenêtres.
+- Le webhook Discord du radar doit être une adresse `https://discord.com/api/webhooks/...`.
+- Le récepteur Wi-Fi n'écoute plus que sur l'adresse du réseau local et compare le code d'envoi en temps constant.
+
+### Corrigé
+- Un ancien projet (hors moteur motion) donne un message clair au lieu d'une erreur.
+- Code mort retiré, erreurs mieux chaînées dans le serveur local, nouveaux tests pour ces protections.
+
 ## [0.2.0] - 2026-12-02
 
 ### Ajouté

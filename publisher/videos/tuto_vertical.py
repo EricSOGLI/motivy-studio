@@ -15,7 +15,6 @@ import hashlib
 import os
 import json
 import re
-import re
 import subprocess
 import sys
 from io import BytesIO
@@ -25,7 +24,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import face_edit as fe  # noqa: E402
+import face_edit as fe
 
 ROOT = Path(__file__).resolve().parent
 W, H, FPS = 1080, 1920, 30
@@ -111,7 +110,7 @@ def endcard_bg(work, brand):
 def face_clip(cfg, work, k, rng):
     c = dict(cfg['face'], debut=rng[0], fin=rng[1])
     sig = hashlib.md5(json.dumps(['son-une-passe', c.get('vitesse'), c.get('punchs_src'), c.get('supprimer'), c.get('zoom'), c.get('visage')],
-                                 sort_keys=True).encode()).hexdigest()[:6]
+                                 sort_keys=True).encode(), usedforsecurity=False).hexdigest()[:6]
     out = work / f'clip_{k:02d}_face_{rng[0]}-{rng[1]}_{sig}.mp4'  # nom lié au contenu : pas de collision de cache
     v = c.get('vitesse', 1.0)
     segs = []
@@ -170,7 +169,7 @@ def face_clip(cfg, work, k, rng):
 
 # ---------------------------------------------------------------- écrans
 def screen_clip(cfg, work, k, part):
-    sig = hashlib.md5(json.dumps(part, sort_keys=True).encode()).hexdigest()[:8]
+    sig = hashlib.md5(json.dumps(part, sort_keys=True).encode(), usedforsecurity=False).hexdigest()[:8]
     out = work / f'clip_{k}_{sig}.mp4'
     src = cfg['medias'][part['ecran']]
     sw, sh = size(src) if not part.get('image') else Image.open(src).size
@@ -675,7 +674,7 @@ def main():
         prev = part.get('etape')
         if 'face' in part:
             fd = Finder(words)
-            tsrc = lambda x, end=False: fd.find(x, end) if isinstance(x, str) else x  # noqa: E731
+            tsrc = lambda x, end=False: fd.find(x, end) if isinstance(x, str) else x
             pr = []
             for pc in part.get('punchs', []):  # zooms rapprochés, donnés par le texte
                 pr.append([tsrc(pc[0]), tsrc(pc[1], True)])
@@ -764,7 +763,7 @@ def main():
             clip, dur, (x0, y0, sc) = screen_clip(cfg, work, f'{k:02d}', part)
             ecrans.append((t, t + dur))
             sp, de = part.get('vitesse', 1.0), part.get('de', 0)
-            conv = lambda ts: t + (ts - de) / sp  # noqa: E731
+            conv = lambda ts: t + (ts - de) / sp
             events.append(dict(type='etape', t0=t, t1=t + dur, num=part['etape'], **cfg['etapes'][str(part.get('cle', part['etape']))]))
             for an in part.get('anneaux', []):
                 ax, ay = an['xy']

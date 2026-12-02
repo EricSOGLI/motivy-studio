@@ -123,15 +123,15 @@ function renderHome() {
     const tile = document.createElement('div');
     tile.className = 'bento-tile';
     const media = p.contact_sheet
-      ? `<img src="${fileUrl(p.contact_sheet)}" alt="${p.name}" />`
+      ? `<img src="${escHtml(fileUrl(p.contact_sheet))}" alt="${escHtml(p.name)}" />`
       : `<div class="bento-wave">${[18, 34, 24, 46, 28, 40, 22, 36, 16].map((h) => `<i style="height:${h}px"></i>`).join('')}</div>`;
     tile.innerHTML = `
       <div class="bento-media">
         ${media}
         <span class="bento-play">▶</span>
       </div>
-      <div class="bento-title">${p.name}</div>
-      <div class="bento-meta">${p.format} · ${doneCount}/8 étapes</div>
+      <div class="bento-title">${escHtml(p.name)}</div>
+      <div class="bento-meta">${escHtml(p.format)} · ${doneCount}/8 étapes</div>
     `;
     tile.onclick = () => {
       state.selectedSlug = p.slug;
@@ -145,9 +145,9 @@ function renderHome() {
     const tile = document.createElement('div');
     tile.className = 'bento-tile';
     tile.innerHTML = `
-      <div class="bento-media"><img src="${fileUrl(v.file_path)}" alt="Visuel" /></div>
-      <div class="bento-title">${v.title}</div>
-      <div class="bento-meta">Visuel · ${v.style}</div>
+      <div class="bento-media"><img src="${escHtml(fileUrl(v.file_path))}" alt="Visuel" /></div>
+      <div class="bento-title">${escHtml(v.title)}</div>
+      <div class="bento-meta">Visuel · ${escHtml(v.style)}</div>
     `;
     tile.onclick = () => {
       showVisualPreview(v.file_path);
@@ -160,9 +160,9 @@ function renderHome() {
     const tile = document.createElement('div');
     tile.className = 'bento-tile';
     tile.innerHTML = `
-      <div class="bento-media"><img src="${fileUrl(c.slides[0])}" alt="Carrousel" /></div>
-      <div class="bento-title">${c.id}</div>
-      <div class="bento-meta">Carrousel · ${c.slides?.length || 0} slides</div>
+      <div class="bento-media"><img src="${escHtml(fileUrl(c.slides[0]))}" alt="Carrousel" /></div>
+      <div class="bento-title">${escHtml(c.id)}</div>
+      <div class="bento-meta">Carrousel · ${escHtml(c.slides?.length || 0)} slides</div>
     `;
     tile.onclick = () => {
       renderCarouselPreview(c);
@@ -228,7 +228,7 @@ $('v-pick-photos').addEventListener('click', async () => {
     state.photoPaths.forEach((p, idx) => {
       const chip = document.createElement('div');
       chip.className = 'file-chip';
-      chip.innerHTML = `<span class="mono">${p.split(/[\\/]/).pop()}</span>`;
+      chip.innerHTML = `<span class="mono">${escHtml(p.split(/[\\/]/).pop())}</span>`;
       const rm = document.createElement('button');
       rm.type = 'button';
       rm.textContent = '✕';
@@ -280,7 +280,7 @@ function renderPickedFiles() {
     const chip = document.createElement('div');
     chip.className = 'file-chip';
     const meta = info.width ? `${info.width}×${info.height} · ${info.duration}s · ${info.size_mb} Mo` : info.path;
-    chip.innerHTML = `<div><strong>${info.name}</strong> <span class="muted mono">${meta}</span></div>`;
+    chip.innerHTML = `<div><strong>${escHtml(info.name)}</strong> <span class="muted mono">${escHtml(meta)}</span></div>`;
     const rm = document.createElement('button');
     rm.type = 'button';
     rm.textContent = '✕';
@@ -403,8 +403,8 @@ function renderProjectsList() {
     item.className = `project-item ${p.slug === state.selectedSlug ? 'selected' : ''}`;
     item.innerHTML = `
       <div>
-        <div><strong>${p.name}</strong></div>
-        <div class="muted mono">${p.style_mode || 'motion'} · ${p.format} · ${p.palette}</div>
+        <div><strong>${escHtml(p.name)}</strong></div>
+        <div class="muted mono">${escHtml(p.style_mode || 'motion')} · ${escHtml(p.format)} · ${escHtml(p.palette)}</div>
       </div>
       <span class="pill-tag">${doneCount}/8</span>
     `;
@@ -591,7 +591,7 @@ async function pollJob() {
     logBox.classList.remove('hidden');
     logBox.textContent = (job.logs || []).slice(-35).join('\n') || `En cours : ${job.current_step || 'démarrage…'}`;
     logBox.scrollTop = logBox.scrollHeight;
-    $('home-activity').innerHTML = `<div class="aside-item"><strong>${job.slug}</strong><div class="muted">${job.status} · ${job.current_step || 'en cours'}</div></div>`;
+    $('home-activity').innerHTML = `<div class="aside-item"><strong>${escHtml(job.slug)}</strong><div class="muted">${escHtml(job.status)} · ${escHtml(job.current_step || 'en cours')}</div></div>`;
     if (job.status === 'done' || job.status === 'error') {
       state.activeJobId = null;
       await loadProjects();
@@ -664,8 +664,10 @@ function defaultSlides() {
   ];
 }
 
+// Toute donnée insérée en HTML passe par ici (titres du radar, noms de projets, messages d'erreur...).
 function escHtml(s) {
-  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function builderToSpec() {
@@ -702,7 +704,7 @@ function renderSlidesEditor() {
         <input data-k="tab" data-i="${idx}" placeholder="Onglet nav" value="${escHtml(s.tab)}" />
         <input data-k="kicker" data-i="${idx}" placeholder="Kicker" value="${escHtml(s.kicker)}" />
         <select data-k="photo" data-i="${idx}">
-          ${photos.map((p) => `<option value="${p}" ${p === s.photo ? 'selected' : ''}>${p}</option>`).join('')}
+          ${photos.map((p) => `<option value="${escHtml(p)}" ${p === s.photo ? 'selected' : ''}>${escHtml(p)}</option>`).join('')}
         </select>
       </div>
       <input data-k="title" data-i="${idx}" placeholder="Titre de la slide" value="${escHtml(s.title)}" />
@@ -802,12 +804,12 @@ async function loadRadar() {
     state.radar.slice(0, 4).forEach((it) => {
       const row = document.createElement('div');
       row.className = 'aside-item';
-      row.innerHTML = `<strong>${it.script_title || it.source_title}</strong><div class="muted">${it.creator} · ${it.platform}</div>`;
+      row.innerHTML = `<strong>${escHtml(it.script_title || it.source_title)}</strong><div class="muted">${escHtml(it.creator)} · ${escHtml(it.platform)}</div>`;
       row.onclick = () => switchTab('radar');
       feed.appendChild(row);
     });
   } catch (err) {
-    box.innerHTML = `<span class="muted">Erreur : ${err.message}</span>`;
+    box.innerHTML = `<span class="muted">Erreur : ${escHtml(err.message)}</span>`;
   }
 }
 
@@ -825,11 +827,11 @@ function renderRadarList() {
     card.className = 'radar-card';
     card.innerHTML = `
       <div class="row" style="justify-content:space-between">
-        <strong>${it.creator || 'Créateur'} (${it.platform})</strong>
-        <span class="pill-tag">#${it.content_id || it.id}</span>
+        <strong>${escHtml(it.creator || 'Créateur')} (${escHtml(it.platform)})</strong>
+        <span class="pill-tag">#${escHtml(it.content_id || it.id)}</span>
       </div>
-      <div><strong>${it.script_title || it.source_title || 'Sans titre'}</strong></div>
-      <div class="muted">${(it.concept_format || '').slice(0, 180)}</div>
+      <div><strong>${escHtml(it.script_title || it.source_title || 'Sans titre')}</strong></div>
+      <div class="muted">${escHtml((it.concept_format || '').slice(0, 180))}</div>
     `;
     const actions = document.createElement('div');
     actions.className = 'actions';
@@ -925,7 +927,7 @@ async function connectEvents() {
   es.onmessage = async (ev) => {
     try {
       const msg = JSON.parse(ev.data);
-      $('home-activity').innerHTML = `<div class="aside-item"><strong>${msg.type}</strong><div class="muted">${new Date().toLocaleTimeString('fr-FR')}</div></div>`;
+      $('home-activity').innerHTML = `<div class="aside-item"><strong>${escHtml(msg.type)}</strong><div class="muted">${new Date().toLocaleTimeString('fr-FR')}</div></div>`;
       if (msg.type === 'visual_rendered' && msg.payload?.file_path) {
         showVisualPreview(msg.payload.file_path);
         await loadHistory();
@@ -953,9 +955,9 @@ async function boot() {
 
     $('hero-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-    $('g-style').innerHTML = assets.graphic_styles.map((s) => `<option value="${s}">${s}</option>`).join('');
-    $('g-avatar').innerHTML = ['<option value="">(avatar par défaut)</option>', ...assets.detoures.map((p) => `<option value="${p}">${p}</option>`)].join('');
-    $('c-theme').innerHTML = assets.carousel_themes.map((t) => `<option value="${t}" ${t === 'anthracite' ? 'selected' : ''}>${t}</option>`).join('');
+    $('g-style').innerHTML = assets.graphic_styles.map((s) => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+    $('g-avatar').innerHTML = ['<option value="">(avatar par défaut)</option>', ...assets.detoures.map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`)].join('');
+    $('c-theme').innerHTML = assets.carousel_themes.map((t) => `<option value="${escHtml(t)}" ${t === 'anthracite' ? 'selected' : ''}>${escHtml(t)}</option>`).join('');
 
     const avStrip = $('g-avatar-strip');
     avStrip.innerHTML = '';
@@ -1006,7 +1008,7 @@ async function ouvrirAccueil(force = false) {
   $('a-signature').value = c.signature || '';
   $('a-dossier').value = c.dossier_reception || '';
   $('a-leger').checked = !!c.leger;
-  const opts = r.profils.map((p) => `<option value="${p}" ${p === c.profil ? 'selected' : ''}>Profil existant : ${p}</option>`);
+  const opts = r.profils.map((p) => `<option value="${escHtml(p)}" ${p === c.profil ? 'selected' : ''}>Profil existant : ${escHtml(p)}</option>`);
   $('a-profil-choix').innerHTML = `<option value="${NOUVEAU_PROFIL}" ${c.profil ? '' : 'selected'}>Créer mon profil</option>` + opts.join('');
   basculerNouveauProfil();
   document.querySelectorAll('#accueil .etat').forEach((e) => {

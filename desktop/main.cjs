@@ -72,6 +72,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
   });
 
@@ -81,6 +82,9 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  // La fenêtre reste sur l'interface locale : aucune navigation ni nouvelle fenêtre vers une autre page.
+  mainWindow.webContents.on('will-navigate', (ev) => ev.preventDefault());
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 }
 
 ipcMain.handle('motivy:api-token', async () => {
@@ -121,14 +125,29 @@ ipcMain.handle('motivy:pick-audio', async () => {
   return res.canceled ? null : (res.filePaths[0] || null);
 });
 
+// Ouvre un dossier ou un média produit par Motivy. Jamais un programme : un contenu piégé ne doit pas pouvoir
+// lancer un exécutable via l'application.
+const EXTENSIONS_OUVRABLES = new Set(['.mp4', '.mov', '.m4v', '.mkv', '.webm', '.avi', '.jpg', '.jpeg', '.png', '.webp',
+  '.gif', '.mp3', '.wav', '.m4a', '.aac', '.ogg', '.json', '.md', '.txt', '.pdf', '.srt']);
+
+function cheminOuvrable(targetPath) {
+  if (typeof targetPath !== 'string' || !targetPath) return false;
+  try {
+    const st = fs.statSync(targetPath);
+    return st.isDirectory() || (st.isFile() && EXTENSIONS_OUVRABLES.has(path.extname(targetPath).toLowerCase()));
+  } catch {
+    return false;
+  }
+}
+
 ipcMain.handle('motivy:open-path', async (_ev, targetPath) => {
-  if (!targetPath) return false;
+  if (!cheminOuvrable(targetPath)) return false;
   await shell.openPath(targetPath);
   return true;
 });
 
 ipcMain.handle('motivy:show-in-folder', async (_ev, targetPath) => {
-  if (!targetPath) return false;
+  if (typeof targetPath !== 'string' || !fs.existsSync(targetPath)) return false;
   shell.showItemInFolder(targetPath);
   return true;
 });
@@ -136,7 +155,7 @@ ipcMain.handle('motivy:show-in-folder', async (_ev, targetPath) => {
 ipcMain.handle('motivy:open-external', async (_ev, url) => {
   // seulement des liens https vers GitHub ou le site de Motivy (notes de version, documentation)
   const ok = typeof url === 'string' && /^https:\/\/(github\.com|motivy\.nealix\.org)\//.test(url);
-  if (ok) await require('electron').shell.openExternal(url);
+  if (ok) await shell.openExternal(url);
   return ok;
 });
 

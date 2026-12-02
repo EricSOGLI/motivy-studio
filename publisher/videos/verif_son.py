@@ -13,7 +13,7 @@ import httpx
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import face_edit as fe  # noqa: E402
+import face_edit as fe
 
 cfg = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
 work = Path(cfg['travail'])

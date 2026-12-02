@@ -25,15 +25,14 @@ DETOURES_DIR = IMAGES_DIR / "detoures"
 OUTPUTS_DIR = PYTHON_DIR / "outputs"
 CAROUSEL_OUT_DIR = ROOT_DIR / "publisher" / "carousels" / "_desktop"
 HISTORY_FILE = OUTPUTS_DIR / "desktop_history.json"
-STEP_NAMES = ["voix", "transcription", "plan", "plans", "musique", "calque", "assemblage", "controle"]
 
 if str(PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(PYTHON_DIR))
 if str(ROOT_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT_DIR / "scripts"))
 
-from . import config as _cfg  # noqa: E402  configuration utilisateur (~/.motivy/config.toml)
-from . import motion  # noqa: E402  mode « Motion » (moteur validé de publisher/videos)
+from . import config as _cfg
+from . import motion
 
 _JOBS_LOCK = threading.Lock()
 _JOBS: dict[str, dict[str, Any]] = {}
@@ -207,14 +206,14 @@ def _project_status(proj_dir: Path) -> dict[str, Any]:
                 "shots": len(plan_data.get("shots") or []),
                 "words": len(plan_data.get("words") or []),
             }
-        except Exception:
+        except (OSError, ValueError, AttributeError):
             pass
 
     controle = None
     if (work / "controle.json").exists():
         try:
             controle = json.loads((work / "controle.json").read_text(encoding="utf-8"))
-        except Exception:
+        except (OSError, ValueError):
             pass
 
     with _JOBS_LOCK:
@@ -446,26 +445,18 @@ def start_video_job(slug: str, steps: list[str] | None = None, redo: list[str] |
     if not proj_file.exists():
         raise FileNotFoundError(f"Projet introuvable : {slug}")
 
-    est_motion = json.loads(proj_file.read_text(encoding="utf-8")).get("style_mode") == motion.MODE
-    if est_motion:
-        valid_steps = [s for s in (steps or []) if s in motion.ETAPES]
-        valid_redo = []
-        cmds = motion.commandes(pdir, valid_steps)
-        cwd = motion.ROOT_DIR
-    else:
-        valid_steps = [s for s in (steps or []) if s in STEP_NAMES or s == "apercu"]
-        valid_redo = [s for s in (redo or []) if s in STEP_NAMES]
+    if json.loads(proj_file.read_text(encoding="utf-8")).get("style_mode") != motion.MODE:
         raise RuntimeError("Ce projet n'est pas un projet motion (ancien moteur retiré). Recrée-le avec Motivy.")
-        if valid_redo:
-            cmd += ["--refaire", ",".join(valid_redo)]
-        cmds = [(None, cmd)]
-        cwd = PYTHON_DIR
+    valid_steps = [s for s in (steps or []) if s in motion.ETAPES]
+    valid_redo: list[str] = []
+    cmds = motion.commandes(pdir, valid_steps)
+    cwd = motion.ROOT_DIR
 
     job_id = f"job_{uuid.uuid4().hex[:10]}"
     job = {
         "job_id": job_id,
         "slug": slug,
-        "steps": valid_steps or (motion.ETAPES if est_motion else STEP_NAMES),
+        "steps": valid_steps or motion.ETAPES,
         "redo": valid_redo,
         "status": "running",
         "current_step": None,

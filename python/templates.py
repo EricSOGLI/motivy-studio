@@ -15,10 +15,10 @@ from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from graphic_engine import (
-    ASSETS_DIR, WHITE, BASE, DEFAULT_TAGS, LIGHT_STYLES,
-    font, tw, tracked_len, draw_tracked, wrap, mix, rgba, rounded_box, paste_layer, icon, ellipsize, pill, pill_size, draw_footer,
+    ASSETS_DIR, WHITE, LIGHT_STYLES,
+    font, tw, tracked_len, draw_tracked, wrap, mix, rgba, rounded_box, paste_layer, icon, ellipsize, draw_footer,
     add_radial, add_linear, load_avatar, scale_to, fit_avatar, palette, paint_background, compose, bottom_scrim,
-    _brand, _frame, STYLES, styled, hex_rgb, polygon_aa, FONTS_DIR as FONTS_DIR_T, LOGO_ON_DARK,
+    _brand, STYLES, styled, hex_rgb, polygon_aa, FONTS_DIR as FONTS_DIR_T, LOGO_ON_DARK,
 )
 
 FEATURE_ICONS = ["shield", "zap", "chart"]
@@ -581,7 +581,6 @@ def render_editorial(slug, cfg, W, H):
     logo = load_logo(cfg.get("logo"), W * 0.24, S * 0.045)
     if logo:
         paste_layer(img, logo, m, int(H * 0.06))
-    d = ImageDraw.Draw(img)
 
     # Étincelle décorative
     sx, sy, sr = W * 0.82, H * 0.17, S * 0.022

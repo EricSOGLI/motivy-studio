@@ -290,7 +290,7 @@ def main():
     k = len(brolls) + 1
     inputs += ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-']
     fc.append(f'{last}[{k}:v]overlay=0:0:format=auto,format=yuv420p[v]')
-    fc.append(f"[0:a]highpass=f=70,acompressor=threshold=0.08:ratio=3:attack=5:release=120,loudnorm=I=-15:TP=-1.5[a]")
+    fc.append("[0:a]highpass=f=70,acompressor=threshold=0.08:ratio=3:attack=5:release=120,loudnorm=I=-15:TP=-1.5[a]")
     out = Path(cfg['sortie'])
     out.parent.mkdir(parents=True, exist_ok=True)
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]',
