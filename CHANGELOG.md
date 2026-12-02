@@ -1,0 +1,47 @@
+# Journal des versions
+
+Toutes les modifications visibles de Motivy. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
+et les numéros suivent [la gestion sémantique de version](https://semver.org/lang/fr/) : le troisième chiffre pour
+une correction, le deuxième pour une nouveauté, le premier pour un changement qui demande une action de ta part.
+
+L'application te prévient au démarrage quand une nouvelle version est publiée, et la met à jour en un clic.
+
+## [0.2.0] - 2026-12-02
+
+### Ajouté
+- Écran d'accueil au premier lancement : ton nom, ton style, le dossier de réception, le mode léger et les clés
+  facultatives (rangées dans le coffre de Windows). Il se rouvre en cliquant sur ton nom.
+- Étape « Ton IA » : l'application détecte Claude Code et Antigravity, branche Motivy en un clic et copie la phrase
+  à dire à ton IA.
+- Premiers pas guidés sur l'accueil (profil, vidéo reçue, montage demandé).
+- Vérification des mises à jour au démarrage, avec les nouveautés et un bouton « Mettre à jour ».
+- Script de mise à jour (`installateur/mettre_a_jour.ps1`) et de désinstallation (`installateur/desinstaller.ps1`).
+- Guide « Ton premier montage », pas à pas.
+- Détection des faux départs dans la recherche de reprises (silence dans un mot que Whisper a étiré).
+
+### Modifié
+- Onglet Montage simplifié : trois champs, les réglages techniques sont dans « Réglages avancés ».
+- Réglages lisibles : état du branchement de chaque IA au lieu de la configuration brute.
+- Les valeurs par défaut du profil ne demandent plus de vrais plans ; les règles strictes restent dans le profil
+  d'exemple.
+- Visuels et Carrousels sont marqués « bêta ».
+
+### Corrigé
+- Le premier lancement plantait en créant la configuration.
+- L'analyse cherchait la clé Groq dans un fichier qui n'existe pas chez les utilisateurs ; sans clé, la
+  transcription se fait maintenant en local.
+- Le rendu plantait quand un profil était utilisé (conflit de nom dans le moteur).
+- Le filtre de voix ne trouvait plus son modèle de réduction de bruit.
+- L'installateur n'installait pas Electron sur les machines réglées en `NODE_ENV=production`, ignorait l'option
+  `-Leger` et affichait des accents illisibles.
+
+### Retiré
+- Le code de l'ancien moteur vidéo (scènes en Python, aperçu HyperFrames).
+
+## [0.1.0] - 2026-12-01
+
+Première version : moteur de montage face caméra, profil créateur, scènes animées, vrais plans et vrais sons,
+radar, récepteur téléphone, branchement MCP sur Claude Code et Antigravity, installateur Windows.
+
+[0.2.0]: https://github.com/rogerfarolix/motivy-studio/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/rogerfarolix/motivy-studio/releases/tag/v0.1.0

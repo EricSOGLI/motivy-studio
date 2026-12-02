@@ -11,7 +11,8 @@ from pydantic import BaseModel, Field
 
 from . import workspace
 
-app = FastAPI(title="Motivy Desktop Local Engine", version="1.0.0")
+from . import version as _version
+app = FastAPI(title="Motivy", version=_version.actuelle())
 
 # Jeton secret : sans lui, n'importe quel site ouvert dans le navigateur pourrait piloter ce serveur
 # et piloter le moteur. Écrit dans ~/.motivy/api_token, lu par l'app et le MCP.
@@ -220,6 +221,21 @@ def api_progression():
     videos = [f for f in dossier.glob("*") if f.suffix.lower() in {".mov", ".mp4", ".m4v", ".mkv", ".webm"}] if dossier.exists() else []
     projets = workspace.list_projects() if hasattr(workspace, "list_projects") else []
     return {"profil": bool(c.get("nom") and c.get("profil")), "video": bool(videos or projets), "montage": bool(projets)}
+
+
+@app.get("/api/desktop/version")
+def api_version(forcer: bool = False):
+    from . import version
+    return version.etat(forcer)
+
+
+@app.post("/api/desktop/mettre-a-jour")
+def api_mettre_a_jour():
+    from . import version
+    try:
+        return version.lancer_mise_a_jour()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/api/desktop/diagnostics")

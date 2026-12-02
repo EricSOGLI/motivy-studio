@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('motivyDesktop', {
   openPath: (targetPath) => ipcRenderer.invoke('motivy:open-path', targetPath),
   showInFolder: (targetPath) => ipcRenderer.invoke('motivy:show-in-folder', targetPath),
   copyText: (text) => ipcRenderer.invoke('motivy:copy-text', text),
+  openExternal: (url) => ipcRenderer.invoke('motivy:open-external', url),
   setTheme: (theme) => ipcRenderer.invoke('motivy:set-theme', theme),
   getFilePath: (file) => (webUtils && file ? webUtils.getPathForFile(file) : file?.path || ''),
 });

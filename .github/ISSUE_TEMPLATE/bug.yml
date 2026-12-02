@@ -1,0 +1,29 @@
+name: Un problème
+description: Quelque chose ne marche pas comme prévu
+labels: [bug]
+body:
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Ce qui se passe
+      description: Ce que tu as fait, ce que tu attendais, ce qui s'est passé à la place.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de Motivy
+      description: En bas du menu de l'application (ex. Motivy 0.2.0).
+    validations:
+      required: true
+  - type: dropdown
+    id: ia
+    attributes:
+      label: Ton IA
+      options: [Claude Code, Antigravity, Les deux, Aucune]
+  - type: textarea
+    id: journal
+    attributes:
+      label: Message d'erreur ou journal
+      description: Colle le message d'erreur (sans tes clés ni tes données personnelles).
+      render: text

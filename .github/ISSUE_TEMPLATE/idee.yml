@@ -1,0 +1,11 @@
+name: Une idée
+description: Une animation, un réglage, une amélioration
+labels: [idée]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ton idée
+      description: Ce que tu veux pouvoir faire, et pour quelle vidéo. Un exemple ou une capture aide beaucoup.
+    validations:
+      required: true

@@ -60,7 +60,7 @@
             <span class="dot"></span>
             <span>Connexion…</span>
           </div>
-          <div class="sidebar-note">Antigravity · Claude Code</div>
+          <div class="sidebar-note">Antigravity · Claude Code<span class="version-app"></span></div>
         </div>
       </aside>
 
@@ -94,6 +94,12 @@
         </header>
 
         <main class="content">
+          <div class="maj hidden" id="maj">
+            <div><strong id="maj-titre">Nouvelle version disponible</strong><div class="muted petit" id="maj-notes"></div></div>
+            <a href="#" id="maj-voir" class="muted petit">Nouveautés</a>
+            <button type="button" class="btn primary" id="maj-lancer">Mettre à jour</button>
+            <button type="button" class="btn ghost" id="maj-plus-tard">Plus tard</button>
+          </div>
           <!-- TAB 0 : ACCUEIL -->
           <section class="panel active" id="panel-home">
             <div class="home-layout">

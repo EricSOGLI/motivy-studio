@@ -133,6 +133,13 @@ ipcMain.handle('motivy:show-in-folder', async (_ev, targetPath) => {
   return true;
 });
 
+ipcMain.handle('motivy:open-external', async (_ev, url) => {
+  // seulement des liens https vers GitHub ou le site de Motivy (notes de version, documentation)
+  const ok = typeof url === 'string' && /^https:\/\/(github\.com|motivy\.nealix\.org)\//.test(url);
+  if (ok) await require('electron').shell.openExternal(url);
+  return ok;
+});
+
 ipcMain.handle('motivy:copy-text', async (_ev, text) => {
   clipboard.writeText(String(text || ''));
   return true;

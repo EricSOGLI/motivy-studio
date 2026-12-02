@@ -1196,3 +1196,8 @@ details.avance[open] summary{margin-bottom:10px}
 .vide strong{color:var(--ink)}
 .beta{margin-left:6px;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.25)}
 @media (max-width:900px){.pp-liste{grid-template-columns:1fr}}
+
+/* ---------- Bandeau de mise à jour ---------- */
+.maj{display:flex;align-items:center;gap:12px;background:var(--coral-soft);border:1px solid var(--coral);border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.maj > div{flex:1;min-width:0}
+.version-app{display:block;margin-top:6px;font-size:11px;opacity:.75}

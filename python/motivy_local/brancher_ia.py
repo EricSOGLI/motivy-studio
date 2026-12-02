@@ -69,6 +69,28 @@ def brancher(essai: bool = False, maison: Path | None = None) -> list[str]:
     return faits
 
 
+def retirer(maison: Path | None = None) -> list[str]:
+    """Débranche Motivy : retire l'entrée « motivy » des configurations MCP et le skill (le reste n'est pas touché)."""
+    maison = maison or Path.home()
+    faits = []
+    if shutil.which("claude") and maison == Path.home():
+        subprocess.run([shutil.which("claude"), "mcp", "remove", "--scope", "user", "motivy"], capture_output=True)
+    for f in (maison / ".claude.json", maison / ".gemini" / "config" / "mcp_config.json"):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if "motivy" in (d.get("mcpServers") or {}):
+            del d["mcpServers"]["motivy"]
+            f.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+            faits.append(f"MCP motivy retiré de {f}")
+    for d in (maison / ".claude" / "skills" / "motivy-montage", maison / ".gemini" / "skills" / "motivy-montage"):
+        if d.exists():
+            shutil.rmtree(d, ignore_errors=True)
+            faits.append(f"skill retiré : {d}")
+    return faits or ["Rien à retirer."]
+
+
 if __name__ == "__main__":
-    for ligne in brancher(essai="--essai" in sys.argv):
+    for ligne in (retirer() if "--retirer" in sys.argv else brancher(essai="--essai" in sys.argv)):
         print(ligne)

@@ -985,6 +985,7 @@ async function boot() {
     connectEvents();
     ouvrirAccueil(false).catch(() => {});
     afficherPremiersPas();
+    verifierMiseAJour();
   } catch {
     const pill = $('engine-status');
     pill.querySelector('span:last-child').textContent = 'Démarrage moteur…';
@@ -1146,5 +1147,30 @@ document.querySelectorAll('.ia-brancher').forEach((b) => b.addEventListener('cli
 document.querySelectorAll('.ia-copier').forEach((b) => b.addEventListener('click', copierPhrase));
 
 $('s-profil')?.addEventListener('click', () => ouvrirAccueil(true));
+
+/* ---------- Mises à jour ---------- */
+async function verifierMiseAJour() {
+  try {
+    const v = await api('/api/desktop/version');
+    state.version = v;
+    document.querySelectorAll('.version-app').forEach((e) => { e.textContent = `Motivy ${v.version}`; });
+    let ignoree = '';
+    try { ignoree = localStorage.getItem('motivy-maj-ignoree') || ''; } catch { /* rien */ }
+    if (!v.nouvelle || ignoree === v.derniere) return;
+    $('maj-titre').textContent = `Motivy ${v.derniere} est disponible (tu as la ${v.version})`;
+    const resume = (v.notes || '').split(/\r?\n/).map((l) => l.replace(/^[#*\-\s]+/, '').trim()).filter(Boolean).slice(0, 3).join(' · ');
+    $('maj-notes').textContent = resume;
+    $('maj-voir').onclick = (e) => { e.preventDefault(); if (v.url) desktop?.openExternal ? desktop.openExternal(v.url) : window.open(v.url); };
+    $('maj').classList.remove('hidden');
+  } catch { /* hors ligne : on réessaiera au prochain lancement */ }
+}
+$('maj-lancer').addEventListener('click', async () => {
+  try { await api('/api/desktop/mettre-a-jour', { method: 'POST' }); toast('Mise à jour lancée dans une fenêtre à part. Relance Motivy quand elle est finie.'); }
+  catch (e) { toast(`Mise à jour impossible : ${e.message || e}`); }
+});
+$('maj-plus-tard').addEventListener('click', () => {
+  try { localStorage.setItem('motivy-maj-ignoree', state.version?.derniere || ''); } catch { /* rien */ }
+  $('maj').classList.add('hidden');
+});
 
 boot();
