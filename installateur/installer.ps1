@@ -44,7 +44,8 @@ $PyVenv = Join-Path $Venv 'Scripts\python.exe'
 
 Etape 'Application de bureau'
 Push-Location (Join-Path $Racine 'desktop')
-npm install --no-fund --no-audit --loglevel=error
+npm install --include=dev --no-fund --no-audit --loglevel=error  # Electron est une dépendance de dev : forcée même si NODE_ENV=production
+if (-not (Test-Path 'node_modules\electron')) { throw 'Electron ne s''est pas installé : vérifie ta connexion puis relance l''installateur.' }
 Pop-Location
 
 Etape 'Configuration'
