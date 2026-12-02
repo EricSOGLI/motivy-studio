@@ -15,6 +15,8 @@ Site : [motivy.nealix.org](https://motivy.nealix.org) · [Journal des versions](
 *English: Motivy is an open source, local-first video editing toolkit for talking-head creators, driven by your own
 AI assistant through MCP. Docs are in French for now.*
 
+<img src="docs/images/demo_app.gif" alt="L'application Motivy : premier lancement, tableau de bord, réception d'une vidéo par QR code, thème sombre" width="800">
+
 </div>
 
 ---
@@ -39,16 +41,26 @@ choisit les images phrase par phrase, te montre son plan, puis demande à Motivy
 | Publication | miniature, description courte et hashtags. C'est toi qui publies |
 | Veille | radar des créateurs que tu suis, avec une alerte Discord le matin |
 
-## Exemples de scènes
+## Exemple
 
-Compteur, anneau, barres, courbe et liste qui s'allume :
+<a href="https://motivy.nealix.org/#exemple"><img src="docs/images/exemple_miniature.jpg" alt="Miniature de la vidéo « Full remote ou worldwide ? »" width="220" align="left"></a>
 
-![Scènes motion](docs/images/scenes_motion.jpg)
+« Full remote ou worldwide ? » est une prise filmée au téléphone et montée par Motivy, piloté par Claude Code. Les
+blancs et les reprises sont coupés, les sous-titres sont placés sous le menton, et chaque idée a son image : vrais
+plans vidéo, icônes, emojis animés et vrais sons. La miniature vient aussi de Motivy.
 
-Quand tu dis « évitez X », l'écran se remplit de X et un panneau d'interdiction apparaît. Une liste de 10 points se
-dévoile au fil de la vidéo et reste affichée à la fin pour qu'on puisse la capturer :
+[Regarder la vidéo (1 min 48)](https://motivy.nealix.org/#exemple)
 
-![Scène interdit et liste à points cachés](docs/images/scenes_interdit_liste.jpg)
+<sub>Vidéo de Roger Gnanih. Emojis animés : Noto Emoji (Google), CC BY 4.0.</sub>
+
+<br clear="left">
+
+### Les scènes animées
+
+Une liste de 10 points qui se dévoile à chaque point annoncé, une page pleine de tirets barrée d'un interdit quand
+tu dis « évitez les tirets », une checklist qui s'allume, un anneau, des barres et une courbe qui se dessinent :
+
+![Six scènes animées de Motivy](docs/images/scenes.jpg)
 
 ## Fonctionnement
 
