@@ -73,6 +73,7 @@ $s.TargetPath = $Lanceur; $s.WorkingDirectory = (Join-Path $Racine 'desktop'); $
 $s.IconLocation = (Join-Path $Racine 'desktop\icon.ico'); $s.Save()
 }
 
-Write-Host "`nMotivy est installé. Raccourci « Motivy » sur le bureau." -ForegroundColor Green
-Write-Host 'Premier lancement : les modèles (détourage, transcription) se téléchargent tout seuls, une seule fois.'
-Write-Host 'Ensuite : crée ton profil  ->  ouvre Claude Code ou Antigravity et dis « crée mon profil Motivy ».'
+if ($PasDeRaccourci) { Write-Host "`nMotivy est installé." -ForegroundColor Green }
+else { Write-Host "`nMotivy est installé. Double-clique sur le raccourci « Motivy » de ton bureau." -ForegroundColor Green }
+Write-Host 'Au premier lancement, un écran te demande ton nom et ton style ; les modèles (détourage, transcription)'
+Write-Host 'se téléchargent tout seuls la première fois. Ensuite, dans Claude Code ou Antigravity : « monte ma vidéo avec Motivy ».'
