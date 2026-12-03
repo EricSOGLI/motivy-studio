@@ -44,3 +44,18 @@ publisher/videos/recevoir_qr.png
 # Configuration et données personnelles
 .motivy/
 *.tok
+
+# Moteur Remotion (projets, rendus, modèles whisper.cpp, médias perso, gros B-rolls & musiques générées)
+remotion/projets/
+remotion/sorties/
+remotion/whisper.cpp/
+remotion/modele.txt
+remotion/3-assets/
+remotion/public-motion/apercu*/
+remotion/public-motion/voiceover*
+remotion/public-motion/vo-studio-*
+remotion/public-motion/portfolio/
+remotion/public-motion/broll/
+remotion/public-motion/ambient-bed.wav
+remotion/public-motion/doc-score.wav
+remotion/public-motion/osint-score.wav

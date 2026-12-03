@@ -16,7 +16,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
 SERVEUR = RACINE / "python" / "motivy_mcp.py"
-SKILL = RACINE / "skills" / "motivy-montage"
+SKILLS = [RACINE / "skills" / "motivy-montage", RACINE / "skills" / "motivy-remotion"]
 ENTREE = {"command": sys.executable, "args": ["-u", str(SERVEUR)], "env": {"PYTHONIOENCODING": "utf-8"}}
 
 
@@ -36,11 +36,16 @@ def _fusion_json(fichier: Path, essai: bool) -> str:
     return f"MCP motivy -> {fichier}"
 
 
-def _skill(dossier: Path, essai: bool) -> str:
-    cible = dossier / "motivy-montage"
-    if not essai:
-        shutil.copytree(SKILL, cible, dirs_exist_ok=True)
-    return f"skill motivy-montage -> {cible}"
+def _skills(dossier: Path, essai: bool) -> list[str]:
+    faits = []
+    for skill in SKILLS:
+        if not skill.exists():
+            continue
+        cible = dossier / skill.name
+        if not essai:
+            shutil.copytree(skill, cible, dirs_exist_ok=True)
+        faits.append(f"skill {skill.name} -> {cible}")
+    return faits
 
 
 def brancher(essai: bool = False, maison: Path | None = None) -> list[str]:
@@ -59,18 +64,19 @@ def brancher(essai: bool = False, maison: Path | None = None) -> list[str]:
     elif (maison / ".claude").exists() or (maison / ".claude.json").exists():
         faits.append(_fusion_json(maison / ".claude.json", essai))
     if (maison / ".claude").exists():
-        faits.append(_skill(maison / ".claude" / "skills", essai))
+        faits.extend(_skills(maison / ".claude" / "skills", essai))
     # Antigravity / Gemini CLI
     if (maison / ".gemini").exists():
         faits.append(_fusion_json(maison / ".gemini" / "config" / "mcp_config.json", essai))
-        faits.append(_skill(maison / ".gemini" / "skills", essai))
+        faits.extend(_skills(maison / ".gemini" / "skills", essai))
+        faits.extend(_skills(maison / ".gemini" / "config" / "skills", essai))
     if not faits:
         faits.append("Ni Claude Code ni Antigravity trouvés : installe l'un des deux, puis relance cette commande.")
     return faits
 
 
 def retirer(maison: Path | None = None) -> list[str]:
-    """Débranche Motivy : retire l'entrée « motivy » des configurations MCP et le skill (le reste n'est pas touché)."""
+    """Débranche Motivy : retire l'entrée « motivy » des configurations MCP et les skills (le reste n'est pas touché)."""
     maison = maison or Path.home()
     faits = []
     if shutil.which("claude") and maison == Path.home():
@@ -84,10 +90,15 @@ def retirer(maison: Path | None = None) -> list[str]:
             del d["mcpServers"]["motivy"]
             f.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
             faits.append(f"MCP motivy retiré de {f}")
-    for d in (maison / ".claude" / "skills" / "motivy-montage", maison / ".gemini" / "skills" / "motivy-montage"):
-        if d.exists():
-            shutil.rmtree(d, ignore_errors=True)
-            faits.append(f"skill retiré : {d}")
+    for skill in SKILLS:
+        for d in (
+            maison / ".claude" / "skills" / skill.name,
+            maison / ".gemini" / "skills" / skill.name,
+            maison / ".gemini" / "config" / "skills" / skill.name,
+        ):
+            if d.exists():
+                shutil.rmtree(d, ignore_errors=True)
+                faits.append(f"skill retiré : {d}")
     return faits or ["Rien à retirer."]
 
 

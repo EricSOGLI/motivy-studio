@@ -35,20 +35,20 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_create_video_project",
-        "description": "Crée un nouveau projet de montage vidéo Motivy (moteur motion, style du profil créateur) à partir de la vidéo face caméra et du script.",
+        "description": "Crée un nouveau projet de montage vidéo Motivy. Deux moteurs : 'remotion' (Remotion Pro + whisper.cpp + storyboard interactif, 9:16 / 16:9 / 1:1, recommandé) ou 'motion' (moteur Python Motivy Classic).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "name": {"type": "string", "description": "Titre du projet"},
                 "video_paths": {"type": "array", "items": {"type": "string"}, "description": "Chemins absolus des vidéos filmées sur le PC"},
-                "plage": {"type": "array", "items": {"type": "number"}, "description": "[début, fin] en secondes : quand une prise contient plusieurs vidéos (un projet par sujet, même rush)"},
-                "style_mode": {"type": "string", "enum": ["motion"], "default": "motion",
-                               "description": "motion = moteur VALIDÉ de Roger (reprises, mots derrière la tête, emojis, icônes, captures web). Suivre publisher/videos/GUIDE_MONTAGE_AGENT.md."},
+                "plage": {"type": "array", "items": {"type": "number"}, "description": "[début, fin] en secondes (mode motion uniquement)"},
+                "style_mode": {"type": "string", "enum": ["remotion", "motion"], "default": "remotion",
+                               "description": "remotion = moteur Remotion Pro (React/TS, sous-titres boite/karaoké/phrase, titre, chiffre, icône Lucide, liste, image, logo, zoom, storyboard navigateur) ; motion = moteur Python Motivy Classic."},
                 "sfx_level": {"type": "string", "enum": ["sobre", "equilibre", "dynamique"], "default": "sobre"},
-                "format": {"type": "string", "enum": ["9:16", "16:9"], "default": "9:16"},
+                "format": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
                 "script": {"type": "string", "description": "Script parlé de référence"},
-                "palette": {"type": "string", "enum": ["orange", "roger", "codebox"], "default": "orange"},
-                "look": {"type": "string", "enum": ["cinema", "net", "film", "sombre", "lumineux", "naturel"], "default": "cinema"},
+                "palette": {"type": "string", "default": "orange"},
+                "look": {"type": "string", "enum": ["naturel", "moody", "chaud", "noir-blanc", "cinema", "net", "film", "sombre", "lumineux"], "default": "naturel"},
                 "photo_paths": {"type": "array", "items": {"type": "string"}},
                 "voiceover_path": {"type": "string"},
                 "music_path": {"type": "string"},
@@ -59,7 +59,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_run_video_steps",
-        "description": "Lance des étapes. Mode motion : analyse (voix, phrases, transcription, reprises), rendu (contrôle des règles + montage), verification, miniature. Peut attendre quelques secondes ou rendre un job_id suivi par motivy_job_status.",
+        "description": "Lance des étapes vidéo. Mode remotion : preparer (copie -14 LUFS + whisper.cpp + coupes), verifier, apercu (images clés pour storyboard), rendu (MP4 H.264). Mode motion : analyse, rendu, verification, miniature.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -91,12 +91,12 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_update_video_config",
-        "description": "Met à jour le projet. Mode motion : patch du projet moteur (publisher/videos/projets/<slug>.json) avec les clés script, parties (évènements du plan), medias, face {supprimer, miroir, visage, corrections}. Autres modes : projet.json (blocks, exclude, fix, look, palette, blur, music, script, cams, cam_order).",
+        "description": "Met à jour un projet. Mode remotion : patch de montage.json (cadrage, segments, mots, style, effets, musique). Mode motion : patch du projet moteur (script, parties, medias, face).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "slug": {"type": "string"},
-                "patch": {"type": "object", "description": "Clés de projet.json à modifier"},
+                "patch": {"type": "object", "description": "Clés à modifier (montage.json en mode remotion, projet moteur en mode motion)"},
             },
             "required": ["slug", "patch"],
         },
@@ -252,6 +252,47 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["audio_path"],
         },
     },
+    {
+        "name": "motivy_remotion_info",
+        "description": "Retourne l'état du moteur Remotion Pro intégré (compositions Motion Design disponibles, effets, 24 SFX, B-rolls, whisper.cpp, Chrome/Edge, style actuel).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "motivy_remotion_style",
+        "description": "Lit ou met à jour remotion/style.json (les 8 préférences de style : format, sousTitres, couleur, texteSurCouleur, coupes, zooms, effets, sons, look).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "patch": {"type": "object", "description": "Champs de style.json à modifier (omettre pour lire le style actuel)"},
+            },
+        },
+    },
+    {
+        "name": "motivy_remotion_storyboard",
+        "description": "Ouvre le storyboard interactif Remotion dans le navigateur (après l'étape 'apercu') ou lit les retours utilisateur enregistrés dans retours.md.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string", "description": "Slug du projet Remotion"},
+                "action": {"type": "string", "enum": ["ouvrir", "retours"], "default": "ouvrir"},
+                "ouvrir_navigateur": {"type": "boolean", "default": True},
+            },
+            "required": ["slug"],
+        },
+    },
+    {
+        "name": "motivy_remotion_motion_render",
+        "description": "Lance un rendu ou une série d'aperçus d'une composition Motion Design Cinéma Remotion (MotionDesign, MotionDoc, MotionOsint 9:16, MotionOsint16x9 YouTube 60fps).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "composition": {"type": "string", "enum": ["MotionDesign", "MotionDoc", "MotionOsint", "MotionOsint16x9"], "default": "MotionOsint"},
+                "apercu": {"type": "boolean", "default": False, "description": "true = génère les images JPEG clés ; false = rend le MP4 HD final"},
+                "out_path": {"type": "string", "description": "Chemin MP4 de sortie optionnel"},
+                "wait_seconds": {"type": "number", "default": 5.0},
+            },
+        },
+    },
 ]
 
 
@@ -282,7 +323,7 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> Any:
             palette=args.get("palette", "orange"),
             look=args.get("look", "cinema"),
             slug=args.get("slug"),
-            style_mode=args.get("style_mode", "motion"),
+            style_mode=args.get("style_mode", "remotion"),
             plage=args.get("plage"),
             sfx_level=args.get("sfx_level", "sobre"),
             photo_paths=args.get("photo_paths"),
@@ -330,6 +371,21 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> Any:
         )
     if name == "motivy_inspect_audio":
         return workspace.inspect_audio_earshot(args["audio_path"])
+    if name == "motivy_remotion_info":
+        return workspace.remotion_info()
+    if name == "motivy_remotion_style":
+        return workspace.remotion_style(args.get("patch"))
+    if name == "motivy_remotion_storyboard":
+        if args.get("action") == "retours":
+            return workspace.remotion_storyboard_feedback(args["slug"])
+        return workspace.remotion_storyboard(args["slug"], ouvrir=bool(args.get("ouvrir_navigateur", True)))
+    if name == "motivy_remotion_motion_render":
+        return workspace.start_remotion_motion_job(
+            composition=args.get("composition", "MotionOsint"),
+            apercu=bool(args.get("apercu", False)),
+            out_path=args.get("out_path"),
+            wait_seconds=float(args.get("wait_seconds", 5.0)),
+        )
     raise ValueError(f"Outil inconnu : {name}")
 
 

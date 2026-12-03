@@ -2,7 +2,7 @@ const desktop = window.motivyDesktop;
 const API = desktop?.apiBase || 'http://127.0.0.1:8765';
 
 const state = {
-  styleMode: 'motion',
+  styleMode: 'remotion',
   files: [],
   fileInfos: [],
   photoPaths: [],
@@ -20,28 +20,29 @@ const state = {
   lastCarousel: null,
   carouselSlides: [],
   searchQuery: '',
+  homeFilter: 'all',
+  chartRange: 7,
+  motionJobId: null,
+  storyboardMoments: [],
+  mediaCache: null,
+  sfxCat: 'all',
+  audioPlayer: null,
 };
 
 const $ = (id) => document.getElementById(id);
 
-const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
-const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+// Mode clair Alabaster & Zinc uniquement
+document.documentElement.classList.remove('dark');
+localStorage.setItem('motivy-theme', 'light');
+desktop?.setTheme?.('light');
 
-function applyTheme(theme) {
-  const isDark = theme === 'dark';
-  document.documentElement.classList.toggle('dark', isDark);
-  localStorage.setItem('motivy-theme', isDark ? 'dark' : 'light');
-  const iconEl = $('theme-icon');
-  const labelEl = $('theme-label');
-  if (iconEl) iconEl.innerHTML = isDark ? SUN_SVG : MOON_SVG;
-  if (labelEl) labelEl.textContent = isDark ? 'Mode clair' : 'Mode sombre';
-  desktop?.setTheme?.(isDark ? 'dark' : 'light');
-}
+$('sidebar-collapse-btn')?.addEventListener('click', () => {
+  $('sidebar')?.classList.toggle('collapsed');
+});
 
-applyTheme(localStorage.getItem('motivy-theme') === 'dark' ? 'dark' : 'light');
-$('theme-toggle')?.addEventListener('click', () => {
-  const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-  applyTheme(next);
+$('top-phone-btn')?.addEventListener('click', () => {
+  switchTab('video');
+  $('v-iphone')?.click();
 });
 
 let TOKEN = '';
@@ -72,7 +73,13 @@ async function api(path, options = {}) {
 }
 
 function switchTab(tabId) {
-  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.nav-item').forEach((b) => {
+    const active = b.dataset.tab === tabId;
+    b.classList.toggle('active', active);
+    if (active && $('page-title')) {
+      $('page-title').textContent = b.dataset.title || b.textContent.trim();
+    }
+  });
   document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tabId}`));
 }
 
@@ -93,6 +100,9 @@ document.querySelectorAll('#vd-subtabs .subtab').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#vd-subtabs .subtab').forEach((b) => b.classList.toggle('active', b === btn));
     document.querySelectorAll('#v-detail .subpanel').forEach((p) => p.classList.toggle('active', p.id === `sub-${btn.dataset.sub}`));
+    if (btn.dataset.sub === 'storyboard' && state.selectedSlug) {
+      loadNativeStoryboard(state.selectedSlug);
+    }
   });
 });
 
@@ -114,12 +124,17 @@ function renderHome() {
   $('kpi-projects').textContent = state.projects.length;
   $('kpi-visuals').textContent = state.history.filter((h) => h.type === 'visual').length;
   $('kpi-carousels').textContent = state.history.filter((h) => h.type === 'carousel').length;
+  if ($('nav-projects-count')) $('nav-projects-count').textContent = state.projects.length;
+
+  renderHomeChart(state.chartRange);
+  renderHomeProjectsTable(projects);
 
   const bento = $('home-bento');
   bento.innerHTML = '';
 
   projects.slice(0, 4).forEach((p) => {
-    const doneCount = Object.values(p.steps).filter(Boolean).length;
+    const totalSteps = Object.keys(p.steps || {}).length || 4;
+    const doneCount = Object.values(p.steps || {}).filter(Boolean).length;
     const tile = document.createElement('div');
     tile.className = 'bento-tile';
     const media = p.contact_sheet
@@ -131,7 +146,7 @@ function renderHome() {
         <span class="bento-play">▶</span>
       </div>
       <div class="bento-title">${escHtml(p.name)}</div>
-      <div class="bento-meta">${escHtml(p.format)} · ${doneCount}/8 étapes</div>
+      <div class="bento-meta">${escHtml(p.format)} · ${doneCount}/${totalSteps} étapes</div>
     `;
     tile.onclick = () => {
       state.selectedSlug = p.slug;
@@ -172,13 +187,177 @@ function renderHome() {
   });
 
   if (!bento.children.length) {
-    bento.innerHTML = '<div class="muted">Aucune création pour l\'instant. Lance un montage ou un visuel ci-dessus.</div>';
+    bento.innerHTML = '<div class="muted">Aucune création pour l\'instant. Lancez un montage ou un visuel.</div>';
   }
 }
 
+function renderHomeProjectsTable(projects) {
+  const tbody = $('home-projects-tbody');
+  if (!tbody) return;
+  const filtered = projects.filter((p) => {
+    if (state.homeFilter === 'ready') return Boolean(p.final_mp4);
+    if (state.homeFilter === 'wip') return !p.final_mp4;
+    return true;
+  });
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Aucun projet vidéo dans cette vue. Cliquez sur « + Nouveau montage » pour commencer.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = '';
+  filtered.slice(0, 12).forEach((p) => {
+    const total = Object.keys(p.steps || {}).length || 4;
+    const done = Object.values(p.steps || {}).filter(Boolean).length;
+    const isReady = Boolean(p.final_mp4);
+    const isStoryboard = p.style_mode === 'remotion' && p.preview_ready && !isReady;
+    const dotCls = isReady ? 'ok' : isStoryboard ? 'warn' : '';
+    const statusText = isReady ? 'Prêt' : isStoryboard ? 'Storyboard' : 'En cours';
+    const engineLabel = p.style_mode === 'remotion' ? 'Remotion Pro' : 'Motivy Classic';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${escHtml(p.name)}</strong></td>
+      <td class="mono muted">${escHtml(p.format || '9:16')}</td>
+      <td class="muted">${escHtml(engineLabel)}</td>
+      <td><span class="status-badge"><span class="status-dot ${dotCls}"></span>${statusText}</span></td>
+      <td class="mono muted tabular">${done}/${total}</td>
+      <td><button type="button" class="btn secondary" style="padding:4px 10px;font-size:11.5px">${isReady ? 'Ouvrir' : isStoryboard ? 'Storyboard' : 'Continuer'}</button></td>
+    `;
+    tr.onclick = () => {
+      state.selectedSlug = p.slug;
+      switchTab('video');
+      loadProjects();
+    };
+    tbody.appendChild(tr);
+  });
+}
+
+function renderHomeChart(days = 7) {
+  const svg = $('home-chart');
+  if (!svg) return;
+  const buckets = days === 7 ? 7 : days === 30 ? 6 : 6;
+  const nowSec = Date.now() / 1000;
+  const spanSec = days * 86400;
+  const stepSec = spanSec / buckets;
+  const timestamps = [
+    ...state.projects.map((p) => p.updated_at || 0),
+    ...state.history.map((h) => h.created_at || 0),
+  ].filter((t) => t > 0);
+
+  const counts = new Array(buckets).fill(0);
+  timestamps.forEach((t) => {
+    const age = nowSec - t;
+    if (age >= 0 && age <= spanSec) {
+      const idx = Math.min(buckets - 1, Math.max(0, buckets - 1 - Math.floor(age / stepSec)));
+      counts[idx] += 1;
+    }
+  });
+
+  const labels = [];
+  for (let i = 0; i < buckets; i++) {
+    const d = new Date((nowSec - (buckets - 1 - i) * stepSec) * 1000);
+    labels.push(days === 7
+      ? d.toLocaleDateString('fr-FR', { weekday: 'short' })
+      : d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }));
+  }
+
+  const W = 880, H = 175, padL = 34, padR = 16, padT = 16, padB = 26;
+  const maxV = Math.max(4, ...counts) * 1.2;
+  const stepX = (W - padL - padR) / Math.max(1, buckets - 1);
+  const pts = counts.map((v, i) => [padL + i * stepX, padT + (1 - v / maxV) * (H - padT - padB)]);
+
+  let lineD = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    const cx = (x0 + x1) / 2;
+    lineD += ` C ${cx} ${y0}, ${cx} ${y1}, ${x1} ${y1}`;
+  }
+  const areaD = `${lineD} L ${pts[pts.length - 1][0]} ${H - padB} L ${pts[0][0]} ${H - padB} Z`;
+
+  const grid = [0, 0.5, 1].map((r) => {
+    const y = padT + r * (H - padT - padB);
+    const val = Math.round(maxV * (1 - r));
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e4e4e7" stroke-dasharray="3 3" stroke-width="1" />`
+      + `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#71717a" font-size="11">${val}</text>`;
+  }).join('');
+
+  const xAxis = pts.map(([x], i) => `<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#71717a" font-size="11">${escHtml(labels[i])}</text>`).join('');
+  const dots = pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#ffffff" stroke="#18181b" stroke-width="2"><title>${escHtml(labels[i])} : ${counts[i]} création(s)</title></circle>`).join('');
+
+  svg.innerHTML = `<defs><linearGradient id="homeAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#18181b" stop-opacity="0.11"/><stop offset="100%" stop-color="#18181b" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${areaD}" fill="url(#homeAreaGrad)"/><path d="${lineD}" fill="none" stroke="#18181b" stroke-width="2"/>${dots}${xAxis}`;
+}
+
+document.querySelectorAll('#chart-range-tabs .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.chartRange = Number(btn.dataset.range) || 7;
+    document.querySelectorAll('#chart-range-tabs .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    renderHomeChart(state.chartRange);
+  });
+});
+
+document.querySelectorAll('#home-table-filters .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.homeFilter = btn.dataset.filter || 'all';
+    document.querySelectorAll('#home-table-filters .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    renderHome();
+  });
+});
+
+// ─── MOTION DESIGN (Compositions Remotion) ──────────────────────────────────
+async function pollMotionJob() {
+  if (!state.motionJobId) return;
+  try {
+    const job = await api(`/api/desktop/jobs/${state.motionJobId}`);
+    $('motion-job-card')?.classList.remove('hidden');
+    $('motion-job-status').textContent = job.status === 'done' ? 'Terminé' : job.status === 'error' ? 'Erreur' : 'En cours…';
+    $('motion-job-logs').textContent = (job.logs || []).join('\n') || 'Démarrage…';
+    if (job.status === 'running') {
+      setTimeout(pollMotionJob, 1500);
+    } else {
+      state.motionJobId = null;
+      if (job.status === 'done') toast(`Motion Design terminé : ${job.output_path || job.slug}`);
+      else toast(`Erreur Motion Design : ${job.error || 'voir les logs'}`);
+    }
+  } catch {
+    state.motionJobId = null;
+  }
+}
+
+document.querySelectorAll('.motion-render-btn').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const comp = btn.dataset.comp;
+    const apercu = btn.dataset.apercu === '1';
+    $('motion-job-card')?.classList.remove('hidden');
+    $('motion-job-title').textContent = `${comp} (${apercu ? 'Aperçus JPEG' : 'Rendu MP4 HD'})`;
+    $('motion-job-status').textContent = 'Lancement…';
+    $('motion-job-logs').textContent = 'Initialisation Remotion…';
+    try {
+      const job = await api('/api/desktop/remotion/motion-render', {
+        method: 'POST',
+        body: JSON.stringify({ composition: comp, apercu }),
+      });
+      state.motionJobId = job.job_id;
+      pollMotionJob();
+    } catch (err) {
+      $('motion-job-status').textContent = 'Erreur';
+      $('motion-job-logs').textContent = err.message;
+    }
+  });
+});
+
 const STYLE_META = {
+  remotion: {
+    label: 'Remotion Pro',
+    videosLabel: '2. Ta vidéo (PC ou téléphone · 9:16, 16:9 ou 1:1)',
+    placeholder: 'Ex : Comment retrouver qui que ce soit en OSINT',
+    lock169: false,
+    lock916: false,
+    showVlog: false,
+    showRoger: false,
+    defaultLook: 'naturel',
+  },
   motion: {
-    label: 'Motion',
+    label: 'Motivy Classic',
     videosLabel: '2. Ta vidéo (depuis le PC ou le téléphone)',
     placeholder: 'Ex : Freelance ou full remote ?',
     lock169: false,
@@ -398,15 +577,16 @@ function renderProjectsList() {
   }
 
   list.forEach((p) => {
-    const doneCount = Object.values(p.steps).filter(Boolean).length;
+    const totalSteps = Object.keys(p.steps || {}).length || 4;
+    const doneCount = Object.values(p.steps || {}).filter(Boolean).length;
     const item = document.createElement('div');
     item.className = `project-item ${p.slug === state.selectedSlug ? 'selected' : ''}`;
     item.innerHTML = `
       <div>
         <div><strong>${escHtml(p.name)}</strong></div>
-        <div class="muted mono">${escHtml(p.style_mode || 'motion')} · ${escHtml(p.format)} · ${escHtml(p.palette)}</div>
+        <div class="muted mono">${escHtml(p.style_mode || 'remotion')} · ${escHtml(p.format)} · ${escHtml(p.palette)}</div>
       </div>
-      <span class="pill-tag">${doneCount}/8</span>
+      <span class="pill-tag">${doneCount}/${totalSteps}</span>
     `;
     item.onclick = () => {
       state.selectedSlug = p.slug;
@@ -451,8 +631,11 @@ async function loadProjectDetail(slug) {
     state.activeJobId = detail.active_job.job_id;
   }
 
-  $('vd-scenes-code').value = detail.scenes_code || '';
-  $('vdc-look').value = detail.config?.look || 'cinema';
+  $('vd-storyboard')?.classList.toggle('hidden', detail.style_mode !== 'remotion');
+  $('vd-scenes-code').value = detail.style_mode === 'remotion'
+    ? JSON.stringify(detail.config || {}, null, 2)
+    : (detail.scenes_code || '');
+  $('vdc-look').value = detail.config?.style?.look || detail.config?.look || detail.look || 'naturel';
   $('vdc-palette').value = detail.config?.palette || 'orange';
   $('vdc-gap').value = detail.config?.gap ?? 0.3;
   $('vdc-exclude').value = JSON.stringify(detail.config?.exclude || []);
@@ -480,12 +663,16 @@ async function loadProjectDetail(slug) {
     wrap.classList.add('hidden');
   }
 
-  if (detail.steps.transcription || detail.steps.plan) {
+  if (detail.steps.preparer || detail.steps.analyse || detail.steps.transcription || detail.steps.plan) {
     const tr = await api(`/api/desktop/projects/${slug}/transcript`);
-    const words = tr.plan?.words || Object.values(tr.takes_transcripts || {})[0]?.words || [];
-    $('vd-transcript-box').textContent = words.length
-      ? words.map((w) => `[${(w.s ?? w.start ?? 0).toFixed(1)}s] ${w.w ?? w.word}`).join(' ')
-      : 'Transcription vide.';
+    if (tr.transcription_txt) {
+      $('vd-transcript-box').textContent = tr.transcription_txt;
+    } else {
+      const words = tr.mots || tr.plan?.words || Object.values(tr.takes_transcripts || {})[0]?.words || [];
+      $('vd-transcript-box').textContent = words.length
+        ? words.map((w) => `[${(w.debut ?? w.s ?? w.start ?? 0).toFixed(1)}s] ${w.t ?? w.w ?? w.word}`).join(' ')
+        : 'Transcription vide.';
+    }
   } else {
     $('vd-transcript-box').textContent = 'Lance « Voix + Transcr. » pour voir les mots horodatés.';
   }
@@ -517,10 +704,12 @@ $('vdc-save').addEventListener('click', async () => {
 
 $('vd-copy-brief').addEventListener('click', async () => {
   if (!state.selectedSlug) return;
-  const styleMode = state.selectedDetail?.style_mode || 'motion';
-  const brief = styleMode === 'motion'
-    ? `Monte le projet Motivy "${state.selectedSlug}" (mode motion) en suivant publisher/videos/GUIDE_MONTAGE_AGENT.md : motivy_get_transcript (phrases, mots, reprises détectées), vérifie chaque reprise à la loupe (publisher/videos/reprises.py <projet> <de>-<a>), écris face.supprimer, les corrections et les évènements (parties) avec motivy_update_video_config, lance motivy_run_video_steps avec ["rendu", "verification"], puis regarde la planche et la planche des évènements. Montre toujours le sujet à l'écran (capture_web.py).`
-    : `Monte le projet Motivy "${state.selectedSlug}" (style: ${styleMode}) via le serveur MCP motivy : appelle motivy_get_rules, lis la transcription avec motivy_get_transcript, configure les coupes avec motivy_update_video_config, choisis les bruitages avec motivy_search_sfx, écris et teste scenes.py avec motivy_write_scenes, lance motivy_run_video_steps puis vérifie avec motivy_render_contact_sheet.`;
+  const styleMode = state.selectedDetail?.style_mode || 'remotion';
+  const brief = styleMode === 'remotion'
+    ? `Monte le projet Motivy Remotion Pro "${state.selectedSlug}" en suivant le skill motivy-remotion : lis motivy_get_transcript (transcription.txt, mots, segments), nettoie les prises ratées et l'orthographe, écris les effets (titre, chiffre, icone Lucide, liste, image, logo, zoom) via motivy_update_video_config, vérifie et génère les aperçus avec motivy_run_video_steps (["verifier", "apercu"]), ouvre motivy_remotion_storyboard pour validation, puis rends le MP4 avec ["rendu"].`
+    : styleMode === 'motion'
+      ? `Monte le projet Motivy "${state.selectedSlug}" (mode motion) en suivant publisher/videos/GUIDE_MONTAGE_AGENT.md : motivy_get_transcript (phrases, mots, reprises détectées), vérifie chaque reprise à la loupe (publisher/videos/reprises.py <projet> <de>-<a>), écris face.supprimer, les corrections et les évènements (parties) avec motivy_update_video_config, lance motivy_run_video_steps avec ["rendu", "verification"], puis regarde la planche et la planche des évènements. Montre toujours le sujet à l'écran (capture_web.py).`
+      : `Monte le projet Motivy "${state.selectedSlug}" (style: ${styleMode}) via le serveur MCP motivy.`;
   await desktop.copyText(brief);
   $('v-create-msg').textContent = `Brief copié dans le presse-papiers pour "${state.selectedSlug}".`;
 });
@@ -536,12 +725,434 @@ async function runProjectSteps(steps) {
 }
 
 function prepSteps(mode) {
+  if (mode === 'remotion') return ['preparer'];
   // Motion : analyse = voix + phrases + transcription mot à mot + détection des reprises
   return mode === 'motion' ? ['analyse'] : ['voix', 'transcription', 'plan'];
 }
 
 $('vd-run-prep').addEventListener('click', () => runProjectSteps(prepSteps(state.selectedDetail?.style_mode)));
 $('vd-run-all').addEventListener('click', () => runProjectSteps([]));
+$('vd-storyboard')?.addEventListener('click', async () => {
+  if (!state.selectedSlug) return;
+  document.querySelectorAll('#vd-subtabs .subtab').forEach((b) => b.classList.toggle('active', b.dataset.sub === 'storyboard'));
+  document.querySelectorAll('#v-detail .subpanel').forEach((p) => p.classList.toggle('active', p.id === 'sub-storyboard'));
+  await loadNativeStoryboard(state.selectedSlug);
+});
+
+$('vdc-recut')?.addEventListener('click', async () => {
+  if (!state.selectedSlug) return;
+  $('vdc-msg').textContent = 'Recalcul des coupes en cours…';
+  try {
+    const job = await api(`/api/desktop/projects/${state.selectedSlug}/recut`, {
+      method: 'POST',
+      body: JSON.stringify({ seuil_db: -30.0 }),
+    });
+    state.activeJobId = job.job_id;
+    pollJob();
+    $('vdc-msg').textContent = 'Recalcul des coupes lancé.';
+  } catch (err) {
+    $('vdc-msg').textContent = err.message;
+  }
+});
+
+// ─── STORYBOARD NATIF DANS L'APP ────────────────────────────────────────────
+function fmtMinSec(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+async function loadNativeStoryboard(slug) {
+  const box = $('sb-cards');
+  const sum = $('sb-summary');
+  if (!box || !slug) return;
+  box.innerHTML = '<div class="muted">Chargement des aperçus du Storyboard…</div>';
+  try {
+    const data = await api(`/api/desktop/projects/${slug}/storyboard/data`);
+    state.storyboardMoments = data.moments || [];
+    if (!data.ready || !state.storyboardMoments.length) {
+      sum.textContent = 'Aucun aperçu généré pour ce projet.';
+      box.innerHTML = '<div class="vide"><strong>Aperçus non encore générés.</strong><br>Cliquez sur « Générer aperçus » ci-dessus pour inspecter chaque moment clé avant le rendu MP4.</div>';
+      return;
+    }
+    sum.textContent = `${state.storyboardMoments.length} moments clés · ${fmtMinSec(data.dureeRushS)} filmées → ${fmtMinSec(data.dureeMonteeS)} montées`;
+    const prevMap = {};
+    (data.retours?.retours_json?.changements || []).forEach((c) => { prevMap[c.fichier] = c.changement; });
+    if ($('sb-general')) $('sb-general').value = data.retours?.retours_json?.general || '';
+    box.innerHTML = '';
+    state.storyboardMoments.forEach((mo, idx) => {
+      const card = document.createElement('div');
+      card.className = 'sb-card';
+      card.innerHTML = `
+        <img src="${escHtml(fileUrl(mo.image_path))}&t=${Date.now()}" alt="${escHtml(mo.quoi)}" />
+        <div class="sb-meta">
+          <div class="sb-time">${escHtml(fmtMinSec(mo.sortieS))} dans la vidéo · rush ${escHtml(fmtMinSec(mo.rushS))}</div>
+          <div class="sb-what">${escHtml(mo.quoi)}</div>
+          ${mo.texte ? `<div class="sb-quote">« ${escHtml(mo.texte)} »</div>` : ''}
+          <textarea class="sb-note" data-idx="${idx}" rows="2" placeholder="Laissez vide si c'est bon (ex : baisse le texte, change l'icône, enlève cet effet…)"></textarea>
+        </div>
+      `;
+      card.querySelector('img').onclick = () => desktop.openPath(mo.image_path);
+      card.querySelector('textarea').value = prevMap[mo.fichier] || '';
+      box.appendChild(card);
+    });
+  } catch (err) {
+    box.innerHTML = `<div class="muted">${escHtml(err.message)}</div>`;
+  }
+}
+
+function collectStoryboardFeedback() {
+  const changements = [];
+  document.querySelectorAll('#sb-cards .sb-note').forEach((ta) => {
+    const val = ta.value.trim();
+    if (!val) return;
+    const mo = state.storyboardMoments[Number(ta.dataset.idx)];
+    if (!mo) return;
+    changements.push({
+      fichier: mo.fichier,
+      sortieS: mo.sortieS,
+      rushS: mo.rushS,
+      effet: mo.effet,
+      quoi: mo.quoi,
+      changement: val,
+    });
+  });
+  const general = ($('sb-general')?.value || '').trim();
+  return { tout_est_bon: changements.length === 0 && !general, general, changements };
+}
+
+$('sb-refresh')?.addEventListener('click', () => loadNativeStoryboard(state.selectedSlug));
+$('sb-gen-apercu')?.addEventListener('click', () => runProjectSteps(['verifier', 'apercu']));
+$('sb-save-only')?.addEventListener('click', async () => {
+  if (!state.selectedSlug) return;
+  try {
+    const fb = collectStoryboardFeedback();
+    await api(`/api/desktop/projects/${state.selectedSlug}/storyboard/retours`, {
+      method: 'POST',
+      body: JSON.stringify(fb),
+    });
+    $('sb-msg').textContent = fb.tout_est_bon ? 'Validation enregistrée.' : `${fb.changements.length} retouche(s) enregistrée(s).`;
+  } catch (err) {
+    $('sb-msg').textContent = err.message;
+  }
+});
+
+$('sb-validate-render')?.addEventListener('click', async () => {
+  if (!state.selectedSlug) return;
+  try {
+    await api(`/api/desktop/projects/${state.selectedSlug}/storyboard/retours`, {
+      method: 'POST',
+      body: JSON.stringify({ tout_est_bon: true, general: '', changements: [] }),
+    });
+    $('sb-msg').textContent = 'Export MP4 HD lancé…';
+    document.querySelectorAll('#vd-subtabs .subtab').forEach((b) => b.classList.toggle('active', b.dataset.sub === 'pipeline'));
+    document.querySelectorAll('#v-detail .subpanel').forEach((p) => p.classList.toggle('active', p.id === 'sub-pipeline'));
+    await runProjectSteps(['rendu']);
+  } catch (err) {
+    $('sb-msg').textContent = err.message;
+  }
+});
+
+$('sb-apply-auto')?.addEventListener('click', async () => {
+  if (!state.selectedSlug) return;
+  const fb = collectStoryboardFeedback();
+  if (fb.tout_est_bon) {
+    $('sb-msg').textContent = 'Aucune retouche saisie. Cliquez sur « Tout est bon — Exporter MP4 ».';
+    return;
+  }
+  $('sb-msg').textContent = 'Application automatique de vos retours en cours…';
+  try {
+    await api(`/api/desktop/projects/${state.selectedSlug}/storyboard/retours`, {
+      method: 'POST',
+      body: JSON.stringify(fb),
+    });
+    const res = await api(`/api/desktop/projects/${state.selectedSlug}/storyboard/apply`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    $('sb-msg').textContent = `Retours appliqués (${res.effets_count} effets · moteur ${res.provider}). Régénération des aperçus…`;
+    await runProjectSteps(['verifier', 'apercu']);
+  } catch (err) {
+    $('sb-msg').textContent = err.message;
+  }
+});
+
+$('vd-auto-edit')?.addEventListener('click', async () => {
+  if (!state.selectedSlug) return;
+  $('v-create-msg').textContent = 'Mise en scène automatique en cours (sous-titres + effets + bruitages)…';
+  try {
+    const res = await api(`/api/desktop/projects/${state.selectedSlug}/auto-edit`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    $('v-create-msg').textContent = `Montage préparé (${res.effets_count} effets, ${res.corrections_count} corrections via ${res.provider}). Génération des aperçus…`;
+    await runProjectSteps(['verifier', 'apercu']);
+  } catch (err) {
+    $('v-create-msg').textContent = err.message;
+  }
+});
+
+$('vd-pub-pack')?.addEventListener('click', async () => {
+  if (!state.selectedSlug) return;
+  const box = $('vd-pub-box');
+  if (!box) return;
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="muted">Génération du Pack Publication (titres, description, hashtags)…</div>';
+  try {
+    const pk = await api(`/api/desktop/projects/${state.selectedSlug}/publication-pack`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    const fullText = [
+      ...(pk.titres || []).map((t, i) => `Titre ${i + 1} : ${t}`),
+      '',
+      pk.description || '',
+      '',
+      (pk.hashtags || []).join(' '),
+    ].join('\n');
+    box.innerHTML = `
+      <div class="row" style="justify-content:space-between">
+        <strong>Pack Publication (${escHtml(pk.provider || 'local')})</strong>
+        <button type="button" class="btn secondary" id="vd-pub-copy" style="padding:4px 10px;font-size:11.5px">Copier tout</button>
+      </div>
+      <div class="muted"><strong>Accroche miniature :</strong> ${escHtml(pk.miniature_accroche || '')}</div>
+      <div><strong>Idées de titres :</strong><ul style="padding-left:18px;margin-top:4px">${(pk.titres || []).map((t) => `<li>${escHtml(t)}</li>`).join('')}</ul></div>
+      <div><strong>Description :</strong><div style="margin-top:4px">${escHtml(pk.description || '')}</div></div>
+      <div class="mono muted">${escHtml((pk.hashtags || []).join(' '))}</div>
+    `;
+    box.querySelector('#vd-pub-copy').onclick = async () => {
+      await desktop.copyText(fullText);
+      toast('Pack Publication copié dans le presse-papiers.');
+    };
+  } catch (err) {
+    box.innerHTML = `<div class="muted">${escHtml(err.message)}</div>`;
+  }
+});
+
+// ─── MÉDIAS & BIBLIOTHÈQUE 24 SFX ───────────────────────────────────────────
+async function loadMediaLibrary() {
+  try {
+    const data = await api('/api/desktop/remotion/medias');
+    state.mediaCache = data;
+    if ($('nav-sfx-count')) $('nav-sfx-count').textContent = (data.sfx || []).length;
+    renderSfxGrid();
+    const renderList = (id, items, emptyTxt) => {
+      const el = $(id);
+      if (!el) return;
+      el.innerHTML = items.length
+        ? items.map((it) => `<div class="file-chip"><span class="mono">${escHtml(it.name)}</span><span class="muted">${(it.size / 1024).toFixed(0)} Ko</span></div>`).join('')
+        : `<div class="muted">${emptyTxt}</div>`;
+    };
+    renderList('m-brolls-list', data.brolls || [], 'Aucun B-roll.');
+    renderList('m-music-list', data.musiques || [], 'Aucune musique dans 3-assets/musique.');
+    renderList('m-images-list', data.images || [], 'Aucune image dans 3-assets/images.');
+    renderList('m-logos-list', data.logos || [], 'Aucun logo dans 3-assets/logos.');
+  } catch {}
+}
+
+function renderSfxGrid() {
+  const box = $('m-sfx-grid');
+  if (!box || !state.mediaCache) return;
+  const list = (state.mediaCache.sfx || []).filter((s) => state.sfxCat === 'all' || s.category === state.sfxCat);
+  box.innerHTML = '';
+  list.forEach((s) => {
+    const item = document.createElement('div');
+    item.className = 'sfx-item';
+    item.innerHTML = `
+      <div style="min-width:0"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(s.stem)}</strong><span class="muted">${escHtml(s.category)}</span></div>
+      <button type="button" class="sfx-play" title="Écouter">▶</button>
+    `;
+    item.querySelector('button').onclick = () => {
+      if (state.audioPlayer) { state.audioPlayer.pause(); }
+      state.audioPlayer = new Audio(fileUrl(s.path));
+      state.audioPlayer.play().catch(() => {});
+    };
+    box.appendChild(item);
+  });
+}
+
+document.querySelectorAll('#sfx-cat-tabs .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.sfxCat = btn.dataset.cat || 'all';
+    document.querySelectorAll('#sfx-cat-tabs .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    renderSfxGrid();
+  });
+});
+
+async function importMediaFiles(category, picker) {
+  const picked = await picker();
+  const paths = Array.isArray(picked) ? picked : picked ? [picked] : [];
+  if (!paths.length) return;
+  for (const p of paths) {
+    await api('/api/desktop/remotion/medias/import', {
+      method: 'POST',
+      body: JSON.stringify({ category, path: p }),
+    });
+  }
+  $('m-msg').textContent = `${paths.length} fichier(s) importé(s) dans ${category}.`;
+  await loadMediaLibrary();
+}
+
+$('m-import-image')?.addEventListener('click', () => importMediaFiles('images', () => desktop.pickImages()));
+$('m-import-logo')?.addEventListener('click', () => importMediaFiles('logos', () => desktop.pickImages()));
+$('m-import-music')?.addEventListener('click', () => importMediaFiles('musique', () => desktop.pickAudio()));
+$('m-import-broll')?.addEventListener('click', () => importMediaFiles('broll', () => desktop.pickVideos()));
+$('m-refresh')?.addEventListener('click', () => loadMediaLibrary());
+
+// ─── ÉDITEUR VISUEL DE STYLE & WHISPER ──────────────────────────────────────
+function contrastOnHex(hex) {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '#FFD400');
+  if (!m) return '#111111';
+  const lum = 0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16);
+  return lum > 150 ? '#111111' : '#FFFFFF';
+}
+
+async function loadVisualStyleEditor() {
+  try {
+    const info = await api('/api/desktop/remotion/info');
+    const st = info.style || {};
+    if ($('st-format')) $('st-format').value = st.format || 'vertical';
+    if ($('st-look')) $('st-look').value = st.look || 'naturel';
+    if ($('st-sub-mode')) $('st-sub-mode').value = st.sousTitres?.mode || 'boite';
+    if ($('st-sub-font')) $('st-sub-font').value = st.sousTitres?.police || 'Montserrat';
+    if ($('st-sub-max')) $('st-sub-max').value = st.sousTitres?.maxMots ?? 3;
+    const pos = st.sousTitres?.position ?? 0.78;
+    if ($('st-sub-pos')) $('st-sub-pos').value = pos;
+    if ($('st-sub-pos-val')) $('st-sub-pos-val').textContent = Number(pos).toFixed(2);
+    if ($('st-color')) $('st-color').value = st.couleur || '#FFD400';
+    if ($('st-coupes')) $('st-coupes').value = st.coupes || 'naturel';
+    if ($('st-zooms')) $('st-zooms').value = st.zooms || 'mots';
+    if ($('st-sons')) $('st-sons').value = st.sons || 'bruitages';
+    const effs = new Set(st.effets || []);
+    document.querySelectorAll('#st-effects-grid input[type="checkbox"]').forEach((cb) => {
+      cb.checked = effs.has(cb.value);
+    });
+    if ($('st-whisper-status')) {
+      const w = info.whisper || {};
+      $('st-whisper-status').textContent = w.installed ? `Actif : ${w.model}` : 'Non installé';
+    }
+  } catch {}
+}
+
+$('st-sub-pos')?.addEventListener('input', (e) => {
+  if ($('st-sub-pos-val')) $('st-sub-pos-val').textContent = Number(e.target.value).toFixed(2);
+});
+
+document.querySelectorAll('.swatch-btn').forEach((b) => {
+  b.addEventListener('click', () => {
+    if ($('st-color')) $('st-color').value = b.dataset.color;
+    document.querySelectorAll('.swatch-btn').forEach((x) => x.classList.toggle('active', x === b));
+  });
+});
+
+$('st-save')?.addEventListener('click', async () => {
+  const couleur = $('st-color').value || '#FFD400';
+  const effets = [...document.querySelectorAll('#st-effects-grid input[type="checkbox"]:checked')].map((c) => c.value);
+  const mode = $('st-sub-mode').value;
+  try {
+    await api('/api/desktop/remotion/style', {
+      method: 'POST',
+      body: JSON.stringify({
+        patch: {
+          format: $('st-format').value,
+          look: $('st-look').value,
+          couleur,
+          texteSurCouleur: contrastOnHex(couleur),
+          coupes: $('st-coupes').value,
+          zooms: $('st-zooms').value,
+          sons: $('st-sons').value,
+          effets,
+          sousTitres: {
+            mode,
+            police: $('st-sub-font').value,
+            maxMots: Number($('st-sub-max').value) || 3,
+            position: Number($('st-sub-pos').value) || 0.78,
+            majuscules: mode === 'karaoke',
+          },
+        },
+      }),
+    });
+    $('st-msg').textContent = 'Style enregistré dans remotion/style.json.';
+    toast('Style de montage enregistré.');
+  } catch (err) {
+    $('st-msg').textContent = err.message;
+  }
+});
+
+async function installWhisperModel(modele) {
+  $('st-msg').textContent = `Installation du modèle Whisper « ${modele} » en cours…`;
+  try {
+    await api('/api/desktop/remotion/whisper-model', {
+      method: 'POST',
+      body: JSON.stringify({ modele }),
+    });
+    toast(`Modèle Whisper ${modele} en cours d'installation en arrière-plan.`);
+  } catch (err) {
+    $('st-msg').textContent = err.message;
+  }
+}
+
+$('st-whisper-small')?.addEventListener('click', () => installWhisperModel('small'));
+$('st-whisper-large')?.addEventListener('click', () => installWhisperModel('large-v3-turbo'));
+
+// ─── VISUELS & CARROUSELS AMÉLIORÉS ─────────────────────────────────────────
+async function refreshVisualPhotos(selectName = '') {
+  const assets = await api('/api/desktop/assets');
+  state.assets = assets;
+  $('g-avatar').innerHTML = ['<option value="">(avatar par défaut)</option>', ...assets.detoures.map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`)].join('');
+  if (selectName) $('g-avatar').value = selectName;
+}
+
+$('g-import-photo')?.addEventListener('click', async () => {
+  const picked = await desktop.pickImages();
+  if (!picked?.length) return;
+  try {
+    const r = await api('/api/desktop/visuals/import-photo', {
+      method: 'POST',
+      body: JSON.stringify({ path: picked[0] }),
+    });
+    await refreshVisualPhotos(r.name);
+    $('g-msg').textContent = `Photo importée : ${r.name}`;
+  } catch (err) {
+    $('g-msg').textContent = err.message;
+  }
+});
+
+$('g-from-video')?.addEventListener('click', async () => {
+  const slug = state.selectedSlug || state.projects[0]?.slug;
+  if (!slug) return ($('g-msg').textContent = 'Créez d\'abord un projet vidéo.');
+  $('g-msg').textContent = `Extraction d'une image HD depuis « ${slug} »…`;
+  try {
+    const r = await api(`/api/desktop/projects/${slug}/extract-frame?sec=2.0`, { method: 'POST' });
+    await refreshVisualPhotos(r.name);
+    $('g-platform').value = 'youtube_thumb';
+    $('g-msg').textContent = `Image extraite (${r.name}) et format Miniature YouTube 16:9 sélectionné.`;
+  } catch (err) {
+    $('g-msg').textContent = err.message;
+  }
+});
+
+$('c-from-video')?.addEventListener('click', async () => {
+  const slug = state.selectedSlug || state.projects[0]?.slug;
+  if (!slug) return ($('c-msg').textContent = 'Créez et préparez d\'abord un projet vidéo.');
+  const theme = $('c-theme')?.value || 'editorial_clair';
+  $('c-msg').textContent = `Transformation de « ${slug} » en carrousel (${theme})…`;
+  try {
+    const res = await api(`/api/desktop/projects/${slug}/to-carousel`, {
+      method: 'POST',
+      body: JSON.stringify({ theme }),
+    });
+    $('c-prefix').value = res.prefix || `${slug}-carrousel`;
+    $('c-spec').value = JSON.stringify(res.spec, null, 2);
+    // Bascule sur l'onglet JSON pour visualiser et rendre en 1 clic
+    document.querySelectorAll('#c-mode-tabs .subtab').forEach((b) => b.classList.toggle('active', b.dataset.cmode === 'json'));
+    $('c-builder-pane')?.classList.add('hidden');
+    $('c-json-pane')?.classList.remove('hidden');
+    $('c-msg').textContent = `Carrousel 5 slides généré (${res.provider}). Cliquez sur « Générer Carrousel + PDF » !`;
+  } catch (err) {
+    $('c-msg').textContent = err.message;
+  }
+});
 
 
 async function makeContactSheet() {
@@ -956,9 +1567,9 @@ async function boot() {
 
     $('hero-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-    $('g-style').innerHTML = assets.graphic_styles.map((s) => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+    $('g-style').innerHTML = assets.graphic_styles.map((s) => `<option value="${escHtml(s)}" ${s === 'editorial_paper' ? 'selected' : ''}>${escHtml(s)}</option>`).join('');
     $('g-avatar').innerHTML = ['<option value="">(avatar par défaut)</option>', ...assets.detoures.map((p) => `<option value="${escHtml(p)}">${escHtml(p)}</option>`)].join('');
-    $('c-theme').innerHTML = assets.carousel_themes.map((t) => `<option value="${escHtml(t)}" ${t === 'anthracite' ? 'selected' : ''}>${escHtml(t)}</option>`).join('');
+    $('c-theme').innerHTML = assets.carousel_themes.map((t) => `<option value="${escHtml(t)}" ${t === 'editorial_clair' ? 'selected' : ''}>${escHtml(t)}</option>`).join('');
 
     const avStrip = $('g-avatar-strip');
     avStrip.innerHTML = '';
@@ -977,14 +1588,14 @@ async function boot() {
     state.carouselSlides = defaultSlides();
     renderSlidesEditor();
     $('c-spec').value = JSON.stringify(builderToSpec(), null, 2);
-    applyStyleMode('motion');
+    applyStyleMode('remotion');
     renderSettings();
 
     const pill = $('engine-status');
     pill.classList.add('ok');
-    pill.querySelector('span:last-child').textContent = 'Moteur & MCP prêts';
+    pill.querySelector('span:last-child').textContent = 'Moteur local prêt';
 
-    await Promise.all([loadProjects(), loadHistory()]);
+    await Promise.all([loadProjects(), loadHistory(), loadMediaLibrary(), loadVisualStyleEditor(), loadDesignsAndGallery()]);
     connectEvents();
     ouvrirAccueil(false).catch(() => {});
     afficherPremiersPas();
@@ -1028,9 +1639,14 @@ function basculerNouveauProfil() {
 
 function majIdentite(c) {
   const nom = (c && c.nom) || '';
-  $('hero-titre').textContent = nom ? `Prêt à créer, ${nom} ?` : 'Prêt à créer ?';
+  $('hero-titre').textContent = nom ? `Bonjour, ${nom}` : 'Tableau de bord';
   document.querySelector('.user-name').textContent = nom || 'Mon profil';
-  document.querySelector('.user-role').textContent = (c && c.signature) || (c && c.profil ? `profil ${c.profil}` : '');
+  document.querySelector('.user-role').textContent = (c && c.signature) || (c && c.profil ? `Style ${c.profil}` : 'Atelier local');
+  const initEl = $('user-avatar-initials');
+  if (initEl) {
+    const parts = (nom || 'M').trim().split(/\s+/);
+    initEl.textContent = (parts.length > 1 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)).toUpperCase();
+  }
 }
 
 async function enregistrerAccueil(ev) {
@@ -1059,10 +1675,18 @@ async function enregistrerAccueil(ev) {
       method: 'POST',
       body: JSON.stringify({ nom, signature: $('a-signature').value.trim(), profil, dossier_reception: $('a-dossier').value.trim(), leger: $('a-leger').checked }),
     });
-    for (const [champ, cle] of [['a-discord', 'discord_webhook'], ['a-pixabay', 'pixabay'], ['a-groq', 'groq']]) {
-      const v = $(champ).value.trim();
+    for (const [champ, cle] of [
+      ['a-gemini', 'gemini'],
+      ['a-anthropic', 'anthropic'],
+      ['a-discord', 'discord_webhook'],
+      ['a-pixabay', 'pixabay'],
+      ['a-groq', 'groq'],
+    ]) {
+      const el = $(champ);
+      if (!el) continue;
+      const v = el.value.trim();
       if (v) await api('/api/desktop/secret', { method: 'POST', body: JSON.stringify({ nom: cle, valeur: v }) });
-      $(champ).value = '';
+      el.value = '';
     }
     $('accueil').classList.add('hidden');
     await ouvrirAccueil(false);
@@ -1195,5 +1819,336 @@ function proposerEtoile() {
 $('etoile-donner').addEventListener('click', () => { ouvrirDepot(); fermerEtoile(); });
 $('etoile-plus-tard').addEventListener('click', fermerEtoile);
 $('lien-etoile').addEventListener('click', ouvrirDepot);
+
+// ─── DESIGNS ENTRAÎNÉS, GALERIE B-ROLLS & STUDIO MOTION SANS VISAGE ──────────
+state.designs = { facecam: [], motion: [], active_facecam: 'konate-pro', rendered_motions: [] };
+state.brolls = [];
+state.flags = [];
+state.selectedMotionDesign = 'liquid-glass';
+state.selectedMotionBrolls = new Set();
+
+async function loadDesignsAndGallery() {
+  try {
+    const [designs, brollsRes, flagsRes] = await Promise.all([
+      api('/api/desktop/designs'),
+      api('/api/desktop/brolls'),
+      api('/api/desktop/flags'),
+    ]);
+    state.designs = designs;
+    state.brolls = brollsRes.brolls || [];
+    state.flags = flagsRes.flags || [];
+    renderFacecamPresetStrip();
+    renderDesignGalleries();
+    renderBrollsVisualGrid();
+    renderFlagsGrid();
+    renderMotionStudioControls();
+    renderSystemDiagnostics();
+  } catch { /* non bloquant au démarrage */ }
+}
+
+function renderFacecamPresetStrip() {
+  const strip = $('v-design-presets');
+  if (!strip) return;
+  const list = state.designs.facecam || [];
+  strip.innerHTML = '';
+  list.forEach((d) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `preset-chip ${d.id === state.designs.active_facecam ? 'active' : ''}`;
+    const dotColor = (d.palette && d.palette[0]) || '#E2B93B';
+    btn.innerHTML = `<span class="preset-dot" style="background:${escHtml(dotColor)}"></span><span>${escHtml(d.nom)}</span>`;
+    btn.title = d.description || '';
+    btn.onclick = () => applyFacecamDesign(d.id);
+    strip.appendChild(btn);
+  });
+}
+
+async function applyFacecamDesign(designId) {
+  try {
+    const res = await api('/api/desktop/designs/apply', {
+      method: 'POST',
+      body: JSON.stringify({ design_id: designId }),
+    });
+    state.designs.active_facecam = designId;
+    renderFacecamPresetStrip();
+    renderDesignGalleries();
+    await loadVisualStyleEditor();
+    toast(`Style face caméra activé : ${res.design?.nom || designId}`);
+  } catch (e) {
+    toast(`Impossible d'activer ce style : ${e.message || e}`);
+  }
+}
+
+function makeDesignCard(d, isActive, ctaLabel, onClick) {
+  const card = document.createElement('div');
+  card.className = `design-card ${isActive ? 'active' : ''}`;
+  const dots = (d.palette || []).map((c) => `<i style="background:${escHtml(c)}"></i>`).join('');
+  card.innerHTML = `
+    <div class="design-thumb">
+      <img src="./${escHtml(d.preview || '')}" alt="${escHtml(d.nom)}" />
+      ${d.badge ? `<span class="design-badge">${escHtml(d.badge)}</span>` : ''}
+    </div>
+    <div class="design-body">
+      <h3>${escHtml(d.nom)}</h3>
+      <p>${escHtml(d.description || '')}</p>
+      <div class="design-foot">
+        <div class="palette-dots">${dots}</div>
+        <span class="pill-tag">${isActive ? 'Actif' : escHtml(ctaLabel)}</span>
+      </div>
+    </div>
+  `;
+  card.onclick = onClick;
+  return card;
+}
+
+function renderDesignGalleries() {
+  const fcBox = $('lib-facecam-designs');
+  if (fcBox) {
+    fcBox.innerHTML = '';
+    (state.designs.facecam || []).forEach((d) => {
+      fcBox.appendChild(
+        makeDesignCard(d, d.id === state.designs.active_facecam, 'Activer', () => applyFacecamDesign(d.id)),
+      );
+    });
+  }
+  const mBox = $('lib-motion-designs');
+  if (mBox) {
+    mBox.innerHTML = '';
+    (state.designs.motion || []).forEach((d) => {
+      mBox.appendChild(
+        makeDesignCard(d, d.id === state.selectedMotionDesign, 'Utiliser', () => {
+          state.selectedMotionDesign = d.id;
+          renderDesignGalleries();
+          renderMotionStudioControls();
+          switchTab('motion');
+        }),
+      );
+    });
+  }
+}
+
+function renderBrollsVisualGrid() {
+  const box = $('m-brolls-visual');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!state.brolls.length) {
+    box.innerHTML = '<div class="muted">Aucun B-roll installé. Cliquez sur « Télécharger B-rolls gratuits » ou « + B-Roll ».</div>';
+    return;
+  }
+  state.brolls.forEach((b) => {
+    const card = document.createElement('div');
+    card.className = 'broll-card';
+    card.innerHTML = `
+      <div class="broll-thumb">
+        ${b.thumb ? `<img src="${fileUrl(b.thumb)}" alt="${escHtml(b.name)}" />` : ''}
+        <span class="broll-play-tag">▶ ${b.size_mb} Mo</span>
+      </div>
+      <div class="broll-meta">
+        <strong>${escHtml(b.name)}</strong>
+        <span class="muted">${escHtml(b.source)}</span>
+      </div>
+    `;
+    card.onclick = () => {
+      const wrap = $('m-broll-preview-wrap');
+      const video = $('m-broll-player');
+      $('m-broll-preview-title').textContent = `Aperçu B-Roll : ${b.filename}`;
+      video.src = fileUrl(b.path);
+      wrap.classList.remove('hidden');
+      video.play().catch(() => {});
+    };
+    box.appendChild(card);
+  });
+}
+
+function renderFlagsGrid() {
+  const box = $('m-flags-grid');
+  if (!box) return;
+  box.innerHTML = (state.flags || [])
+    .map((f) => `<span class="flag-chip"><span class="flag-code">${escHtml(f.code)}</span>${escHtml(f.nom)}</span>`)
+    .join('');
+}
+
+function renderMotionStudioControls() {
+  const picker = $('mf-design-picker');
+  if (picker) {
+    picker.innerHTML = '';
+    (state.designs.motion || []).forEach((d) => {
+      picker.appendChild(
+        makeDesignCard(d, d.id === state.selectedMotionDesign, 'Choisir', () => {
+          state.selectedMotionDesign = d.id;
+          if (d.voixDefaut && $('mf-voice')) $('mf-voice').value = d.voixDefaut;
+          renderMotionStudioControls();
+          renderDesignGalleries();
+        }),
+      );
+    });
+  }
+
+  const bp = $('mf-broll-picker');
+  if (bp) {
+    bp.innerHTML = '';
+    state.brolls.forEach((b) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      const active = state.selectedMotionBrolls.has(b.rel);
+      chip.className = `broll-pick-chip ${active ? 'active' : ''}`;
+      chip.textContent = b.name;
+      chip.onclick = () => {
+        if (state.selectedMotionBrolls.has(b.rel)) state.selectedMotionBrolls.delete(b.rel);
+        else state.selectedMotionBrolls.add(b.rel);
+        renderMotionStudioControls();
+      };
+      bp.appendChild(chip);
+    });
+  }
+
+  const rList = $('mf-rendered-list');
+  if (rList) {
+    const items = state.designs.rendered_motions || [];
+    rList.innerHTML = '';
+    if (!items.length) {
+      rList.innerHTML = '<div class="muted">Aucune vidéo Motion Design rendue pour le moment.</div>';
+    } else {
+      items.forEach((v) => {
+        const row = document.createElement('div');
+        row.className = 'rendered-motion-item';
+        row.innerHTML = `<div style="min-width:0"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(v.name)}</strong><span class="muted">${v.size_mb} Mo · MP4 HD</span></div>`;
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'btn secondary';
+        playBtn.textContent = 'Voir';
+        playBtn.onclick = () => {
+          $('motion-job-card').classList.remove('hidden');
+          $('motion-job-title').textContent = v.name;
+          $('motion-job-status').textContent = 'Prêt';
+          $('motion-job-logs').textContent = v.path;
+          $('motion-player').src = fileUrl(v.path);
+          $('motion-player-wrap').classList.remove('hidden');
+          $('motion-open-mp4').onclick = () => desktop.openPath(v.path);
+        };
+        row.appendChild(playBtn);
+        rList.appendChild(row);
+      });
+    }
+  }
+}
+
+async function renderSystemDiagnostics() {
+  const box = $('s-diag-grid');
+  if (!box) return;
+  try {
+    const [rem, dir] = await Promise.all([
+      api('/api/desktop/remotion/info'),
+      api('/api/desktop/director/status'),
+    ]);
+    const checks = [
+      { label: 'Moteur Remotion', ok: !!rem.installed, val: rem.installed ? 'Installé' : 'À installer' },
+      { label: 'Navigateur rendu', ok: !!rem.browser, val: rem.browser ? 'Chrome/Edge OK' : 'Auto' },
+      { label: 'Whisper local', ok: !!rem.whisper?.installed, val: rem.whisper?.installed ? rem.whisper.model : 'Manquant' },
+      { label: 'B-Rolls cinéma', ok: (state.brolls || []).length > 0, val: `${(state.brolls || []).length} clips` },
+      { label: 'Bruitages SFX', ok: (rem.sfx_count || 0) > 0, val: `${rem.sfx_count || 0} sons` },
+      { label: 'Montage auto IA', ok: !!dir.ready, val: dir.active ? dir.active : 'Optionnel' },
+    ];
+    box.innerHTML = checks
+      .map((c) => `<div class="diag-pill ${c.ok ? 'ok' : 'warn'}"><span>${escHtml(c.label)}</span><strong>${escHtml(c.val)}</strong></div>`)
+      .join('');
+  } catch {}
+}
+
+// Sous-onglets Designs & Médias
+document.querySelectorAll('#media-subtabs .subtab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#media-subtabs .subtab').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#panel-media .subpanel').forEach((p) => p.classList.toggle('active', p.id === `msub-${btn.dataset.msub}`));
+  });
+});
+
+$('m-broll-preview-close')?.addEventListener('click', () => {
+  const v = $('m-broll-player');
+  if (v) v.pause();
+  $('m-broll-preview-wrap')?.classList.add('hidden');
+});
+
+$('m-fetch-brolls')?.addEventListener('click', async () => {
+  $('m-msg').textContent = 'Téléchargement des B-rolls gratuits en cours…';
+  try {
+    const job = await api('/api/desktop/brolls/fetch-stock', { method: 'POST' });
+    const poll = setInterval(async () => {
+      const j = await api(`/api/desktop/jobs/${job.job_id}`);
+      $('m-msg').textContent = (j.logs || []).slice(-1)[0] || 'Téléchargement…';
+      if (j.status !== 'running') {
+        clearInterval(poll);
+        await loadDesignsAndGallery();
+        await loadMediaLibrary();
+        $('m-msg').textContent = j.status === 'done' ? 'B-rolls cinéma installés et prêts.' : `Erreur : ${j.error}`;
+      }
+    }, 1500);
+  } catch (e) {
+    $('m-msg').textContent = `Erreur : ${e.message || e}`;
+  }
+});
+
+$('mf-fill-example')?.addEventListener('click', () => {
+  $('mf-title').value = 'Pourquoi une vidéo claire convertit 3× plus';
+  $('mf-script').value =
+    "Vous avez 3 secondes pour capter l'attention sur les réseaux. " +
+    "Plus de 85 % des spectateurs quittent si le message est flou. " +
+    "Au Bénin comme en France, les marques qui investissent dans le Motion Design multiplient leur engagement par 3. " +
+    "Structure simple : accroche visuelle, preuve chiffrée, appel à l'action clair. " +
+    "Transformez vos idées en vidéos claires, fluides et mémorables.";
+});
+
+async function launchFacelessStudio(previewOnly) {
+  const title = $('mf-title').value.trim() || 'Ma vidéo Motion Design';
+  const script = $('mf-script').value.trim();
+  if (!script) {
+    $('mf-msg').textContent = 'Écrivez un script (ou cliquez sur « Remplir un exemple »).';
+    return;
+  }
+  $('mf-msg').textContent = previewOnly ? 'Génération des aperçus…' : 'Génération voix off + scènes + rendu HD…';
+  $('motion-job-card').classList.remove('hidden');
+  $('motion-job-title').textContent = `${title} (${state.selectedMotionDesign})`;
+  $('motion-job-status').textContent = 'En cours…';
+  $('motion-job-logs').textContent = '▶ Préparation de la voix off et des scènes…';
+  try {
+    const job = await api('/api/desktop/motion/create', {
+      method: 'POST',
+      body: JSON.stringify({
+        title,
+        script,
+        design_id: state.selectedMotionDesign,
+        voice: $('mf-voice').value,
+        format: $('mf-format').value,
+        brolls: Array.from(state.selectedMotionBrolls),
+        preview_only: previewOnly,
+      }),
+    });
+    const poll = setInterval(async () => {
+      const j = await api(`/api/desktop/jobs/${job.job_id}`);
+      $('motion-job-logs').textContent = (j.logs || []).join('\n');
+      $('motion-job-status').textContent = j.status === 'done' ? 'Terminé' : j.status === 'error' ? 'Erreur' : 'En cours…';
+      if (j.status !== 'running') {
+        clearInterval(poll);
+        await loadDesignsAndGallery();
+        if (j.status === 'done' && j.result?.video) {
+          $('mf-msg').textContent = 'Vidéo Motion Design prête !';
+          $('motion-player').src = fileUrl(j.result.video);
+          $('motion-player-wrap').classList.remove('hidden');
+          $('motion-open-mp4').onclick = () => desktop.openPath(j.result.video);
+        } else if (j.status === 'done') {
+          $('mf-msg').textContent = `${(j.result?.previews || []).length} aperçus générés.`;
+        } else {
+          $('mf-msg').textContent = `Erreur : ${j.error}`;
+        }
+      }
+    }, 1800);
+  } catch (e) {
+    $('mf-msg').textContent = `Erreur : ${e.message || e}`;
+  }
+}
+
+$('mf-create-hd')?.addEventListener('click', () => launchFacelessStudio(false));
+$('mf-create-preview')?.addEventListener('click', () => launchFacelessStudio(true));
+$('mf-refresh-rendered')?.addEventListener('click', loadDesignsAndGallery);
 
 boot();

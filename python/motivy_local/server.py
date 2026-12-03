@@ -46,17 +46,73 @@ app.add_middleware(
 class CreateProjectPayload(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     video_paths: list[str] = Field(default_factory=list)
-    format: str = Field("9:16", pattern=r"^(9:16|16:9)$")
+    format: str = Field("9:16", pattern=r"^(9:16|16:9|1:1)$")
     script: str = ""
     palette: str = "orange"
     look: str = "cinema"
     slug: str | None = None
     plage: list[float] | None = None  # [début, fin] : une prise qui contient plusieurs vidéos
-    style_mode: str = Field("motion", pattern=r"^(motion|motion_roger)$")  # un seul moteur (motion_roger : ancien nom)
+    style_mode: str = Field("remotion", pattern=r"^(remotion|motion|motion_roger)$")
     sfx_level: str = Field("sobre", pattern=r"^(sobre|equilibre|dynamique)$")
     photo_paths: list[str] | None = None
     voiceover_path: str | None = None
     music_path: str | None = None
+
+
+class RemotionStylePayload(BaseModel):
+    patch: dict[str, Any] = Field(default_factory=dict)
+
+
+class RemotionMotionRenderPayload(BaseModel):
+    composition: str = Field(
+        "MotionLiquid30",
+        pattern=r"^(MotionDesign|MotionDoc|MotionOsint|MotionOsint16x9|MotionEditorial|MotionOcean30|MotionLiquid30)$",
+    )
+    apercu: bool = False
+    out_path: str | None = None
+
+
+class ApplyDesignPayload(BaseModel):
+    design_id: str = Field(..., min_length=1, max_length=60)
+
+
+class FacelessCreatePayload(BaseModel):
+    title: str = Field("Ma vidéo Motion Design", max_length=120)
+    script: str = Field(..., min_length=8, max_length=6000)
+    design_id: str = Field("liquid-glass", max_length=60)
+    voice: str = Field("fr-FR-DeniseNeural", max_length=60)
+    format: str = Field("vertical", pattern=r"^(vertical|horizontal|9:16|16:9)$")
+    brolls: list[str] = Field(default_factory=list)
+    preview_only: bool = False
+
+
+class StoryboardPayload(BaseModel):
+    ouvrir: bool = True
+
+
+class StoryboardRetoursPayload(BaseModel):
+    tout_est_bon: bool = True
+    general: str = ""
+    changements: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class RecutPayload(BaseModel):
+    seuil_db: float = -35.0
+    coupes: str | None = None
+
+
+class MediaImportPayload(BaseModel):
+    category: str
+    path: str
+
+
+class WhisperModelPayload(BaseModel):
+    modele: str = "small"
+
+
+class AutoEditPayload(BaseModel):
+    instructions: str = ""
+    provider: str | None = None
 
 
 class DownloadSfxPayload(BaseModel):
@@ -194,10 +250,13 @@ def _etat_ia() -> dict:
     gemini_installe = (maison / ".gemini").exists() or bool(_shutil.which("antigravity"))
     return {
         "claude": {"installe": claude_installe, "branche": mcp_dans(maison / ".claude.json"),
-                   "skill": (maison / ".claude" / "skills" / "motivy-montage" / "SKILL.md").exists()},
+                   "skill": (maison / ".claude" / "skills" / "motivy-remotion" / "SKILL.md").exists()
+                            or (maison / ".claude" / "skills" / "motivy-montage" / "SKILL.md").exists()},
         "antigravity": {"installe": gemini_installe, "branche": mcp_dans(maison / ".gemini" / "config" / "mcp_config.json"),
-                        "skill": (maison / ".gemini" / "skills" / "motivy-montage" / "SKILL.md").exists()},
-        "phrase": "Monte la vidéo que je viens d'envoyer avec Motivy. Voici mon script : ",
+                        "skill": (maison / ".gemini" / "config" / "skills" / "motivy-remotion" / "SKILL.md").exists()
+                                 or (maison / ".gemini" / "skills" / "motivy-remotion" / "SKILL.md").exists()
+                                 or (maison / ".gemini" / "skills" / "motivy-montage" / "SKILL.md").exists()},
+        "phrase": "Monte la vidéo que je viens d'envoyer avec Motivy Remotion Pro. Voici mon script : ",
     }
 
 
@@ -397,6 +456,219 @@ def api_contact_sheet(slug: str):
         raise HTTPException(404, str(e)) from e
     except Exception as e:
         raise HTTPException(422, str(e)) from e
+
+
+@app.post("/api/desktop/projects/{slug}/storyboard")
+def api_remotion_storyboard(slug: str, payload: StoryboardPayload | None = None):
+    try:
+        ouvrir = payload.ouvrir if payload is not None else True
+        return workspace.remotion_storyboard(slug, ouvrir=ouvrir)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e)) from e
+    except Exception as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@app.get("/api/desktop/projects/{slug}/storyboard/retours")
+def api_remotion_storyboard_retours(slug: str):
+    try:
+        return workspace.remotion_storyboard_feedback(slug)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@app.get("/api/desktop/projects/{slug}/storyboard/data")
+def api_remotion_storyboard_data(slug: str):
+    try:
+        return workspace.remotion_storyboard_data(slug)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@app.post("/api/desktop/projects/{slug}/storyboard/retours")
+def api_remotion_storyboard_save_retours(slug: str, payload: StoryboardRetoursPayload):
+    try:
+        return workspace.remotion_save_retours(
+            slug,
+            tout_est_bon=payload.tout_est_bon,
+            general=payload.general,
+            changements=payload.changements,
+        )
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/desktop/projects/{slug}/recut")
+def api_remotion_recut(slug: str, payload: RecutPayload):
+    try:
+        return workspace.start_remotion_recut_job(slug, seuil_db=payload.seuil_db, coupes=payload.coupes)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/desktop/remotion/medias")
+def api_remotion_medias():
+    return workspace.remotion_list_medias()
+
+
+@app.post("/api/desktop/remotion/medias/import")
+def api_remotion_import_media(payload: MediaImportPayload):
+    try:
+        return workspace.remotion_import_media(payload.category, payload.path)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/desktop/remotion/whisper-model")
+def api_remotion_whisper_model(payload: WhisperModelPayload):
+    try:
+        return workspace.start_whisper_install_job(payload.modele)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/desktop/director/status")
+def api_director_status():
+    return workspace.director_status()
+
+
+@app.post("/api/desktop/projects/{slug}/auto-edit")
+def api_auto_edit(slug: str, payload: AutoEditPayload | None = None):
+    try:
+        p = payload or AutoEditPayload()
+        return workspace.auto_edit_project(slug, instructions=p.instructions, provider=p.provider)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/desktop/projects/{slug}/storyboard/apply")
+def api_storyboard_apply(slug: str, payload: AutoEditPayload | None = None):
+    try:
+        p = payload or AutoEditPayload()
+        return workspace.apply_storyboard_auto(slug, provider=p.provider)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/desktop/projects/{slug}/publication-pack")
+def api_publication_pack(slug: str, payload: AutoEditPayload | None = None):
+    try:
+        p = payload or AutoEditPayload()
+        return workspace.generate_publication_pack(slug, provider=p.provider)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+class VideoCarouselPayload(BaseModel):
+    theme: str = "editorial_clair"
+
+
+class PhotoImportPayload(BaseModel):
+    path: str
+
+
+@app.post("/api/desktop/projects/{slug}/to-carousel")
+def api_video_to_carousel(slug: str, payload: VideoCarouselPayload | None = None):
+    try:
+        theme = payload.theme if payload else "editorial_clair"
+        return workspace.generate_carousel_from_video(slug, theme=theme)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/desktop/projects/{slug}/extract-frame")
+def api_extract_frame(slug: str, sec: float = 2.0):
+    try:
+        return workspace.extract_thumbnail_frame(slug, sec=sec)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.post("/api/desktop/visuals/import-photo")
+def api_import_visual_photo(payload: PhotoImportPayload):
+    try:
+        return workspace.import_visual_photo(payload.path)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/desktop/remotion/info")
+def api_remotion_info():
+    return workspace.remotion_info()
+
+
+@app.get("/api/desktop/remotion/style")
+def api_remotion_style_get():
+    return workspace.remotion_style()
+
+
+@app.post("/api/desktop/remotion/style")
+def api_remotion_style_set(payload: RemotionStylePayload):
+    return workspace.remotion_style(payload.patch)
+
+
+@app.post("/api/desktop/remotion/motion-render")
+def api_remotion_motion_render(payload: RemotionMotionRenderPayload):
+    try:
+        return workspace.start_remotion_motion_job(
+            composition=payload.composition,
+            apercu=payload.apercu,
+            out_path=payload.out_path,
+            wait_seconds=1.0,
+        )
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/desktop/designs")
+def api_list_designs():
+    from . import faceless
+    return faceless.list_designs()
+
+
+@app.post("/api/desktop/designs/apply")
+def api_apply_design(payload: ApplyDesignPayload):
+    from . import faceless
+    try:
+        return faceless.apply_facecam_design(payload.design_id)
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/desktop/brolls")
+def api_list_brolls():
+    from . import faceless
+    return {"brolls": faceless.list_brolls()}
+
+
+@app.post("/api/desktop/brolls/fetch-stock")
+def api_fetch_stock_brolls():
+    try:
+        return workspace.start_broll_fetch_job()
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/api/desktop/flags")
+def api_list_flags():
+    from . import faceless
+    return {"flags": faceless.list_flags()}
+
+
+@app.post("/api/desktop/motion/create")
+def api_motion_create(payload: FacelessCreatePayload):
+    try:
+        return workspace.start_faceless_motion_job(
+            title=payload.title,
+            script=payload.script,
+            design_id=payload.design_id,
+            voice=payload.voice,
+            fmt=payload.format,
+            brolls=payload.brolls,
+            preview_only=payload.preview_only,
+        )
+    except Exception as e:
+        raise HTTPException(400, str(e)) from e
 
 
 @app.delete("/api/desktop/projects/{slug}")

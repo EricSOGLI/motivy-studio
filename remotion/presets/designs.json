@@ -1,0 +1,122 @@
+{
+  "version": "1.0",
+  "facecam": [
+    {
+      "id": "konate-pro",
+      "nom": "Créateur Pro (Or & Verre)",
+      "categorie": "facecam",
+      "badge": "Recommandé",
+      "description": "Rythme viral face caméra : flashs Or/Noir mot à mot, mur 3D de visuels, pilules synchronisées à la voix, badges verre dépoli et barre d'URL tapée en direct.",
+      "preview": "previews/preset-konate.jpg",
+      "palette": ["#E2B93B", "#09090B", "#FFFFFF"],
+      "effetsRecommandes": ["flash", "mur", "pilules", "duo", "balayage", "badgeVerre", "recherche", "dates", "contact", "ecran", "zoom", "chiffre"],
+      "style": {
+        "format": "vertical",
+        "sousTitres": { "mode": "boite", "position": 0.78, "police": "Montserrat", "maxMots": 3, "majuscules": true },
+        "couleur": "#E2B93B",
+        "texteSurCouleur": "#0A0A0C",
+        "coupes": "dynamique",
+        "zooms": "mots",
+        "effets": ["chiffres", "icones", "listes", "images", "brolls", "cartes", "drapeaux", "flashs", "murs", "pilules", "duos", "balayages", "badgesVerre", "recherches", "dates", "contacts", "ecrans"],
+        "sons": "bruitages",
+        "look": "moody"
+      }
+    },
+    {
+      "id": "editorial-presse",
+      "nom": "Éditorial & Presse",
+      "categorie": "facecam",
+      "badge": "Storytelling",
+      "description": "Style documentaire & business propre : coupures de presse surlignées, B-rolls plein écran, cartes radar avec drapeaux SVG et comparaisons Avant/Après.",
+      "preview": "previews/preset-editorial-facecam.jpg",
+      "palette": ["#D94E28", "#F4F1EA", "#121316"],
+      "effetsRecommandes": ["article", "broll", "carte", "drapeau", "comparaison", "graphique", "chiffre", "liste"],
+      "style": {
+        "format": "vertical",
+        "sousTitres": { "mode": "boite", "position": 0.78, "police": "Montserrat", "maxMots": 3, "majuscules": false },
+        "couleur": "#FFD400",
+        "texteSurCouleur": "#111111",
+        "coupes": "naturel",
+        "zooms": "mots",
+        "effets": ["chiffres", "icones", "listes", "images", "articles", "brolls", "cartes", "drapeaux", "comparaisons", "graphiques"],
+        "sons": "bruitages",
+        "look": "naturel"
+      }
+    },
+    {
+      "id": "minimal-studio",
+      "nom": "Studio Minimaliste",
+      "categorie": "facecam",
+      "badge": "Épuré",
+      "description": "Montage sobre et fluide sans surcharge : sous-titres karaoké nets, zooms doux et badges discrets pour laisser toute la place au discours.",
+      "preview": "previews/preset-minimal.jpg",
+      "palette": ["#2B5BFF", "#FAFAFA", "#18181B"],
+      "effetsRecommandes": ["titre", "chiffre", "drapeau", "badgeVerre", "liste"],
+      "style": {
+        "format": "vertical",
+        "sousTitres": { "mode": "karaoke", "position": 0.78, "police": "Inter", "maxMots": 4, "majuscules": false },
+        "couleur": "#2B5BFF",
+        "texteSurCouleur": "#FFFFFF",
+        "coupes": "naturel",
+        "zooms": "coupes",
+        "effets": ["chiffres", "icones", "listes", "drapeaux", "badgesVerre"],
+        "sons": "bruitages",
+        "look": "naturel"
+      }
+    }
+  ],
+  "motion": [
+    {
+      "id": "liquid-glass",
+      "nom": "Liquid Glass & Agence (Lowup)",
+      "categorie": "motion",
+      "badge": "Signature 60fps",
+      "description": "Studio lumineux à ombres douces de feuillage & stores, morphings Apple Liquid Glass 3D, vrai curseur en verre transparent, courbes KPI et pilule finale style Figma.",
+      "preview": "previews/motion-liquid-glass.jpg",
+      "palette": ["#F4F1EC", "#2B5BFF", "#9333EA", "#F97352"],
+      "demoComp": "MotionLiquid30",
+      "fps": 60,
+      "voixDefaut": "fr-FR-DeniseNeural",
+      "musiqueDefaut": "ambient-bed.wav"
+    },
+    {
+      "id": "cinema-doc-60",
+      "nom": "Cinéma Documentaire 60fps",
+      "categorie": "motion",
+      "badge": "B-roll + 3D",
+      "description": "B-rolls cinéma plein écran étalonnés, transitions whip-pan avec flou de mouvement, carte du monde 3D inclinée avec drapeaux SVG et sous-titres documentaires sans boîtes.",
+      "preview": "previews/motion-cinema-60.jpg",
+      "palette": ["#05080F", "#00E5FF", "#F59E0B", "#FFFFFF"],
+      "demoComp": "MotionOcean30",
+      "fps": 60,
+      "voixDefaut": "fr-FR-HenriNeural",
+      "musiqueDefaut": "osint-score.wav"
+    },
+    {
+      "id": "editorial-papier",
+      "nom": "Éditorial Presse (ARTE / Vox)",
+      "categorie": "motion",
+      "badge": "Storytelling",
+      "description": "Alternance papier albâtre & ardoise sombre, typographie serif magazine, courbes de données, jauges circulaires, drapeaux SVG et B-rolls encadrés.",
+      "preview": "previews/motion-editorial.jpg",
+      "palette": ["#F4F1EA", "#C84B24", "#101216", "#C99A3B"],
+      "demoComp": "MotionEditorial",
+      "fps": 30,
+      "voixDefaut": "fr-FR-HenriNeural",
+      "musiqueDefaut": "doc-score.wav"
+    },
+    {
+      "id": "osint-enquete",
+      "nom": "OSINT & Enquête YouTube",
+      "categorie": "motion",
+      "badge": "16:9 & 9:16",
+      "description": "Style enquête géopolitique & tech : dossiers annotés, radars, lignes temporelles, terminal et sound design cinématographique.",
+      "preview": "previews/motion-osint.jpg",
+      "palette": ["#0B0F17", "#F59E0B", "#10B981", "#EF4444"],
+      "demoComp": "MotionOsint",
+      "fps": 30,
+      "voixDefaut": "fr-FR-HenriNeural",
+      "musiqueDefaut": "osint-score.wav"
+    }
+  ]
+}

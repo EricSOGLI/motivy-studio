@@ -3,94 +3,123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: http://127.0.0.1:8765; media-src 'self' blob: http://127.0.0.1:8765; connect-src http://127.0.0.1:8765; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <title>Motivy Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <div class="studio-frame">
-      <!-- SIDEBAR FLOTTANTE (Charte Motivy : Corail + Encre + Papier chaud) -->
-      <aside class="sidebar">
-        <div class="sidebar-brand">
-          <div class="brand-badge">
-            <svg viewBox="0 0 64 64" fill="none">
-              <rect x="26.7" y="8.65" width="30" height="37.5" rx="4.4" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" />
-              <rect x="17" y="13.25" width="30" height="37.5" rx="4.4" stroke="rgba(255,255,255,0.85)" stroke-width="2.4" />
-              <rect x="7.3" y="17.85" width="30" height="37.5" rx="4.4" fill="#ffffff" />
-            </svg>
+      <!-- SIDEBAR INSET REPLIABLE (Style 21st.dev / shadcn) -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <div class="sidebar-brand">
+            <div class="brand-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </div>
+            <div class="sb-hide">
+              <div class="brand-name">Motivy Studio</div>
+              <div class="brand-tag">Atelier local</div>
+            </div>
           </div>
-          <div>
-            <div class="brand-name">Motivy</div>
-            <div class="brand-tag">Desktop · MCP</div>
-          </div>
-        </div>
 
-        <nav class="nav-menu" id="tabs">
-          <button class="nav-item active" data-tab="home">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-            <span>Accueil</span>
+          <button type="button" class="sb-cta" data-goto="video">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="sb-hide">Nouveau projet</span>
           </button>
-          <button class="nav-item" data-tab="video">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3z" stroke-linejoin="round"/></svg>
-            <span>Montage Vidéo</span>
-          </button>
-          <button class="nav-item" data-tab="visual">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-            <span>Visuels</span>
-          <span class="beta">bêta</span></button>
-          <button class="nav-item" data-tab="carousel">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M2 7v10M22 7v10" stroke-linecap="round"/></svg>
-            <span>Carrousels</span>
-          <span class="beta">bêta</span></button>
-          <button class="nav-item" data-tab="radar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span>Alertes Radar</span>
-          </button>
-          <button class="nav-item" data-tab="settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-            <span>Réglages &amp; MCP</span>
-          </button>
-        </nav>
+
+          <nav class="nav-menu" id="tabs">
+            <div class="nav-group">
+              <button class="nav-item active" data-tab="home" data-title="Accueil">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span class="sb-hide">Accueil</span>
+              </button>
+              <button class="nav-item" data-tab="video" data-title="Montage Vidéo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z" stroke-linejoin="round"/></svg>
+                <span class="sb-hide">Montage Vidéo</span>
+                <span class="nav-count sb-hide" id="nav-projects-count">0</span>
+              </button>
+              <button class="nav-item" data-tab="motion" data-title="Motion Design">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>
+                <span class="sb-hide">Motion Design</span>
+                <span class="nav-count sb-hide">4</span>
+              </button>
+              <button class="nav-item" data-tab="media" data-title="Designs & Médias">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span class="sb-hide">Designs &amp; Médias</span>
+                <span class="nav-count sb-hide" id="nav-sfx-count">24</span>
+              </button>
+            </div>
+
+            <div class="nav-group">
+              <button class="nav-item" data-tab="visual" data-title="Visuels">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <span class="sb-hide">Visuels</span>
+              </button>
+              <button class="nav-item" data-tab="carousel" data-title="Carrousels">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M2 7v10M22 7v10" stroke-linecap="round"/></svg>
+                <span class="sb-hide">Carrousels</span>
+              </button>
+              <button class="nav-item" data-tab="settings" data-title="Réglages">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                <span class="sb-hide">Réglages</span>
+              </button>
+            </div>
+          </nav>
+        </div>
 
         <div class="sidebar-foot">
           <div class="status-chip" id="engine-status">
             <span class="dot"></span>
-            <span>Connexion…</span>
+            <span class="sb-hide">Connexion…</span>
           </div>
-          <div class="sidebar-note">Antigravity · Claude Code<span class="version-app"></span><a href="#" class="lien-etoile" id="lien-etoile">Une étoile sur GitHub</a></div>
+
+          <div class="user-pill">
+            <img id="user-avatar-img" class="hidden" alt="" />
+            <div class="user-avatar-fallback" id="user-avatar-initials">M</div>
+            <div class="sb-hide" style="min-width:0">
+              <div class="user-name">Mon profil</div>
+              <div class="user-role"></div>
+            </div>
+          </div>
+
+          <div class="sidebar-note sb-hide">
+            <span class="version-app"></span>
+            <a href="#" class="lien-etoile" id="lien-etoile">GitHub</a>
+          </div>
         </div>
       </aside>
 
-      <!-- CONTENU PRINCIPAL -->
+      <!-- WORKSPACE INSET BLANC PUR -->
       <div class="workspace">
         <header class="topbar">
-          <div class="search-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="global-search" type="text" placeholder="Rechercher un projet vidéo, visuel, carrousel ou alerte…" />
+          <div class="topbar-left">
+            <button type="button" class="icon-btn" id="sidebar-collapse-btn" title="Replier ou déplier la barre latérale">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+            </button>
+            <div class="topbar-sep"></div>
+            <span class="page-title" id="page-title">Tableau de bord</span>
+            <span class="page-date" id="hero-date"></span>
           </div>
 
           <div class="topbar-right">
-            <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Basculer entre thème clair et thème sombre">
-              <span id="theme-icon"></span>
-              <span id="theme-label">Mode sombre</span>
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="global-search" type="text" placeholder="Rechercher un projet…" />
+            </div>
+
+            <button type="button" class="topbar-btn" id="top-phone-btn" title="Recevoir une vidéo depuis le téléphone (QR code)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
+              <span>Téléphone (QR)</span>
             </button>
 
-            <button type="button" class="icon-btn" id="top-radar-btn" title="Alertes Radar">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <button type="button" class="icon-btn" id="top-radar-btn" title="Veille créateurs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               <span class="notif-dot" id="radar-dot"></span>
             </button>
-
-            <div class="user-pill">
-              <img id="user-avatar-img" class="hidden" alt="" />
-              <div>
-                <div class="user-name">Mon profil</div>
-                <div class="user-role"></div>
-              </div>
-            </div>
           </div>
         </header>
 
@@ -101,86 +130,179 @@
             <button type="button" class="btn primary" id="maj-lancer">Mettre à jour</button>
             <button type="button" class="btn ghost" id="maj-plus-tard">Plus tard</button>
           </div>
+
           <div class="maj hidden" id="etoile">
-            <div><strong>Ta vidéo est prête.</strong><div class="muted petit">Motivy est gratuit et open source. Si l'outil t'a fait gagner du temps, une étoile sur GitHub aide d'autres créateurs à le trouver.</div></div>
+            <div><strong>Votre vidéo est prête.</strong><div class="muted petit">Motivy est gratuit et open source. Une étoile sur GitHub aide d'autres créateurs à le découvrir.</div></div>
             <button type="button" class="btn primary" id="etoile-donner">Mettre une étoile</button>
             <button type="button" class="btn ghost" id="etoile-plus-tard">Plus tard</button>
           </div>
-          <!-- TAB 0 : ACCUEIL -->
+
+          <!-- TAB 0 : TABLEAU DE BORD (21st.dev style) -->
           <section class="panel active" id="panel-home">
-            <div class="home-layout">
-              <div class="home-main">
-                <div class="hero-banner">
-                  <div class="hero-copy">
-                    <div class="hero-date" id="hero-date">Studio Créatif Local</div>
-                    <h1 id="hero-titre">Prêt à créer ?</h1>
-                    <p>Envoie ta vidéo depuis ton téléphone, puis demande à ton IA (Claude Code ou Antigravity) : « monte ma vidéo avec Motivy ». Tu suis tout ici.</p>
-                    <div class="hero-actions">
-                      <button type="button" class="btn white" data-goto="video">+ Nouveau montage</button>
-                      <button type="button" class="btn glass" data-goto="visual">Nouveau visuel</button>
-                      <button type="button" class="btn glass" data-goto="carousel">Carrousel</button>
-                    </div>
-                  </div>
-                  <img class="hero-portrait hidden" id="hero-portrait" alt="" />
+            <div class="dashboard-stack">
+              <div class="dash-head">
+                <div>
+                  <h1 id="hero-titre">Tableau de bord</h1>
+                  <p>Suivez vos montages, vos compositions Motion Design et vos créations locales.</p>
                 </div>
-
-                <div class="premiers-pas hidden" id="premiers-pas">
-                  <div class="section-head"><h2>Premiers pas</h2><span class="muted">Trois étapes, puis c'est parti</span></div>
-                  <div class="pp-liste"></div>
+                <div class="actions" style="margin-top:0">
+                  <button type="button" class="btn secondary" data-goto="motion">Motion Design</button>
+                  <button type="button" class="btn primary" data-goto="video">+ Nouveau montage</button>
                 </div>
-
-                <div class="section-head">
-                  <h2>Vue d'ensemble</h2>
-                  <span class="muted">Statistiques locales en temps réel</span>
-                </div>
-
-                <div class="kpi-row">
-                  <button type="button" class="kpi-card" data-goto="video">
-                    <div class="kpi-icon purple">▶</div>
-                    <div class="kpi-val" id="kpi-videos">0</div>
-                    <div class="kpi-lbl">Vidéos montées</div>
-                  </button>
-                  <button type="button" class="kpi-card featured" data-goto="video">
-                    <div class="kpi-icon violet">✦</div>
-                    <div class="kpi-val" id="kpi-projects">0</div>
-                    <div class="kpi-lbl">Projets vidéo</div>
-                  </button>
-                  <button type="button" class="kpi-card" data-goto="visual">
-                    <div class="kpi-icon coral">◈</div>
-                    <div class="kpi-val" id="kpi-visuals">0</div>
-                    <div class="kpi-lbl">Visuels HD</div>
-                  </button>
-                  <button type="button" class="kpi-card" data-goto="carousel">
-                    <div class="kpi-icon indigo">▥</div>
-                    <div class="kpi-val" id="kpi-carousels">0</div>
-                    <div class="kpi-lbl">Carrousels</div>
-                  </button>
-                </div>
-
-                <div class="section-head">
-                  <h2>Créations &amp; rushes récents</h2>
-                  <button type="button" class="link-btn" data-goto="video">Tout voir</button>
-                </div>
-
-                <div class="bento-grid" id="home-bento"></div>
               </div>
 
-              <aside class="home-aside">
-                <div class="section-head">
-                  <h2>Alertes Radar</h2>
-                  <button type="button" class="link-btn" id="home-load-radar">Charger</button>
+              <img class="hidden" id="hero-portrait" alt="" />
+
+              <!-- 3 Cartes d'action rapide (zéro complexité dès l'ouverture) -->
+              <div class="quick-grid">
+                <button type="button" class="quick-card" data-goto="video">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z" stroke-linejoin="round"/></svg>
+                  </div>
+                  <strong>Monter une vidéo face caméra</strong>
+                  <span>Importez un rush (PC ou QR téléphone), choisissez un design entraîné et exportez en HD.</span>
+                </button>
+                <button type="button" class="quick-card" data-goto="motion">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>
+                  </div>
+                  <strong>Créer un Motion Design sans visage</strong>
+                  <span>Collez votre script, choisissez un style (Liquid Glass, Cinéma 60fps…) et lancez le rendu.</span>
+                </button>
+                <button type="button" class="quick-card" data-goto="media">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </div>
+                  <strong>Explorer mes Designs &amp; B-Rolls</strong>
+                  <span>Choisissez vos designs entraînés, prévisualisez vos B-rolls cinéma, 29 drapeaux SVG et 24 sons.</span>
+                </button>
+              </div>
+
+              <div class="premiers-pas hidden" id="premiers-pas">
+                <div class="section-head"><h2>Démarrage rapide</h2><span class="muted">Trois étapes simples</span></div>
+                <div class="pp-liste"></div>
+              </div>
+
+              <!-- 4 Cartes KPI sobres (21st.dev) -->
+              <div class="kpi-row">
+                <button type="button" class="kpi-card" data-goto="video">
+                  <div class="kpi-top">
+                    <span class="kpi-lbl">Vidéos exportées</span>
+                    <span class="kpi-badge ok">MP4 HD</span>
+                  </div>
+                  <div>
+                    <div class="kpi-val" id="kpi-videos">0</div>
+                    <div class="kpi-sub">Prêtes à publier</div>
+                  </div>
+                </button>
+                <button type="button" class="kpi-card" data-goto="video">
+                  <div class="kpi-top">
+                    <span class="kpi-lbl">Projets vidéo</span>
+                    <span class="kpi-badge">Remotion · Classic</span>
+                  </div>
+                  <div>
+                    <div class="kpi-val" id="kpi-projects">0</div>
+                    <div class="kpi-sub">Dossiers de montage actifs</div>
+                  </div>
+                </button>
+                <button type="button" class="kpi-card" data-goto="visual">
+                  <div class="kpi-top">
+                    <span class="kpi-lbl">Visuels HD</span>
+                    <span class="kpi-badge">PNG 1080p</span>
+                  </div>
+                  <div>
+                    <div class="kpi-val" id="kpi-visuals">0</div>
+                    <div class="kpi-sub">Miniatures et posts</div>
+                  </div>
+                </button>
+                <button type="button" class="kpi-card" data-goto="carousel">
+                  <div class="kpi-top">
+                    <span class="kpi-lbl">Carrousels</span>
+                    <span class="kpi-badge">PDF · Slides</span>
+                  </div>
+                  <div>
+                    <div class="kpi-val" id="kpi-carousels">0</div>
+                    <div class="kpi-sub">Exports panoramiques</div>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Graphique d'activité de production -->
+              <div class="chart-card">
+                <div class="chart-head">
+                  <div>
+                    <h2>Activité de production</h2>
+                    <div class="muted">Projets et créations enregistrés dans votre espace local</div>
+                  </div>
+                  <div class="segmented" id="chart-range-tabs">
+                    <button type="button" class="seg-btn active" data-range="7">7 jours</button>
+                    <button type="button" class="seg-btn" data-range="30">30 jours</button>
+                    <button type="button" class="seg-btn" data-range="90">3 mois</button>
+                  </div>
                 </div>
-                <div class="aside-card" id="home-radar-feed">
-                  <div class="muted">Clique sur « Charger » pour récupérer les dernières idées détectées par le radar.</div>
+                <div class="chart-wrap">
+                  <svg id="home-chart" class="chart-svg" viewBox="0 0 880 175"></svg>
+                </div>
+              </div>
+
+              <!-- DataTable filtrable des projets vidéo -->
+              <div class="table-card">
+                <div class="table-toolbar">
+                  <div class="segmented" id="home-table-filters">
+                    <button type="button" class="seg-btn active" data-filter="all">Tous</button>
+                    <button type="button" class="seg-btn" data-filter="ready">Prêts</button>
+                    <button type="button" class="seg-btn" data-filter="wip">En cours</button>
+                  </div>
+                  <button type="button" class="link-btn" data-goto="video">Ouvrir l'atelier montage</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Projet</th>
+                        <th>Format</th>
+                        <th>Moteur</th>
+                        <th>Statut</th>
+                        <th>Progression</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="home-projects-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Créations récentes + Veille / Journal -->
+              <div class="home-bottom">
+                <div>
+                  <div class="section-head">
+                    <h2>Créations récentes</h2>
+                    <button type="button" class="link-btn" data-goto="visual">Voir les visuels</button>
+                  </div>
+                  <div class="bento-grid" id="home-bento"></div>
                 </div>
 
-                <div class="section-head" style="margin-top:18px">
-                  <h2>Activité MCP / Jobs</h2>
-                </div>
-                <div class="aside-card" id="home-activity">
-                  <div class="muted">En attente de commandes IA ou locales.</div>
-                </div>
-              </aside>
+                <aside style="display:flex;flex-direction:column;gap:16px">
+                  <div>
+                    <div class="section-head">
+                      <h2>Veille créateurs</h2>
+                      <button type="button" class="link-btn" id="home-load-radar">Actualiser</button>
+                    </div>
+                    <div class="aside-card" id="home-radar-feed">
+                      <div class="muted">Cliquez sur « Actualiser » pour charger les dernières publications suivies.</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="section-head">
+                      <h2>Journal d'activité</h2>
+                    </div>
+                    <div class="aside-card" id="home-activity">
+                      <div class="muted">Aucune tâche en cours.</div>
+                    </div>
+                  </div>
+                </aside>
+              </div>
             </div>
           </section>
 
@@ -191,36 +313,49 @@
                 <div class="card-head">
                   <div>
                     <h2>Nouveau montage vidéo</h2>
-                    <div class="muted">Le plus simple : dis à ton IA « monte ma vidéo avec Motivy ». Ou prépare le projet ici.</div>
+                    <div class="muted">Importez votre rush (PC ou téléphone), choisissez votre format et lancez la préparation.</div>
                   </div>
-                  <span class="pill-tag" id="v-mode-badge">Motion</span>
+                  <span class="pill-tag" id="v-mode-badge">Remotion Pro</span>
                 </div>
 
-                <div class="field hidden">
+                <div class="field">
+                  <label>Style de montage entraîné (1 clic)</label>
+                  <div class="preset-strip" id="v-design-presets"></div>
+                </div>
+
+                <div class="field">
+                  <label>Moteur de montage</label>
                   <div class="style-cards" id="v-style-cards">
-                    <button type="button" class="style-card active" data-style="motion"><strong>Motion</strong></button>
+                    <button type="button" class="style-card active" data-style="remotion">
+                      <strong>Remotion Pro</strong>
+                      <span>9:16, 16:9, 1:1 · Storyboard</span>
+                    </button>
+                    <button type="button" class="style-card" data-style="motion">
+                      <strong>Motivy Classic</strong>
+                      <span>9:16 · Flou d'arrière-plan</span>
+                    </button>
                   </div>
                 </div>
 
                 <div class="field">
-                  <label>1. Titre de la vidéo</label>
-                  <input id="v-name" type="text" placeholder="Ex : Pourquoi ton API plante en prod" />
+                  <label>1. Titre du projet</label>
+                  <input id="v-name" type="text" placeholder="Ex : Enquête OSINT — Épisode 4" />
                 </div>
 
                 <div class="field">
-                  <label id="v-videos-label">2. Ta vidéo (depuis le PC ou le téléphone)</label>
+                  <label id="v-videos-label">2. Vidéo source (PC ou téléphone)</label>
                   <div class="dropzone" id="v-dropzone">
-                    <div class="row">
+                    <div class="row" style="flex-wrap:wrap">
                       <button type="button" class="btn secondary" id="v-pick">Choisir vidéo(s)…</button>
                       <button type="button" class="btn secondary" id="v-iphone">Depuis le téléphone</button>
                       <span class="muted">ou glisser-déposer ici (.mp4, .mov)</span>
                     </div>
                     <div id="v-iphone-box" class="hidden" style="margin-top:12px;display:flex;gap:16px;align-items:center">
-                      <img id="v-iphone-qr" alt="QR code" style="width:150px;height:150px;border-radius:12px;background:#fff" />
+                      <img id="v-iphone-qr" alt="QR code" style="width:140px;height:140px;border-radius:10px;border:1px solid var(--line);background:#fff" />
                       <div>
-                        <strong>Scanne avec ton téléphone (même Wi-Fi)</strong>
+                        <strong>Scannez avec votre téléphone (même Wi-Fi)</strong>
                         <div class="muted mono" id="v-iphone-url" style="word-break:break-all;margin:6px 0"></div>
-                        <div class="muted">Choisis « Taille réelle » pour garder la 4K. Les vidéos reçues s'ajoutent ici toutes seules.</div>
+                        <div class="muted">Choisissez « Taille réelle » pour conserver la 4K. Les vidéos arrivent ici automatiquement.</div>
                         <button type="button" class="btn secondary" id="v-iphone-stop" style="margin-top:8px">Arrêter la réception</button>
                       </div>
                     </div>
@@ -228,10 +363,9 @@
                   </div>
                 </div>
 
-                <!-- BLOC DYNAMIQUE VLOG : PHOTOS + VOIX OFF + MUSIQUE -->
                 <div id="v-vlog-extras" class="vlog-extras hidden">
                   <div class="field">
-                    <label>Photos de l'événement (optionnel)</label>
+                    <label>Photos (optionnel)</label>
                     <div class="row">
                       <button type="button" class="btn secondary" id="v-pick-photos">Ajouter photos…</button>
                       <span class="muted" id="v-photos-count">0 photo</span>
@@ -240,14 +374,14 @@
                   </div>
                   <div class="row-2">
                     <div class="field">
-                      <label>Voix off enregistrée (optionnel)</label>
+                      <label>Voix off (optionnel)</label>
                       <div class="row">
                         <button type="button" class="btn secondary" id="v-pick-vo">Choisir audio…</button>
                         <span class="muted" id="v-vo-name">Aucune</span>
                       </div>
                     </div>
                     <div class="field">
-                      <label>Musique de fond (optionnel)</label>
+                      <label>Musique (optionnel)</label>
                       <div class="row">
                         <button type="button" class="btn secondary" id="v-pick-music">Choisir musique…</button>
                         <span class="muted" id="v-music-name">Générée auto</span>
@@ -257,61 +391,63 @@
                 </div>
 
                 <div class="field">
-                  <label>3. Ton script (le texte lu au téléprompteur)</label>
-                  <textarea id="v-script" rows="4" placeholder="Colle ici le texte exact que tu as lu : il sert à repérer les reprises et à vérifier les sous-titres."></textarea>
+                  <label>3. Script de référence (optionnel)</label>
+                  <textarea id="v-script" rows="4" placeholder="Collez le texte lu au téléprompteur pour repérer les reprises et vérifier l'orthographe des sous-titres."></textarea>
                 </div>
 
-                <details class="avance">
-                  <summary>Réglages avancés</summary>
-                <div class="row-3">
-                  <div class="field">
-                    <label>Format</label>
-                    <select id="v-format">
-                      <option value="9:16">9:16 Vertical</option>
-                      <option value="16:9">16:9 Paysage</option>
+                <details class="avance" open>
+                  <summary>Format &amp; look</summary>
+                  <div class="row-3">
+                    <div class="field">
+                      <label>Format</label>
+                      <select id="v-format">
+                        <option value="9:16">9:16 Vertical</option>
+                        <option value="16:9">16:9 Paysage (YouTube)</option>
+                        <option value="1:1">1:1 Carré</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Look</label>
+                      <select id="v-look">
+                        <option value="naturel">naturel</option>
+                        <option value="moody">moody (cinéma)</option>
+                        <option value="chaud">chaud</option>
+                        <option value="noir-blanc">noir-blanc</option>
+                        <option value="cinema">cinema</option>
+                        <option value="net">net</option>
+                        <option value="film">film</option>
+                        <option value="sombre">sombre</option>
+                        <option value="lumineux">lumineux</option>
+                      </select>
+                    </div>
+                    <div class="field" id="v-palette-wrap">
+                      <label>Palette</label>
+                      <select id="v-palette">
+                        <option value="orange">orange</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field" id="v-roger-extras">
+                    <label>Dosage effets sonores</label>
+                    <select id="v-sfx-level">
+                      <option value="sobre">Sobre (moments clés)</option>
+                      <option value="equilibre">Équilibré (transitions + cartes)</option>
+                      <option value="dynamique">Dynamique</option>
                     </select>
                   </div>
-                  <div class="field">
-                    <label>Look</label>
-                    <select id="v-look">
-                      <option value="cinema">cinema</option>
-                      <option value="net">net</option>
-                      <option value="film">film</option>
-                      <option value="sombre">sombre</option>
-                      <option value="lumineux">lumineux</option>
-                      <option value="naturel">naturel</option>
-                    </select>
-                  </div>
-                  <div class="field" id="v-palette-wrap">
-                    <label>Palette</label>
-                    <select id="v-palette">
-                      <option value="orange">orange</option>
-                                                                </select>
-                  </div>
-                </div>
-
-                <!-- OPTIONS CREATIVES ROGER STYLE -->
-                <div class="field" id="v-roger-extras">
-                  <label>Dosage effets sonores (Openverse · Earshot · Real SFX)</label>
-                  <select id="v-sfx-level">
-                    <option value="sobre">Sobre (uniquement aux moments clés)</option>
-                    <option value="equilibre">Équilibré (transitions + cartes)</option>
-                    <option value="dynamique">Dynamique (rythmé)</option>
-                  </select>
-                </div>
-
                 </details>
 
                 <div class="actions">
-                  <button type="button" class="btn primary" id="v-create-prep">Créer et analyser</button>
-                  <button type="button" class="btn secondary" id="v-create-only">Créer seulement</button>
+                  <button type="button" class="btn primary" id="v-create-prep">Créer et préparer</button>
+                  <button type="button" class="btn secondary" id="v-create-only">Créer en brouillon</button>
                 </div>
                 <div class="feedback" id="v-create-msg"></div>
               </div>
 
               <div class="card">
                 <div class="card-head">
-                  <h2>Projets &amp; pilotage IA</h2>
+                  <h2>Projets de montage</h2>
                   <button type="button" class="btn ghost" id="v-refresh">Actualiser</button>
                 </div>
 
@@ -327,17 +463,21 @@
                       <button type="button" class="btn ghost danger-txt" id="vd-delete">Supprimer</button>
                     </div>
                     <div class="actions">
-                      <button type="button" class="btn primary" id="vd-copy-brief">Copier brief Antigravity / Claude</button>
-                      <button type="button" class="btn secondary" id="vd-run-prep">Voix + Transcr.</button>
-                      <button type="button" class="btn secondary" id="vd-run-all">Tout monter</button>
+                      <button type="button" class="btn primary" id="vd-auto-edit">Monter auto (Effets + Aperçus)</button>
+                      <button type="button" class="btn secondary" id="vd-run-prep">Préparer / Transcrire</button>
+                      <button type="button" class="btn secondary hidden" id="vd-storyboard">Storyboard</button>
+                      <button type="button" class="btn secondary" id="vd-run-all">Exporter MP4</button>
+                      <button type="button" class="btn ghost" id="vd-pub-pack">Pack Publication</button>
+                      <button type="button" class="btn ghost" id="vd-copy-brief">Copier le brief</button>
                     </div>
                   </div>
 
                   <div class="subtabs" id="vd-subtabs">
                     <button type="button" class="subtab active" data-sub="pipeline">Pipeline &amp; Rendu</button>
+                    <button type="button" class="subtab" data-sub="storyboard">Storyboard</button>
                     <button type="button" class="subtab" data-sub="transcript">Transcription</button>
                     <button type="button" class="subtab" data-sub="config">Réglages &amp; Coupes</button>
-                    <button type="button" class="subtab" data-sub="scenes">Scènes</button>
+                    <button type="button" class="subtab" data-sub="scenes">Montage JSON</button>
                   </div>
 
                   <div class="subpanel active" id="sub-pipeline">
@@ -346,7 +486,7 @@
 
                     <div id="vd-sheet-wrap" class="sheet-wrap hidden">
                       <div class="row" style="justify-content:space-between;margin-bottom:6px">
-                        <span class="muted">Planche de contrôle</span>
+                        <span class="muted">Aperçu / Planche de contrôle</span>
                         <button type="button" class="btn ghost" id="vd-make-sheet">Régénérer planche</button>
                       </div>
                       <img id="vd-sheet-img" alt="Planche de contrôle" />
@@ -356,10 +496,33 @@
                       <video id="vd-player" controls playsinline></video>
                       <div class="actions">
                         <button type="button" class="btn secondary" id="vd-open-mp4">Ouvrir le MP4</button>
-                        <button type="button" class="btn ghost" id="vd-show-folder">Dossier</button>
+                        <button type="button" class="btn ghost" id="vd-show-folder">Afficher dans le dossier</button>
                         <button type="button" class="btn ghost" id="vd-gen-sheet">Planche contrôle</button>
                       </div>
                     </div>
+
+                    <div id="vd-pub-box" class="pub-pack hidden"></div>
+                  </div>
+
+                  <div class="subpanel" id="sub-storyboard">
+                    <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap">
+                      <span class="muted" id="sb-summary">Validez ou annotez chaque moment clé directement ici.</span>
+                      <div class="actions" style="margin-top:0">
+                        <button type="button" class="btn secondary" id="sb-gen-apercu">Générer aperçus</button>
+                        <button type="button" class="btn ghost" id="sb-refresh">Actualiser</button>
+                      </div>
+                    </div>
+                    <div id="sb-cards" class="sb-grid"></div>
+                    <div class="field" style="margin-top:12px">
+                      <label>Remarque générale sur toute la vidéo (optionnel)</label>
+                      <textarea id="sb-general" rows="2" placeholder="Ex : mets les sous-titres plus bas, ajoute une coupure presse sur l'Italie, rends les coupes plus dynamiques…"></textarea>
+                    </div>
+                    <div class="actions">
+                      <button type="button" class="btn primary" id="sb-validate-render">Tout est bon — Exporter MP4</button>
+                      <button type="button" class="btn secondary" id="sb-apply-auto">Appliquer mes retours (Auto)</button>
+                      <button type="button" class="btn ghost" id="sb-save-only">Enregistrer les retours</button>
+                    </div>
+                    <div class="feedback" id="sb-msg"></div>
                   </div>
 
                   <div class="subpanel" id="sub-transcript">
@@ -371,12 +534,15 @@
                       <div class="field">
                         <label>Look</label>
                         <select id="vdc-look">
+                          <option value="naturel">naturel</option>
+                          <option value="moody">moody</option>
+                          <option value="chaud">chaud</option>
+                          <option value="noir-blanc">noir-blanc</option>
                           <option value="cinema">cinema</option>
                           <option value="net">net</option>
                           <option value="film">film</option>
                           <option value="sombre">sombre</option>
                           <option value="lumineux">lumineux</option>
-                          <option value="naturel">naturel</option>
                         </select>
                       </div>
                       <div class="field">
@@ -393,15 +559,16 @@
                       </div>
                     </div>
                     <div class="field">
-                      <label>Coupes exclues (exclude JSON : [[prise, début, fin], ...])</label>
+                      <label>Coupes exclues (JSON)</label>
                       <textarea id="vdc-exclude" rows="3" class="mono"></textarea>
                     </div>
                     <div class="field">
-                      <label>Corrections mots (fix JSON : {"mot_brut": "Correction"})</label>
+                      <label>Corrections mots (JSON)</label>
                       <textarea id="vdc-fix" rows="3" class="mono"></textarea>
                     </div>
                     <div class="actions">
                       <button type="button" class="btn secondary" id="vdc-save">Enregistrer réglages</button>
+                      <button type="button" class="btn ghost" id="vdc-recut">Recalculer coupes (-30 dB)</button>
                       <span class="muted" id="vdc-msg"></span>
                     </div>
                   </div>
@@ -409,7 +576,7 @@
                   <div class="subpanel" id="sub-scenes">
                     <textarea id="vd-scenes-code" rows="12" class="mono"></textarea>
                     <div class="actions">
-                      <button type="button" class="btn secondary" id="vd-save-scenes">Enregistrer &amp; Tester à sec</button>
+                      <button type="button" class="btn secondary" id="vd-save-scenes">Enregistrer</button>
                       <span class="muted" id="vd-scenes-msg"></span>
                     </div>
                   </div>
@@ -418,16 +585,442 @@
             </div>
           </section>
 
-          <!-- TAB 2 : VISUEL -->
+          <!-- TAB 2 : MOTION DESIGN (Studio Sans Visage + Modèles entraînés) -->
+          <section class="panel" id="panel-motion">
+            <div class="dashboard-stack">
+              <div class="dash-head">
+                <div>
+                  <h1>Studio Motion Design (Sans visage)</h1>
+                  <p>Choisissez un design entraîné, écrivez votre script et générez votre vidéo HD avec voix off, animations et B-rolls.</p>
+                </div>
+                <span class="pill-tag" id="motion-engine-badge">Remotion 4 · 60 fps · 24 SFX</span>
+              </div>
+
+              <!-- Créateur Script -> Vidéo Motion Design -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>1. Choisir un design</h2>
+                    <div class="muted">Cliquez sur l'esthétique voulue pour votre vidéo sans visage.</div>
+                  </div>
+                  <button type="button" class="btn ghost" id="mf-fill-example">Remplir un exemple</button>
+                </div>
+                <div class="design-grid" id="mf-design-picker"></div>
+
+                <div class="grid-2" style="margin-top:16px">
+                  <div>
+                    <div class="field">
+                      <label>2. Titre de votre vidéo</label>
+                      <input id="mf-title" type="text" placeholder="Ex : Pourquoi le Motion Design capte 3x plus l'attention" />
+                    </div>
+                    <div class="field">
+                      <label>3. Votre script (1 phrase = 1 scène animée)</label>
+                      <textarea id="mf-script" rows="5" placeholder="Écrivez votre texte ici. Les chiffres, pourcentages, pays (Bénin, France, Singapour…) et listes déclenchent automatiquement les bonnes animations !"></textarea>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="row-2">
+                      <div class="field">
+                        <label>Voix off naturelle</label>
+                        <select id="mf-voice">
+                          <option value="fr-FR-DeniseNeural">Denise — Agence claire (FR)</option>
+                          <option value="fr-FR-HenriNeural">Henri — Documentaire posé (FR)</option>
+                          <option value="en-US-AndrewNeural">Andrew — Documentary (EN)</option>
+                          <option value="none">Sans voix off (musique seule)</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label>Format</label>
+                        <select id="mf-format">
+                          <option value="vertical">Vertical 9:16 (Reels / Shorts / TikTok)</option>
+                          <option value="horizontal">Horizontal 16:9 (YouTube)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>B-Rolls à inclure (optionnel — auto si vide)</label>
+                      <div class="broll-pick-row" id="mf-broll-picker"></div>
+                    </div>
+                    <div class="actions">
+                      <button type="button" class="btn primary" id="mf-create-hd">Créer ma vidéo Motion Design HD</button>
+                      <button type="button" class="btn secondary" id="mf-create-preview">Aperçus rapides</button>
+                    </div>
+                    <div class="feedback" id="mf-msg"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card hidden" id="motion-job-card">
+                <div class="card-head" style="margin-bottom:8px">
+                  <h2 id="motion-job-title">Rendu Motion Design</h2>
+                  <span class="pill-tag" id="motion-job-status">En cours…</span>
+                </div>
+                <div class="log-box" id="motion-job-logs"></div>
+                <div id="motion-player-wrap" class="player-wrap hidden" style="margin-top:12px">
+                  <video id="motion-player" controls playsinline></video>
+                  <div class="actions">
+                    <button type="button" class="btn secondary" id="motion-open-mp4">Ouvrir le MP4</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vidéos Motion Design déjà générées -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Vos vidéos Motion Design rendues</h2>
+                    <div class="muted">Cliquez sur une vidéo pour la regarder directement ici.</div>
+                  </div>
+                  <button type="button" class="btn ghost" id="mf-refresh-rendered">Actualiser</button>
+                </div>
+                <div id="mf-rendered-list" class="rendered-motion-list"></div>
+              </div>
+
+              <!-- Modèles démo complets (pliables pour garder l'écran simple) -->
+              <details class="avance card" style="padding:14px 16px">
+                <summary style="font-weight:600;font-size:13.5px;cursor:pointer">Modèles démo complets intégrés (7 compositions)</summary>
+                <div class="motion-grid" style="margin-top:14px">
+                  <div class="motion-card">
+                    <div>
+                      <div class="motion-card-top"><h3>MotionLiquid30</h3><span class="pill-tag mono">1080×1920 · 60 fps</span></div>
+                      <p class="muted" style="margin-top:8px">Style Apple Liquid Glass 3D + Agence Lowup lumineuse : curseur en verre, KPIs et pilule Figma.</p>
+                    </div>
+                    <div class="actions" style="margin-top:0">
+                      <button type="button" class="btn secondary motion-render-btn" data-comp="MotionLiquid30" data-apercu="1">Aperçus</button>
+                      <button type="button" class="btn primary motion-render-btn" data-comp="MotionLiquid30" data-apercu="0">Rendre MP4</button>
+                    </div>
+                  </div>
+                  <div class="motion-card">
+                    <div>
+                      <div class="motion-card-top"><h3>MotionOcean30</h3><span class="pill-tag mono">1080×1920 · 60 fps</span></div>
+                      <p class="muted" style="margin-top:8px">Documentaire 30 s 60 fps : B-rolls espace/océan/cargo, whip-pans, carte 3D avec drapeaux SVG.</p>
+                    </div>
+                    <div class="actions" style="margin-top:0">
+                      <button type="button" class="btn secondary motion-render-btn" data-comp="MotionOcean30" data-apercu="1">Aperçus</button>
+                      <button type="button" class="btn primary motion-render-btn" data-comp="MotionOcean30" data-apercu="0">Rendre MP4</button>
+                    </div>
+                  </div>
+                  <div class="motion-card">
+                    <div>
+                      <div class="motion-card-top"><h3>MotionEditorial</h3><span class="pill-tag mono">1080×1920 · 30 fps</span></div>
+                      <p class="muted" style="margin-top:8px">Documentaire éditorial papier/ardoise (Singapour, Estonie, Rwanda) avec courbes et drapeaux SVG.</p>
+                    </div>
+                    <div class="actions" style="margin-top:0">
+                      <button type="button" class="btn secondary motion-render-btn" data-comp="MotionEditorial" data-apercu="1">Aperçus</button>
+                      <button type="button" class="btn primary motion-render-btn" data-comp="MotionEditorial" data-apercu="0">Rendre MP4</button>
+                    </div>
+                  </div>
+                  <div class="motion-card">
+                    <div>
+                      <div class="motion-card-top"><h3>MotionOsint16x9</h3><span class="pill-tag mono">1920×1080 · 60 fps</span></div>
+                      <p class="muted" style="margin-top:8px">Format YouTube grand écran 60 fps, graphe Obsidian, terminal et scanner comparatif.</p>
+                    </div>
+                    <div class="actions" style="margin-top:0">
+                      <button type="button" class="btn secondary motion-render-btn" data-comp="MotionOsint16x9" data-apercu="1">Aperçus</button>
+                      <button type="button" class="btn primary motion-render-btn" data-comp="MotionOsint16x9" data-apercu="0">Rendre MP4</button>
+                    </div>
+                  </div>
+                  <div class="motion-card">
+                    <div>
+                      <div class="motion-card-top"><h3>MotionOsint</h3><span class="pill-tag mono">1080×1920 · 30 fps</span></div>
+                      <p class="muted" style="margin-top:8px">Format vertical Reels / Shorts avec dossiers d'enquête, laser orbital et design sonore OSINT.</p>
+                    </div>
+                    <div class="actions" style="margin-top:0">
+                      <button type="button" class="btn secondary motion-render-btn" data-comp="MotionOsint" data-apercu="1">Aperçus</button>
+                      <button type="button" class="btn primary motion-render-btn" data-comp="MotionOsint" data-apercu="0">Rendre MP4</button>
+                    </div>
+                  </div>
+                  <div class="motion-card">
+                    <div>
+                      <div class="motion-card-top"><h3>MotionDoc</h3><span class="pill-tag mono">1080×1920 · 30 fps</span></div>
+                      <p class="muted" style="margin-top:8px">Habillage documentaire, cartes géographiques, coupures de presse et tableau d'indices.</p>
+                    </div>
+                    <div class="actions" style="margin-top:0">
+                      <button type="button" class="btn secondary motion-render-btn" data-comp="MotionDoc" data-apercu="1">Aperçus</button>
+                      <button type="button" class="btn primary motion-render-btn" data-comp="MotionDoc" data-apercu="0">Rendre MP4</button>
+                    </div>
+                  </div>
+                  <div class="motion-card">
+                    <div>
+                      <div class="motion-card-top"><h3>MotionDesign</h3><span class="pill-tag mono">1080×1920 · 30 fps</span></div>
+                      <p class="muted" style="margin-top:8px">Narration en 3 actes avec typographie animée et sous-titres synchronisés.</p>
+                    </div>
+                    <div class="actions" style="margin-top:0">
+                      <button type="button" class="btn secondary motion-render-btn" data-comp="MotionDesign" data-apercu="1">Aperçus</button>
+                      <button type="button" class="btn primary motion-render-btn" data-comp="MotionDesign" data-apercu="0">Rendre MP4</button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <!-- TAB 2B : DESIGNS & MÉDIAS (Galerie visuelle Styles + B-Rolls + Drapeaux + 24 SFX) -->
+          <section class="panel" id="panel-media">
+            <div class="dashboard-stack">
+              <div class="dash-head">
+                <div>
+                  <h1>Designs &amp; Bibliothèque Médias</h1>
+                  <p>Choisissez vos designs entraînés, prévisualisez vos B-rolls cinéma, écoutez vos 24 sons et parcourez les 29 drapeaux SVG.</p>
+                </div>
+                <div class="actions" style="margin-top:0">
+                  <button type="button" class="btn secondary" id="m-import-broll">+ B-Roll</button>
+                  <button type="button" class="btn secondary" id="m-import-image">+ Image</button>
+                  <button type="button" class="btn secondary" id="m-import-logo">+ Logo</button>
+                  <button type="button" class="btn secondary" id="m-import-music">+ Musique</button>
+                </div>
+              </div>
+
+              <div class="subtabs" id="media-subtabs">
+                <button type="button" class="subtab active" data-msub="designs">Styles &amp; Designs</button>
+                <button type="button" class="subtab" data-msub="brolls">B-Rolls Cinéma</button>
+                <button type="button" class="subtab" data-msub="sons">Sons, Drapeaux &amp; Fichiers</button>
+              </div>
+
+              <!-- Sous-onglet 1 : Galerie des Designs entraînés -->
+              <div class="subpanel active" id="msub-designs">
+                <div class="card" style="margin-bottom:14px">
+                  <div class="card-head">
+                    <div>
+                      <h2>Designs Face Caméra (entraînés)</h2>
+                      <div class="muted">Cliquez pour définir le style appliqué automatiquement à vos prochains montages face caméra.</div>
+                    </div>
+                    <button type="button" class="btn ghost" data-goto="style">Personnaliser finement →</button>
+                  </div>
+                  <div class="design-grid" id="lib-facecam-designs"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2>Designs Motion Design (sans visage)</h2>
+                      <div class="muted">Cliquez sur un design pour créer une nouvelle vidéo dans ce style.</div>
+                    </div>
+                  </div>
+                  <div class="design-grid" id="lib-motion-designs"></div>
+                </div>
+              </div>
+
+              <!-- Sous-onglet 2 : Galerie visuelle B-Rolls -->
+              <div class="subpanel" id="msub-brolls">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2>B-Rolls Cinéma disponibles</h2>
+                      <div class="muted">Cliquez sur un B-roll pour le visionner. Tous sont prêts pour vos montages face caméra et Motion Design.</div>
+                    </div>
+                    <div class="actions" style="margin-top:0">
+                      <button type="button" class="btn secondary" id="m-fetch-brolls">Télécharger B-rolls gratuits</button>
+                      <button type="button" class="btn ghost" id="m-refresh">Actualiser</button>
+                    </div>
+                  </div>
+                  <div id="m-broll-preview-wrap" class="player-wrap hidden" style="margin-bottom:14px">
+                    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+                      <strong id="m-broll-preview-title">Aperçu B-Roll</strong>
+                      <button type="button" class="btn ghost" id="m-broll-preview-close">Fermer</button>
+                    </div>
+                    <video id="m-broll-player" controls autoplay muted playsinline style="max-height:340px"></video>
+                  </div>
+                  <div id="m-brolls-visual" class="broll-grid"></div>
+                  <div id="m-brolls-list" class="files-list hidden"></div>
+                </div>
+              </div>
+
+              <!-- Sous-onglet 3 : Sons, Drapeaux SVG & Fichiers perso -->
+              <div class="subpanel" id="msub-sons">
+                <div class="card" style="margin-bottom:14px">
+                  <div class="card-head">
+                    <h2>Bruitages cinéma &amp; UI (24 sons)</h2>
+                    <div class="segmented" id="sfx-cat-tabs">
+                      <button type="button" class="seg-btn active" data-cat="all">Tous</button>
+                      <button type="button" class="seg-btn" data-cat="remotion">Montage</button>
+                      <button type="button" class="seg-btn" data-cat="cinema">Cinéma</button>
+                      <button type="button" class="seg-btn" data-cat="osint">OSINT</button>
+                      <button type="button" class="seg-btn" data-cat="custom">Perso</button>
+                    </div>
+                  </div>
+                  <div id="m-sfx-grid" class="sfx-grid"></div>
+                </div>
+
+                <div class="card" style="margin-bottom:14px">
+                  <div class="card-head">
+                    <div>
+                      <h2>Drapeaux vectoriels SVG intégrés</h2>
+                      <div class="muted">Affichés automatiquement dans les cartes et badges pays dès qu'un pays est cité.</div>
+                    </div>
+                  </div>
+                  <div id="m-flags-grid" class="flag-chip-grid"></div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="card">
+                    <div class="card-head"><h2>Musiques de fond</h2></div>
+                    <div id="m-music-list" class="files-list"></div>
+                  </div>
+                  <div class="card">
+                    <div class="card-head"><h2>Images &amp; Logos</h2></div>
+                    <div class="field"><label>Images &amp; captures (3-assets/images)</label><div id="m-images-list" class="files-list"></div></div>
+                    <div class="field"><label>Logos (3-assets/logos)</label><div id="m-logos-list" class="files-list"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="feedback" id="m-msg"></div>
+            </div>
+          </section>
+
+          <!-- TAB 2C : ÉDITEUR VISUEL DE STYLE & MOTEUR WHISPER -->
+          <section class="panel" id="panel-style">
+            <div class="dashboard-stack">
+              <div class="dash-head">
+                <div>
+                  <h1>Style de montage &amp; Moteur</h1>
+                  <p>Réglez votre identité visuelle Remotion Pro sans toucher au JSON et choisissez la vitesse de transcription.</p>
+                </div>
+                <button type="button" class="btn primary" id="st-save">Enregistrer le style</button>
+              </div>
+
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-head"><h2>Identité visuelle &amp; Sous-titres</h2></div>
+                  <div class="row-2">
+                    <div class="field">
+                      <label>Format par défaut</label>
+                      <select id="st-format">
+                        <option value="vertical">Vertical 9:16 (Reels / Shorts)</option>
+                        <option value="horizontal">Horizontal 16:9 (YouTube)</option>
+                        <option value="carre">Carré 1:1</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Look image</label>
+                      <select id="st-look">
+                        <option value="naturel">Naturel</option>
+                        <option value="moody">Moody (Cinéma)</option>
+                        <option value="chaud">Chaud</option>
+                        <option value="noir-blanc">Noir et blanc</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row-3">
+                    <div class="field">
+                      <label>Sous-titres</label>
+                      <select id="st-sub-mode">
+                        <option value="boite">Mot surligné</option>
+                        <option value="karaoke">Karaoké géant</option>
+                        <option value="phrase">Phrase simple</option>
+                        <option value="aucun">Aucun</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Police</label>
+                      <select id="st-sub-font">
+                        <option value="Montserrat">Montserrat</option>
+                        <option value="Inter">Inter</option>
+                        <option value="Poppins">Poppins</option>
+                        <option value="Bebas Neue">Bebas Neue</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Mots affichés</label>
+                      <input id="st-sub-max" type="number" min="1" max="10" value="3" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Position verticale des sous-titres : <strong id="st-sub-pos-val">0.78</strong> (0.60 centre · 0.78 sous le menton)</label>
+                    <input id="st-sub-pos" type="range" min="0.50" max="0.90" step="0.02" value="0.78" />
+                  </div>
+                  <div class="field">
+                    <label>Couleur d'accent</label>
+                    <div class="swatch-row">
+                      <button type="button" class="swatch-btn" data-color="#FFD400" style="background:#FFD400" title="Jaune"></button>
+                      <button type="button" class="swatch-btn" data-color="#22C55E" style="background:#22C55E" title="Vert"></button>
+                      <button type="button" class="swatch-btn" data-color="#EF4444" style="background:#EF4444" title="Rouge"></button>
+                      <button type="button" class="swatch-btn" data-color="#3B82F6" style="background:#3B82F6" title="Bleu"></button>
+                      <button type="button" class="swatch-btn" data-color="#F97316" style="background:#F97316" title="Orange"></button>
+                      <input id="st-color" type="color" value="#FFD400" style="width:44px;height:30px;padding:2px" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head"><h2>Rythme, Effets &amp; Transcription</h2></div>
+                  <div class="row-3">
+                    <div class="field">
+                      <label>Coupes des blancs</label>
+                      <select id="st-coupes">
+                        <option value="naturel">Naturel (0,6 s)</option>
+                        <option value="dynamique">Dynamique (0,3 s)</option>
+                        <option value="aucune">Aucune coupe</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Zooms caméra</label>
+                      <select id="st-zooms">
+                        <option value="mots">Phrases fortes</option>
+                        <option value="cycle">Cycle régulier</option>
+                        <option value="coupes">À chaque coupe</option>
+                        <option value="aucun">Aucun zoom</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Design sonore</label>
+                      <select id="st-sons">
+                        <option value="bruitages">Bruitages</option>
+                        <option value="bruitages+musique">Bruitages + musique</option>
+                        <option value="musique">Musique seule</option>
+                        <option value="aucun">Voix seule</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label>Effets graphiques autorisés</label>
+                    <div class="check-grid" id="st-effects-grid">
+                      <label class="check-line"><input type="checkbox" value="chiffres" checked /> Chiffres animés</label>
+                      <label class="check-line"><input type="checkbox" value="icones" checked /> Icônes Lucide</label>
+                      <label class="check-line"><input type="checkbox" value="listes" checked /> Listes cochées</label>
+                      <label class="check-line"><input type="checkbox" value="images" checked /> Images &amp; logos</label>
+                      <label class="check-line"><input type="checkbox" value="articles" checked /> Articles de presse</label>
+                      <label class="check-line"><input type="checkbox" value="brolls" checked /> Plans B-Roll</label>
+                      <label class="check-line"><input type="checkbox" value="cartes" checked /> Cartes géo</label>
+                      <label class="check-line"><input type="checkbox" value="drapeaux" checked /> Drapeaux SVG</label>
+                      <label class="check-line"><input type="checkbox" value="comparaisons" checked /> Comparaisons</label>
+                      <label class="check-line"><input type="checkbox" value="graphiques" checked /> Graphiques</label>
+                      <label class="check-line"><input type="checkbox" value="flashs" checked /> Flashs Or/Noir</label>
+                      <label class="check-line"><input type="checkbox" value="murs" checked /> Mur 3D visuels</label>
+                      <label class="check-line"><input type="checkbox" value="pilules" checked /> Pilules synchro</label>
+                      <label class="check-line"><input type="checkbox" value="duos" checked /> Duo de cartes</label>
+                      <label class="check-line"><input type="checkbox" value="badgesVerre" checked /> Badges verre</label>
+                      <label class="check-line"><input type="checkbox" value="recherches" checked /> Barre URL</label>
+                      <label class="check-line"><input type="checkbox" value="dates" checked /> Tuiles dates</label>
+                      <label class="check-line"><input type="checkbox" value="contacts" checked /> Bandeau contact</label>
+                    </div>
+                  </div>
+
+                  <div class="field" style="padding-top:10px;border-top:1px solid var(--line)">
+                    <label>Modèle de transcription locale (whisper.cpp)</label>
+                    <div class="row" style="flex-wrap:wrap">
+                      <span class="pill-tag" id="st-whisper-status">Vérification…</span>
+                      <button type="button" class="btn secondary" id="st-whisper-small">Installer Rapide (small · 480 Mo)</button>
+                      <button type="button" class="btn ghost" id="st-whisper-large">Utiliser Précis (large-v3-turbo)</button>
+                    </div>
+                  </div>
+                  <div class="feedback" id="st-msg"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3 : VISUEL -->
           <section class="panel" id="panel-visual">
             <div class="grid-2">
               <div class="card">
                 <div class="card-head">
                   <div>
                     <h2>Visuel de publication</h2>
-                    <div class="muted">Rendu PNG 1080px instantané + pilotable par MCP</div>
+                    <div class="muted">Rendu PNG 1080px instantané</div>
                   </div>
-                  <span class="pill-tag">graphic_engine</span>
+                  <span class="pill-tag">1080p PNG</span>
                 </div>
 
                 <div class="field">
@@ -437,16 +1030,17 @@
 
                 <div class="field">
                   <label>Sous-titre</label>
-                  <input id="g-subtitle" type="text" placeholder="Ex : 3 erreurs d'architecture que je vois chaque semaine." />
+                  <input id="g-subtitle" type="text" placeholder="Ex : 3 erreurs d'architecture à éviter." />
                 </div>
 
                 <div class="row-3">
                   <div class="field">
                     <label>Format</label>
                     <select id="g-platform">
-                      <option value="portrait_post">Portrait 4:5</option>
+                      <option value="portrait_post">Portrait 4:5 (LinkedIn / IG)</option>
+                      <option value="youtube_thumb">Miniature YouTube 16:9 (1920×1080)</option>
                       <option value="square_post">Carré 1:1</option>
-                      <option value="story_vertical">Vertical 9:16</option>
+                      <option value="story_vertical">Vertical 9:16 (Story / Reel)</option>
                     </select>
                   </div>
                   <div class="field">
@@ -468,7 +1062,7 @@
                 <div class="row-3">
                   <div class="field">
                     <label>Série (optionnel)</label>
-                    <input id="g-series" type="text" placeholder="Ex : DevSecOps" />
+                    <input id="g-series" type="text" placeholder="Ex : OSINT" />
                   </div>
                   <div class="field">
                     <label>N° épisode</label>
@@ -476,18 +1070,21 @@
                   </div>
                   <div class="field">
                     <label>Couleur accent</label>
-                    <input id="g-accent" type="text" placeholder="#7C3AED (défaut style)" />
+                    <input id="g-accent" type="text" placeholder="#18181B (défaut style)" />
                   </div>
                 </div>
 
                 <div class="row-2">
                   <div class="field">
-                    <label>Photo détourée</label>
-                    <select id="g-avatar"></select>
+                    <label>Photo / Miniature</label>
+                    <div class="row" style="margin-bottom:6px">
+                      <select id="g-avatar"></select>
+                      <button type="button" class="btn secondary" id="g-import-photo" style="white-space:nowrap">+ Importer</button>
+                    </div>
                     <div class="avatar-strip" id="g-avatar-strip"></div>
                   </div>
                   <div class="field">
-                    <label>Cartes / points (1 par ligne, max 3)</label>
+                    <label>Points clés (1 par ligne, max 3)</label>
                     <textarea id="g-cards" rows="4" placeholder="Point 1&#10;Point 2&#10;Point 3"></textarea>
                     <label class="check-line"><input type="checkbox" id="g-qr" /> Ajouter QR Code</label>
                   </div>
@@ -495,7 +1092,8 @@
 
                 <div class="actions">
                   <button type="button" class="btn primary" id="g-render">Générer le visuel PNG</button>
-                  <button type="button" class="btn secondary" id="g-copy-brief">Copier brief pour IA (MCP)</button>
+                  <button type="button" class="btn secondary" id="g-from-video">Extraire image d'une vidéo</button>
+                  <button type="button" class="btn ghost" id="g-copy-brief">Copier le brief</button>
                 </div>
                 <div class="feedback" id="g-msg"></div>
               </div>
@@ -513,7 +1111,7 @@
             </div>
           </section>
 
-          <!-- TAB 3 : CARROUSEL -->
+          <!-- TAB 4 : CARROUSEL -->
           <section class="panel" id="panel-carousel">
             <div class="grid-2">
               <div class="card">
@@ -531,7 +1129,7 @@
                 <div class="row-2">
                   <div class="field">
                     <label>Préfixe fichiers</label>
-                    <input id="c-prefix" type="text" placeholder="Ex : mon-carrousel-api" />
+                    <input id="c-prefix" type="text" placeholder="Ex : mon-carrousel" />
                   </div>
                   <div class="field">
                     <label>Thème</label>
@@ -553,7 +1151,8 @@
 
                 <div class="actions">
                   <button type="button" class="btn primary" id="c-render">Générer Carrousel + PDF</button>
-                  <button type="button" class="btn secondary" id="c-copy-brief">Copier brief pour IA (MCP)</button>
+                  <button type="button" class="btn secondary" id="c-from-video">Créer depuis ma dernière vidéo</button>
+                  <button type="button" class="btn ghost" id="c-copy-brief">Copier le brief</button>
                 </div>
                 <div class="feedback" id="c-msg"></div>
               </div>
@@ -574,56 +1173,69 @@
             </div>
           </section>
 
-          <!-- TAB 4 : ALERTES RADAR -->
+          <!-- TAB 5 : VEILLE CRÉATEURS -->
           <section class="panel" id="panel-radar">
             <div class="card">
               <div class="card-head">
                 <div>
-                  <h2>Alertes Radar (Discord)</h2>
-                  <div class="muted">Transforme n'importe quelle veille détectée en vidéo, visuel ou carrousel</div>
+                  <h2>Veille créateurs</h2>
+                  <div class="muted">Transformez une publication détectée en projet vidéo, visuel ou carrousel.</div>
                 </div>
-                <button type="button" class="btn primary" id="r-refresh">Charger les alertes</button>
+                <button type="button" class="btn primary" id="r-refresh">Charger la veille</button>
               </div>
               <div id="r-list" class="radar-list">
-                <span class="muted">Clique sur « Charger les alertes » pour interroger le radar.</span>
+                <span class="muted">Cliquez sur « Charger la veille » pour consulter les dernières publications suivies.</span>
               </div>
             </div>
           </section>
 
-          <!-- TAB 5 : REGLAGES & MCP -->
+          <!-- TAB 6 : PRÉFÉRENCES & CONNEXIONS -->
           <section class="panel" id="panel-settings">
-            <div class="grid-2">
+            <div class="dashboard-stack">
               <div class="card">
                 <div class="card-head">
-                  <h2>Ton IA</h2>
-                  <span class="pill-tag" id="s-groq-badge">Vérif…</span>
+                  <div>
+                    <h2>État du studio &amp; installation</h2>
+                    <div class="muted">Vérification rapide des outils locaux (pratique après un téléchargement depuis GitHub).</div>
+                  </div>
+                  <button type="button" class="btn secondary" data-goto="style">Personnaliser le style &amp; Whisper →</button>
                 </div>
-                <p class="muted" style="margin-bottom:12px">Motivy est piloté par ton IA. Vérifie ici qu'elle est bien branchée.</p>
-                <div class="ia-etat"></div>
-                <p class="muted petit ia-aide"></p>
-                <div class="actions">
-                  <button type="button" class="btn primary ia-brancher">Brancher Motivy</button>
-                  <button type="button" class="btn secondary ia-copier">Copier la phrase à dire à ton IA</button>
-                  <button type="button" class="btn secondary" id="s-profil">Mon profil et mes clés</button>
-                </div>
-                <div class="actions" style="margin-top:8px">
-                  <button type="button" class="btn ghost" id="s-open-videos">Ouvrir le dossier des vidéos</button>
-                  <button type="button" class="btn ghost" id="s-open-outputs">Ouvrir le dossier des créations</button>
-                </div>
-                <details class="avance">
-                  <summary>Configuration MCP (pour les développeurs)</summary>
-                  <textarea id="s-mcp-json" rows="9" class="mono" readonly></textarea>
-                  <button type="button" class="btn ghost" id="s-copy-mcp" style="margin-top:8px">Copier la configuration</button>
-                </details>
-                <div class="feedback" id="s-msg"></div>
+                <div class="diag-grid" id="s-diag-grid"></div>
               </div>
 
-              <div class="card">
-                <div class="card-head">
-                  <h2>Ton style et les règles du moteur</h2>
-                  <span class="muted">profil + guide</span>
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <h2>Profil, Clés &amp; Connecteurs</h2>
+                    <span class="pill-tag" id="s-groq-badge">Vérif…</span>
+                  </div>
+                  <p class="muted" style="margin-bottom:12px">Gérez votre profil, vos clés API (coffre Windows), vos dossiers locaux et la connexion Claude / Antigravity.</p>
+                  <div class="ia-etat"></div>
+                  <p class="muted petit ia-aide"></p>
+                  <div class="actions">
+                    <button type="button" class="btn primary" id="s-profil">Mon profil et mes clés</button>
+                    <button type="button" class="btn secondary ia-brancher">Connecter Claude / Antigravity</button>
+                    <button type="button" class="btn ghost ia-copier">Copier la commande rapide</button>
+                  </div>
+                  <div class="actions" style="margin-top:8px">
+                    <button type="button" class="btn ghost" id="s-open-videos">Dossier des vidéos</button>
+                    <button type="button" class="btn ghost" id="s-open-outputs">Dossier des créations</button>
+                  </div>
+                  <details class="avance">
+                    <summary>Configuration avancée (développeurs)</summary>
+                    <textarea id="s-mcp-json" rows="9" class="mono" readonly></textarea>
+                    <button type="button" class="btn ghost" id="s-copy-mcp" style="margin-top:8px">Copier la configuration</button>
+                  </details>
+                  <div class="feedback" id="s-msg"></div>
                 </div>
-                <pre class="rules-pre" id="s-rules">Chargement…</pre>
+
+                <div class="card">
+                  <div class="card-head">
+                    <h2>Style &amp; règles actives</h2>
+                    <span class="muted">profil + Remotion</span>
+                  </div>
+                  <pre class="rules-pre" id="s-rules">Chargement…</pre>
+                </div>
               </div>
             </div>
           </section>
@@ -631,61 +1243,62 @@
       </div>
     </div>
 
-    <!-- Accueil du premier lancement (et « Mon profil » dans les réglages) -->
+    <!-- Modale profil / premier lancement -->
     <div class="accueil-fond hidden" id="accueil">
       <form class="accueil" id="accueil-form" autocomplete="off">
         <div class="accueil-tete">
           <div class="accueil-etape" id="accueil-etape">Bienvenue</div>
-          <h2>Configurons Motivy pour toi</h2>
-          <p class="muted">Deux minutes. Tout reste sur ton PC ; les clés vont dans le coffre de Windows, jamais dans un fichier.</p>
+          <h2>Configuration de votre studio</h2>
+          <p class="muted">Tout reste sur votre ordinateur ; les clés sont stockées dans le coffre Windows.</p>
         </div>
 
         <fieldset class="accueil-bloc">
-          <legend>1. Toi</legend>
+          <legend>1. Identité</legend>
           <div class="grid-2">
-            <div class="field"><label for="a-nom">Ton nom (fin de vidéo, miniatures)</label><input id="a-nom" required maxlength="80" placeholder="Ex : Awa Koné" /></div>
-            <div class="field"><label for="a-signature">Ta signature (facultatif)</label><input id="a-signature" maxlength="120" placeholder="Ex : monsite.com ou @moncompte" /></div>
+            <div class="field"><label for="a-nom">Votre nom (fin de vidéo, miniatures)</label><input id="a-nom" required maxlength="80" placeholder="Ex : Alex Martin" /></div>
+            <div class="field"><label for="a-signature">Signature (facultatif)</label><input id="a-signature" maxlength="120" placeholder="Ex : monsite.com ou @moncompte" /></div>
           </div>
         </fieldset>
 
         <fieldset class="accueil-bloc">
-          <legend>2. Ton style</legend>
+          <legend>2. Style de montage</legend>
           <div class="field">
             <label for="a-profil-choix">Partir de</label>
             <select id="a-profil-choix"></select>
           </div>
           <div id="a-profil-nouveau" class="grid-3">
-            <div class="field"><label for="a-couleur">Couleur principale</label><input id="a-couleur" type="color" value="#872323" /></div>
-            <div class="field"><label for="a-accent">Couleur sur fond sombre</label><input id="a-accent" type="color" value="#f3a48e" /></div>
+            <div class="field"><label for="a-couleur">Couleur principale</label><input id="a-couleur" type="color" value="#18181b" /></div>
+            <div class="field"><label for="a-accent">Couleur d'accent</label><input id="a-accent" type="color" value="#ffd400" /></div>
             <div class="field"><label for="a-soustitres">Sous-titres</label>
-              <select id="a-soustitres"><option value="cou">Sous le menton, centrés</option><option value="cote">À côté de la tête</option></select></div>
+              <select id="a-soustitres"><option value="cou">Centrés</option><option value="cote">Sur le côté</option></select></div>
           </div>
-          <p class="muted petit">Tu pourras affiner ton style plus tard en discutant avec ton IA : « affine mon profil Motivy ».</p>
         </fieldset>
 
         <fieldset class="accueil-bloc">
-          <legend>3. Ton PC</legend>
-          <div class="field"><label for="a-dossier">Dossier où arrivent les vidéos du téléphone</label><input id="a-dossier" /></div>
-          <label class="case"><input type="checkbox" id="a-leger" /> Machine modeste : mode léger (pas de flou du décor, rendu bien plus rapide)</label>
+          <legend>3. Ordinateur</legend>
+          <div class="field"><label for="a-dossier">Dossier de réception téléphone</label><input id="a-dossier" /></div>
+          <label class="case"><input type="checkbox" id="a-leger" /> Mode léger (désactive le flou d'arrière-plan pour accélérer les rendus)</label>
         </fieldset>
 
         <fieldset class="accueil-bloc">
-          <legend>4. Facultatif</legend>
+          <legend>4. Clés optionnelles (coffre Windows)</legend>
           <div class="grid-2">
-            <div class="field"><label for="a-discord">Webhook Discord (alertes du radar)</label><input id="a-discord" type="password" placeholder="https://discord.com/api/webhooks/..." /><span class="etat" data-cle="discord_webhook"></span></div>
-            <div class="field"><label for="a-pixabay">Clé Pixabay (plans vidéo en 1080p)</label><input id="a-pixabay" type="password" placeholder="gratuite sur pixabay.com/api/docs" /><span class="etat" data-cle="pixabay"></span></div>
-            <div class="field"><label for="a-groq">Clé Groq (transcription rapide, idées du radar)</label><input id="a-groq" type="password" placeholder="gratuite sur console.groq.com" /><span class="etat" data-cle="groq"></span></div>
+            <div class="field"><label for="a-gemini">Clé Gemini API (montage auto recommandé)</label><input id="a-gemini" type="password" placeholder="aistudio.google.com/apikey" /><span class="etat" data-cle="gemini"></span></div>
+            <div class="field"><label for="a-anthropic">Clé Anthropic API (Claude)</label><input id="a-anthropic" type="password" placeholder="console.anthropic.com" /><span class="etat" data-cle="anthropic"></span></div>
+            <div class="field"><label for="a-groq">Clé Groq (rapide et gratuit)</label><input id="a-groq" type="password" placeholder="console.groq.com" /><span class="etat" data-cle="groq"></span></div>
+            <div class="field"><label for="a-pixabay">Clé Pixabay (plans B-roll)</label><input id="a-pixabay" type="password" placeholder="pixabay.com/api/docs" /><span class="etat" data-cle="pixabay"></span></div>
+            <div class="field"><label for="a-discord">Webhook Discord (veille)</label><input id="a-discord" type="password" placeholder="https://discord.com/api/webhooks/..." /><span class="etat" data-cle="discord_webhook"></span></div>
           </div>
-          <p class="muted petit">Laisse vide pour garder ce qui est déjà enregistré.</p>
+          <p class="muted petit">Laissez vide pour conserver les valeurs déjà enregistrées.</p>
         </fieldset>
 
         <fieldset class="accueil-bloc">
-          <legend>5. Ton IA</legend>
+          <legend>5. Connecteurs externes</legend>
           <div class="ia-etat"></div>
           <p class="muted petit ia-aide"></p>
           <div class="actions" style="margin-bottom:12px">
-            <button type="button" class="btn secondary ia-brancher">Brancher Motivy</button>
-            <button type="button" class="btn ghost ia-copier">Copier la phrase à dire à ton IA</button>
+            <button type="button" class="btn secondary ia-brancher">Connecter</button>
+            <button type="button" class="btn ghost ia-copier">Copier la commande rapide</button>
           </div>
         </fieldset>
 
@@ -696,6 +1309,7 @@
         </div>
       </form>
     </div>
+
     <script src="./app.js"></script>
   </body>
 </html>

@@ -1,0 +1,396 @@
+{
+  "voice": "fr-FR-HenriNeural",
+  "durationS": 25.584,
+  "words": [
+    {
+      "t": "Tu",
+      "start": 0.095,
+      "end": 0.23
+    },
+    {
+      "t": "crois",
+      "start": 0.241,
+      "end": 0.433
+    },
+    {
+      "t": "qu'Internet",
+      "start": 0.444,
+      "end": 0.94
+    },
+    {
+      "t": "passe",
+      "start": 0.951,
+      "end": 1.165
+    },
+    {
+      "t": "par",
+      "start": 1.176,
+      "end": 1.323
+    },
+    {
+      "t": "les",
+      "start": 1.334,
+      "end": 1.413
+    },
+    {
+      "t": "satellites",
+      "start": 1.424,
+      "end": 2.021
+    },
+    {
+      "t": "Faux",
+      "start": 2.793,
+      "end": 3.164
+    },
+    {
+      "t": "Plus",
+      "start": 3.941,
+      "end": 4.088
+    },
+    {
+      "t": "de",
+      "start": 4.099,
+      "end": 4.212
+    },
+    {
+      "t": "quatre-vingt-dix-neuf",
+      "start": 4.223,
+      "end": 5.0
+    },
+    {
+      "t": "pour",
+      "start": 5.011,
+      "end": 5.169
+    },
+    {
+      "t": "cent",
+      "start": 5.18,
+      "end": 5.293
+    },
+    {
+      "t": "de",
+      "start": 5.304,
+      "end": 5.428
+    },
+    {
+      "t": "toutes",
+      "start": 5.439,
+      "end": 5.642
+    },
+    {
+      "t": "tes",
+      "start": 5.653,
+      "end": 5.766
+    },
+    {
+      "t": "données",
+      "start": 5.777,
+      "end": 5.991
+    },
+    {
+      "t": "traversent",
+      "start": 6.002,
+      "end": 6.43
+    },
+    {
+      "t": "le",
+      "start": 6.441,
+      "end": 6.577
+    },
+    {
+      "t": "fond",
+      "start": 6.588,
+      "end": 6.745
+    },
+    {
+      "t": "des",
+      "start": 6.757,
+      "end": 6.858
+    },
+    {
+      "t": "océans",
+      "start": 6.869,
+      "end": 7.354
+    },
+    {
+      "t": "Plus",
+      "start": 8.131,
+      "end": 8.277
+    },
+    {
+      "t": "de",
+      "start": 8.288,
+      "end": 8.423
+    },
+    {
+      "t": "six",
+      "start": 8.435,
+      "end": 8.581
+    },
+    {
+      "t": "cents",
+      "start": 8.592,
+      "end": 8.727
+    },
+    {
+      "t": "câbles",
+      "start": 8.739,
+      "end": 9.02
+    },
+    {
+      "t": "sous-marins",
+      "start": 9.032,
+      "end": 9.459
+    },
+    {
+      "t": "soit",
+      "start": 9.764,
+      "end": 9.932
+    },
+    {
+      "t": "un",
+      "start": 9.944,
+      "end": 10.0
+    },
+    {
+      "t": "million",
+      "start": 10.011,
+      "end": 10.259
+    },
+    {
+      "t": "cinq",
+      "start": 10.27,
+      "end": 10.439
+    },
+    {
+      "t": "cent",
+      "start": 10.45,
+      "end": 10.574
+    },
+    {
+      "t": "mille",
+      "start": 10.586,
+      "end": 10.721
+    },
+    {
+      "t": "kilomètres",
+      "start": 10.732,
+      "end": 11.261
+    },
+    {
+      "t": "presque",
+      "start": 11.486,
+      "end": 11.813
+    },
+    {
+      "t": "quatre",
+      "start": 11.824,
+      "end": 12.095
+    },
+    {
+      "t": "fois",
+      "start": 12.106,
+      "end": 12.264
+    },
+    {
+      "t": "la",
+      "start": 12.275,
+      "end": 12.354
+    },
+    {
+      "t": "distance",
+      "start": 12.365,
+      "end": 12.748
+    },
+    {
+      "t": "Terre-Lune",
+      "start": 12.759,
+      "end": 13.277
+    },
+    {
+      "t": "À",
+      "start": 14.054,
+      "end": 14.178
+    },
+    {
+      "t": "l'intérieur",
+      "start": 14.189,
+      "end": 14.775
+    },
+    {
+      "t": "des",
+      "start": 15.034,
+      "end": 15.169
+    },
+    {
+      "t": "fibres",
+      "start": 15.18,
+      "end": 15.45
+    },
+    {
+      "t": "de",
+      "start": 15.462,
+      "end": 15.541
+    },
+    {
+      "t": "verre",
+      "start": 15.552,
+      "end": 15.721
+    },
+    {
+      "t": "fines",
+      "start": 15.732,
+      "end": 15.957
+    },
+    {
+      "t": "comme",
+      "start": 15.968,
+      "end": 16.149
+    },
+    {
+      "t": "un",
+      "start": 16.16,
+      "end": 16.216
+    },
+    {
+      "t": "cheveu",
+      "start": 16.227,
+      "end": 16.599
+    },
+    {
+      "t": "Mais",
+      "start": 17.376,
+      "end": 17.534
+    },
+    {
+      "t": "une",
+      "start": 17.545,
+      "end": 17.691
+    },
+    {
+      "t": "seule",
+      "start": 17.703,
+      "end": 17.894
+    },
+    {
+      "t": "ancre",
+      "start": 17.905,
+      "end": 18.131
+    },
+    {
+      "t": "de",
+      "start": 18.142,
+      "end": 18.232
+    },
+    {
+      "t": "cargo",
+      "start": 18.243,
+      "end": 18.57
+    },
+    {
+      "t": "mal",
+      "start": 18.581,
+      "end": 18.75
+    },
+    {
+      "t": "placée",
+      "start": 18.761,
+      "end": 19.167
+    },
+    {
+      "t": "et",
+      "start": 19.381,
+      "end": 19.459
+    },
+    {
+      "t": "tout",
+      "start": 19.471,
+      "end": 19.606
+    },
+    {
+      "t": "un",
+      "start": 19.617,
+      "end": 19.752
+    },
+    {
+      "t": "pays",
+      "start": 19.764,
+      "end": 20.011
+    },
+    {
+      "t": "peut",
+      "start": 20.023,
+      "end": 20.146
+    },
+    {
+      "t": "perdre",
+      "start": 20.158,
+      "end": 20.462
+    },
+    {
+      "t": "sa",
+      "start": 20.473,
+      "end": 20.574
+    },
+    {
+      "t": "connexion",
+      "start": 20.586,
+      "end": 21.047
+    },
+    {
+      "t": "en",
+      "start": 21.059,
+      "end": 21.126
+    },
+    {
+      "t": "une",
+      "start": 21.137,
+      "end": 21.25
+    },
+    {
+      "t": "seconde",
+      "start": 21.261,
+      "end": 21.712
+    },
+    {
+      "t": "Chaque",
+      "start": 22.489,
+      "end": 22.782
+    },
+    {
+      "t": "message",
+      "start": 22.793,
+      "end": 23.142
+    },
+    {
+      "t": "que",
+      "start": 23.153,
+      "end": 23.277
+    },
+    {
+      "t": "tu",
+      "start": 23.288,
+      "end": 23.412
+    },
+    {
+      "t": "envoies",
+      "start": 23.423,
+      "end": 23.637
+    },
+    {
+      "t": "traverse",
+      "start": 23.649,
+      "end": 24.02
+    },
+    {
+      "t": "d'abord",
+      "start": 24.032,
+      "end": 24.324
+    },
+    {
+      "t": "l'océan",
+      "start": 24.336,
+      "end": 24.797
+    }
+  ]
+}

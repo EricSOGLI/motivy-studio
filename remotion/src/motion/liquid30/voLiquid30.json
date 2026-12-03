@@ -1,0 +1,366 @@
+{
+  "voice": "fr-FR-DeniseNeural",
+  "durationS": 29.856,
+  "words": [
+    {
+      "t": "Vous",
+      "start": 0.097,
+      "end": 0.18
+    },
+    {
+      "t": "avez",
+      "start": 0.192,
+      "end": 0.439
+    },
+    {
+      "t": "trois",
+      "start": 0.451,
+      "end": 0.64
+    },
+    {
+      "t": "secondes",
+      "start": 0.651,
+      "end": 1.111
+    },
+    {
+      "t": "pour",
+      "start": 1.123,
+      "end": 1.288
+    },
+    {
+      "t": "capter",
+      "start": 1.3,
+      "end": 1.583
+    },
+    {
+      "t": "l'attention",
+      "start": 1.595,
+      "end": 2.173
+    },
+    {
+      "t": "Pas",
+      "start": 2.983,
+      "end": 3.125
+    },
+    {
+      "t": "une",
+      "start": 3.137,
+      "end": 3.255
+    },
+    {
+      "t": "de",
+      "start": 3.267,
+      "end": 3.373
+    },
+    {
+      "t": "plus",
+      "start": 3.384,
+      "end": 3.821
+    },
+    {
+      "t": "Après",
+      "start": 4.634,
+      "end": 4.976
+    },
+    {
+      "t": "ça",
+      "start": 4.988,
+      "end": 5.248
+    },
+    {
+      "t": "votre",
+      "start": 5.495,
+      "end": 5.755
+    },
+    {
+      "t": "prospect",
+      "start": 5.766,
+      "end": 6.285
+    },
+    {
+      "t": "scrolle",
+      "start": 6.297,
+      "end": 6.722
+    },
+    {
+      "t": "ferme",
+      "start": 7.016,
+      "end": 7.276
+    },
+    {
+      "t": "la",
+      "start": 7.288,
+      "end": 7.406
+    },
+    {
+      "t": "page",
+      "start": 7.417,
+      "end": 7.771
+    },
+    {
+      "t": "et",
+      "start": 7.783,
+      "end": 7.842
+    },
+    {
+      "t": "passe",
+      "start": 7.854,
+      "end": 8.066
+    },
+    {
+      "t": "à",
+      "start": 8.078,
+      "end": 8.137
+    },
+    {
+      "t": "autre",
+      "start": 8.149,
+      "end": 8.349
+    },
+    {
+      "t": "chose",
+      "start": 8.361,
+      "end": 8.774
+    },
+    {
+      "t": "Mais",
+      "start": 9.601,
+      "end": 9.707
+    },
+    {
+      "t": "quand",
+      "start": 9.719,
+      "end": 9.861
+    },
+    {
+      "t": "votre",
+      "start": 9.872,
+      "end": 10.144
+    },
+    {
+      "t": "message",
+      "start": 10.155,
+      "end": 10.545
+    },
+    {
+      "t": "est",
+      "start": 10.556,
+      "end": 10.604
+    },
+    {
+      "t": "fluide",
+      "start": 10.615,
+      "end": 10.969
+    },
+    {
+      "t": "et",
+      "start": 10.981,
+      "end": 11.028
+    },
+    {
+      "t": "visuel",
+      "start": 11.04,
+      "end": 11.547
+    },
+    {
+      "t": "tout",
+      "start": 11.771,
+      "end": 11.889
+    },
+    {
+      "t": "change",
+      "start": 11.901,
+      "end": 12.361
+    },
+    {
+      "t": "Chaque",
+      "start": 13.184,
+      "end": 13.443
+    },
+    {
+      "t": "écran",
+      "start": 13.455,
+      "end": 13.785
+    },
+    {
+      "t": "s'enchaîne",
+      "start": 13.797,
+      "end": 14.316
+    },
+    {
+      "t": "avec",
+      "start": 14.328,
+      "end": 14.564
+    },
+    {
+      "t": "clarté",
+      "start": 14.575,
+      "end": 15.118
+    },
+    {
+      "t": "Vos",
+      "start": 15.932,
+      "end": 16.12
+    },
+    {
+      "t": "chiffres",
+      "start": 16.132,
+      "end": 16.439
+    },
+    {
+      "t": "prennent",
+      "start": 16.45,
+      "end": 16.722
+    },
+    {
+      "t": "vie",
+      "start": 16.733,
+      "end": 16.922
+    },
+    {
+      "t": "vos",
+      "start": 17.264,
+      "end": 17.37
+    },
+    {
+      "t": "idées",
+      "start": 17.382,
+      "end": 17.641
+    },
+    {
+      "t": "marquent",
+      "start": 17.653,
+      "end": 17.948
+    },
+    {
+      "t": "les",
+      "start": 17.96,
+      "end": 18.054
+    },
+    {
+      "t": "esprits",
+      "start": 18.066,
+      "end": 18.502
+    },
+    {
+      "t": "et",
+      "start": 18.856,
+      "end": 18.891
+    },
+    {
+      "t": "vos",
+      "start": 18.903,
+      "end": 19.033
+    },
+    {
+      "t": "vues",
+      "start": 19.045,
+      "end": 19.174
+    },
+    {
+      "t": "deviennent",
+      "start": 19.186,
+      "end": 19.552
+    },
+    {
+      "t": "des",
+      "start": 19.564,
+      "end": 19.646
+    },
+    {
+      "t": "clients",
+      "start": 19.658,
+      "end": 20.047
+    },
+    {
+      "t": "En",
+      "start": 20.861,
+      "end": 20.991
+    },
+    {
+      "t": "trente",
+      "start": 21.002,
+      "end": 21.262
+    },
+    {
+      "t": "secondes",
+      "start": 21.274,
+      "end": 21.733
+    },
+    {
+      "t": "capter",
+      "start": 21.946,
+      "end": 22.382
+    },
+    {
+      "t": "expliquer",
+      "start": 22.665,
+      "end": 23.113
+    },
+    {
+      "t": "clairement",
+      "start": 23.125,
+      "end": 23.573
+    },
+    {
+      "t": "et",
+      "start": 23.821,
+      "end": 23.844
+    },
+    {
+      "t": "convertir",
+      "start": 23.856,
+      "end": 24.599
+    },
+    {
+      "t": "Transformez",
+      "start": 25.413,
+      "end": 25.932
+    },
+    {
+      "t": "votre",
+      "start": 25.943,
+      "end": 26.191
+    },
+    {
+      "t": "message",
+      "start": 26.203,
+      "end": 26.58
+    },
+    {
+      "t": "en",
+      "start": 26.592,
+      "end": 26.651
+    },
+    {
+      "t": "une",
+      "start": 26.663,
+      "end": 26.816
+    },
+    {
+      "t": "vidéo",
+      "start": 26.828,
+      "end": 27.146
+    },
+    {
+      "t": "claire",
+      "start": 27.158,
+      "end": 27.571
+    },
+    {
+      "t": "fluide",
+      "start": 27.866,
+      "end": 28.219
+    },
+    {
+      "t": "et",
+      "start": 28.231,
+      "end": 28.266
+    },
+    {
+      "t": "mémorable",
+      "start": 28.278,
+      "end": 29.033
+    }
+  ]
+}

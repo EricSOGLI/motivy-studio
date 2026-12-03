@@ -28,6 +28,7 @@ PLATFORM_SIZES = {
     "square_post":       (1080, 1080),  # 1:1 Instagram / LinkedIn / Facebook
     "portrait_post":     (1080, 1350),  # 4:5 Post Carrousel / Affiche
     "story_vertical":    (1080, 1920),  # 9:16 Story / Reel / TikTok
+    "youtube_thumb":     (1920, 1080),  # 16:9 Miniature YouTube HD
 }
 
 DEFAULT_TAGS = ["Architecture web", "Cybersécurité", "Agents IA", "Mobile Flutter"]
@@ -545,6 +546,23 @@ def palette(slug, cfg):
         return dict(bg=(23, 10, 9), fg=(248, 238, 236), muted=(195, 168, 164), accent=a, kicker=(240, 181, 82),
                     accent_text=(240, 138, 132), on_accent=WHITE, surface=(40, 22, 20), on_surface=(248, 238, 236),
                     border=(70, 40, 37), track=(48, 26, 24))
+    if slug == "editorial_paper":
+        a = acc or (200, 75, 49)  # Terracotta éditorial
+        ink = (17, 17, 19)
+        return dict(bg=(247, 245, 240), fg=ink, muted=(98, 96, 92), accent=a, kicker=a,
+                    accent_text=a, on_accent=WHITE, surface=WHITE, on_surface=ink,
+                    border=(228, 226, 220), track=(232, 230, 224), bar=ink, on_bar=WHITE)
+    if slug == "journal_presse":
+        a = acc or (29, 78, 216)  # Bleu éditorial presse
+        ink = (15, 15, 17)
+        return dict(bg=(250, 248, 243), fg=ink, muted=(88, 88, 96), accent=a, kicker=a,
+                    accent_text=a, on_accent=WHITE, surface=WHITE, on_surface=ink,
+                    border=(222, 220, 214), track=(228, 226, 220), bar=ink, on_bar=WHITE)
+    if slug == "minimal_studio":
+        a = acc or (229, 169, 59)  # Ambre studio sur monochrome sombre
+        return dict(bg=(11, 11, 13), fg=(250, 250, 250), muted=(161, 161, 170), accent=a, kicker=a,
+                    accent_text=a, on_accent=(11, 11, 13), surface=(24, 24, 27), on_surface=(250, 250, 250),
+                    border=(39, 39, 42), track=(39, 39, 42))
     # creator_green
     return dict(bg=(22, 40, 29), fg=WHITE, muted=(186, 212, 194), accent=(150, 210, 170), kicker=(186, 212, 194),
                 on_accent=(22, 40, 29), surface=(226, 240, 230), on_surface=(22, 40, 29), border=(74, 112, 86),
@@ -571,10 +589,16 @@ STYLES = {
                     cta=("Commencer gratuitement", "arrow_right", "accent")),
     "encre_carmin": dict(avatar="cutout", title_weight="black", kicker_mono=True,
                         cta=("Commencer gratuitement", "arrow_right", "accent")),
+    "editorial_paper": dict(avatar="cutout", title_weight="black", kicker_mono=True,
+                            cta=("Lire la suite", "arrow_right", "accent")),
+    "journal_presse": dict(avatar="cutout", title_weight="black", kicker_upper=True,
+                           cta=("Découvrir l'analyse", "arrow_right", "accent")),
+    "minimal_studio": dict(avatar="cutout", title_weight="black", kicker_mono=True,
+                           cta=("Voir la vidéo", "arrow_up_right", "accent")),
 }
-LIGHT_STYLES = {"clean_light", "sunny", "creme_ambre", "creme_carmin"}
+LIGHT_STYLES = {"clean_light", "sunny", "creme_ambre", "creme_carmin", "editorial_paper", "journal_presse"}
 ROUND_TITLE_STYLES = {"creme_ambre"}
-JAKARTA_TITLE_STYLES = {"creme_carmin", "encre_carmin"}
+JAKARTA_TITLE_STYLES = {"creme_carmin", "encre_carmin", "editorial_paper", "journal_presse", "minimal_studio"}
 
 
 def _halftone(img, x0, y0, w, h, step, color, max_r, fade="right"):

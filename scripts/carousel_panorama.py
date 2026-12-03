@@ -17,6 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / 'python' / 'fonts'
 SW, SH = 1080, 1350
 THEMES = {
+    'editorial_clair': dict(light=True, g1='#f7f5f0', g2='#f7f5f0', g3='#f7f5f0', base='#f7f5f0', fg='#111113', muted='#62605c', acc='#c84b31', hi='#111113', card='#ffffff', border='#e4e2dc', wave=False),
+    'journal_matin': dict(light=True, g1='#faf8f3', g2='#faf8f3', g3='#faf8f3', base='#faf8f3', fg='#0f0f11', muted='#585860', acc='#1d4ed8', hi='#0f0f11', card='#ffffff', border='#dedcd6', wave=False),
+    'minimal_noir': dict(light=False, g1='#0b0b0d', g2='#0b0b0d', g3='#0b0b0d', base='#0b0b0d', fg='#fafafa', muted='#a1a1aa', acc='#e5a93b', hi='#fafafa', card='#141417', border='#27272a', wave=False),
     'vert': dict(g1='#0b3b34', g2='#08302b', g3='#0a3a33', base='#021110', acc='#5eead4', card='rgba(8, 22, 20, 0.95)'),
     'nuit': dict(g1='#13265a', g2='#0d1d47', g3='#16306b', base='#050b1c', acc='#7cc4ff', card='rgba(8, 15, 36, 0.95)'),
     'anthracite': dict(g1='#2a2a2e', g2='#1f1f23', g3='#302620', base='#0c0c0e', acc='#ff8a3d', card='rgba(18, 18, 21, 0.95)'),
@@ -29,11 +32,28 @@ CSS = """
 @font-face { font-family: Jakarta; src: url(fonts/PlusJakartaSans.ttf); font-weight: 200 800; }
 @font-face { font-family: PoppinsBlack; src: url(fonts/Poppins-Black.ttf); }
 @font-face { font-family: Mono; src: url(fonts/IBMPlexMono-Medium.ttf); }
+@font-face { font-family: SerifEd; src: url(fonts/InstrumentSerif-Italic.ttf); }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { width: WIDTHpx; height: 1350px; overflow: hidden; font-family: Jakarta, sans-serif; color: #f4f7f6;
+body { width: WIDTHpx; height: 1350px; overflow: hidden; font-family: Jakarta, sans-serif; color: var(--fg, #f4f7f6);
   background: radial-gradient(1400px 900px at 10% 15%, var(--g1) 0%, transparent 70%),
               radial-gradient(1600px 1000px at 55% 90%, var(--g2) 0%, transparent 70%),
               radial-gradient(1400px 900px at 95% 20%, var(--g3) 0%, transparent 70%), var(--base); position: relative; }
+body.light-ed { background: var(--base); color: var(--fg); }
+body.light-ed .slide { border-right: 1px solid var(--border); }
+body.light-ed .nav { color: var(--muted); justify-content: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 18px; }
+body.light-ed .nav span.on { background: var(--fg); color: #ffffff; }
+body.light-ed .kicker { border: 1.5px solid var(--acc); color: var(--acc); background: transparent; font-family: Mono, monospace; font-size: 20px; }
+body.light-ed .title { font-family: Jakarta, sans-serif; font-weight: 800; background: none; -webkit-background-clip: initial; color: var(--fg); letter-spacing: -0.03em; }
+body.light-ed .title em, body.light-ed .title i { font-family: SerifEd, Georgia, serif; font-weight: 400; color: var(--acc); }
+body.light-ed .sub { color: var(--muted); }
+body.light-ed .card { background: var(--card); border: 1.5px solid var(--border); box-shadow: 0 12px 30px rgba(17, 17, 19, 0.06); border-radius: 20px; }
+body.light-ed .card p { color: #27272a; }
+body.light-ed .card b { color: var(--acc); }
+body.light-ed .dock { background: #ffffff; border: 1.5px solid var(--border); color: var(--fg); }
+body.light-ed .dock .who em { color: var(--muted); }
+body.light-ed .dock .cta { background: var(--fg); color: #ffffff; }
+body.light-ed .num { color: var(--muted); }
+body.light-ed .photo { filter: drop-shadow(0 18px 28px rgba(17, 17, 19, 0.16)); }
 .wave { position: absolute; inset: 0; width: WIDTHpx; height: 1350px; }
 .wave path { fill: none; stroke: var(--hi, #facc15); stroke-width: 5; opacity: 0.85; }
 .wave path.soft { stroke: var(--acc); stroke-width: 2; opacity: 0.25; }
@@ -84,8 +104,9 @@ def build(spec_path, out_dir, prefix):
     work = out_dir / f'.{prefix}_build'
     shutil.rmtree(work, ignore_errors=True)
     (work / 'fonts').mkdir(parents=True)
-    for f in ['PlusJakartaSans.ttf', 'Poppins-Black.ttf', 'IBMPlexMono-Medium.ttf']:
-        shutil.copy(FONTS / f, work / 'fonts' / f)
+    for f in ['PlusJakartaSans.ttf', 'Poppins-Black.ttf', 'IBMPlexMono-Medium.ttf', 'InstrumentSerif-Italic.ttf']:
+        if (FONTS / f).exists():
+            shutil.copy(FONTS / f, work / 'fonts' / f)
 
     nav = spec['nav']
     html = []
@@ -109,12 +130,18 @@ def build(spec_path, out_dir, prefix):
   {photo}
   <div class="dock"><span class="who">{spec.get('nom', '')}<em>{spec.get('handle', '')}</em></span><span class="cta">{s.get('cta', 'Glisse')}</span></div>
 </div>''')
-    # Ligne continue qui traverse toutes les slides : elle invite à glisser
+    tcfg = THEMES.get(spec.get('theme', 'editorial_clair'), THEMES['editorial_clair'])
+    show_wave = tcfg.get('wave', True)
     pts = ' '.join(f'C {i * SW + 360} {1180 - (i % 2) * 260}, {i * SW + 720} {900 + (i % 2) * 260}, {(i + 1) * SW} {1040}' for i in range(n))
-    wave = f'''<svg class="wave" viewBox="0 0 {width} 1350"><path d="M 0 1040 {pts}"/>
+    wave = (
+        f'''<svg class="wave" viewBox="0 0 {width} 1350"><path d="M 0 1040 {pts}"/>
       <path class="soft" d="M 0 300 {' '.join(f'S {i * SW + 700} {200 + (i % 2) * 180}, {(i + 1) * SW} 300' for i in range(n))}"/></svg>'''
-    theme = ':root {' + ''.join(f' --{k}: {v};' for k, v in THEMES[spec.get('theme', 'vert')].items()) + ' }'
-    doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{theme}{CSS.replace("WIDTH", str(width))}</style></head><body>{wave}{"".join(html)}</body></html>'
+        if show_wave else ''
+    )
+    css_vars = {k: v for k, v in tcfg.items() if isinstance(v, str)}
+    theme = ':root {' + ''.join(f' --{k}: {v};' for k, v in css_vars.items()) + ' }'
+    body_cls = ' class="light-ed"' if tcfg.get('light') else ''
+    doc = f'<!doctype html><html><head><meta charset="utf-8"><style>{theme}{CSS.replace("WIDTH", str(width))}</style></head><body{body_cls}>{wave}{"".join(html)}</body></html>'
     (work / 'index.html').write_text(doc, encoding='utf-8')
 
     pano = work / 'pano.png'

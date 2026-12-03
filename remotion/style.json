@@ -1,0 +1,29 @@
+{
+  "format": "horizontal",
+  "sousTitres": {
+    "mode": "boite",
+    "position": 0.84,
+    "police": "Montserrat",
+    "maxMots": 3,
+    "majuscules": false
+  },
+  "couleur": "#FFD400",
+  "texteSurCouleur": "#111111",
+  "coupes": "naturel",
+  "zooms": "mots",
+  "effets": [
+    "chiffres",
+    "icones",
+    "listes",
+    "images",
+    "articles",
+    "brolls",
+    "cartes",
+    "drapeaux",
+    "comparaisons",
+    "graphiques"
+  ],
+  "sons": "bruitages",
+  "look": "moody",
+  "presetId": "editorial-presse"
+}

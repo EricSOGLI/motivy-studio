@@ -32,7 +32,9 @@ if str(ROOT_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT_DIR / "scripts"))
 
 from . import config as _cfg
+from . import director
 from . import motion
+from . import remotion_engine
 
 _JOBS_LOCK = threading.Lock()
 _JOBS: dict[str, dict[str, Any]] = {}
@@ -168,6 +170,31 @@ def _project_dir(slug: str) -> Path:
 def _project_status(proj_dir: Path) -> dict[str, Any]:
     proj_file = proj_dir / "projet.json"
     data = json.loads(proj_file.read_text(encoding="utf-8"))
+    if data.get("style_mode") == remotion_engine.MODE:
+        with _JOBS_LOCK:
+            active_job = next((j for j in reversed(list(_JOBS.values()))
+                               if j["slug"] == proj_dir.name and j["status"] == "running"), None)
+        mf = remotion_engine.fichier_montage(proj_dir.name)
+        base = {
+            "slug": proj_dir.name,
+            "name": data.get("title") or proj_dir.name,
+            "style_mode": remotion_engine.MODE,
+            "sfx_level": "bruitages",
+            "format": data.get("format", "9:16"),
+            "look": data.get("look", "naturel"),
+            "palette": data.get("palette", "#FFD400"),
+            "takes": data.get("takes", []),
+            "assets_photos": [],
+            "voiceover_audio": None,
+            "music_file": data.get("music_file"),
+            "script": data.get("script", ""),
+            "has_scenes": mf.exists(),
+            "preview_ready": False,
+            "active_job": active_job,
+            "updated_at": max(proj_file.stat().st_mtime, mf.stat().st_mtime if mf.exists() else 0),
+        }
+        base.update(remotion_engine.statut(proj_dir, data))
+        return base
     if data.get("style_mode") == motion.MODE:
         with _JOBS_LOCK:
             active_job = next((j for j in reversed(list(_JOBS.values()))
@@ -270,7 +297,13 @@ def get_project(slug: str) -> dict[str, Any]:
     config_data = json.loads(proj_file.read_text(encoding="utf-8"))
     scenes_path = pdir / config_data.get("scenes", "scenes.py")
     scenes_css_path = pdir / "scenes.css"
-    status["config"] = motion.lire(slug) if config_data.get("style_mode") == motion.MODE else config_data
+    mode = config_data.get("style_mode")
+    if mode == remotion_engine.MODE:
+        status["config"] = remotion_engine.lire(slug) or config_data
+    elif mode == motion.MODE:
+        status["config"] = motion.lire(slug)
+    else:
+        status["config"] = config_data
     status["scenes_code"] = scenes_path.read_text(encoding="utf-8") if scenes_path.exists() else ""
     status["scenes_css"] = scenes_css_path.read_text(encoding="utf-8") if scenes_css_path.exists() else ""
     return status
@@ -293,12 +326,14 @@ def create_video_project(
 ) -> dict[str, Any]:
     if style_mode == "motion_roger":  # ancien nom
         style_mode = motion.MODE
-    if style_mode != motion.MODE:
-        raise ValueError(f"style_mode invalide : Motivy n'a plus qu'un moteur, « {motion.MODE} » (le style vient du profil).")
-    if style_mode == "rural":
-        fmt = "16:9"
-    if fmt not in ("9:16", "16:9"):
-        raise ValueError("Format invalide : choisir '9:16' ou '16:9'.")
+    if style_mode not in (motion.MODE, remotion_engine.MODE):
+        raise ValueError(
+            f"style_mode invalide : choisir « {remotion_engine.MODE} » (Remotion Pro) ou « {motion.MODE} » (Motivy Classic)."
+        )
+    if fmt not in ("9:16", "16:9", "1:1"):
+        raise ValueError("Format invalide : choisir '9:16', '16:9' ou '1:1'.")
+    if style_mode == motion.MODE and fmt == "1:1":
+        raise ValueError("Le format 1:1 nécessite le moteur « remotion ».")
     video_paths = video_paths or []
     if not video_paths and not (style_mode == "vlog" and (photo_paths or voiceover_path)):
         raise ValueError("Fournir au moins un chemin de vidéo.")
@@ -339,6 +374,20 @@ def create_video_project(
     pdir.mkdir(parents=True, exist_ok=True)
     (pdir / "work").mkdir(exist_ok=True)
     (pdir / "rendus").mkdir(exist_ok=True)
+
+    if style_mode == remotion_engine.MODE:
+        remotion_engine.creer(
+            pdir,
+            base_slug,
+            name,
+            resolved_paths,
+            script=script,
+            fmt=fmt,
+            look=look,
+            music_path=music_resolved,
+        )
+        emit_event("project_updated", {"slug": base_slug})
+        return get_project(base_slug)
 
     if style_mode == motion.MODE:
         motion.creer(pdir, base_slug, name, resolved_paths, script, plage)
@@ -394,7 +443,12 @@ def update_video_config(slug: str, patch: dict[str, Any]) -> dict[str, Any]:
     if not proj_file.exists():
         raise FileNotFoundError(f"Projet introuvable : {slug}")
 
-    if json.loads(proj_file.read_text(encoding="utf-8")).get("style_mode") == motion.MODE:
+    mode = json.loads(proj_file.read_text(encoding="utf-8")).get("style_mode")
+    if mode == remotion_engine.MODE:
+        remotion_engine.modifier(slug, pdir, patch)
+        emit_event("project_updated", {"slug": slug})
+        return get_project(slug)
+    if mode == motion.MODE:
         motion.modifier(slug, patch)
         emit_event("project_updated", {"slug": slug})
         return get_project(slug)
@@ -415,6 +469,8 @@ def get_transcript(slug: str) -> dict[str, Any]:
     if not proj_file.exists():
         raise FileNotFoundError(f"Projet introuvable : {slug}")
     data = json.loads(proj_file.read_text(encoding="utf-8"))
+    if data.get("style_mode") == remotion_engine.MODE:
+        return {"slug": slug, "script": data.get("script", ""), **remotion_engine.transcription(pdir)}
     if data.get("style_mode") == motion.MODE:
         return {"slug": slug, "script": motion.lire(slug).get("script", ""), **motion.transcription(pdir)}
     work = pdir / "work"
@@ -445,18 +501,27 @@ def start_video_job(slug: str, steps: list[str] | None = None, redo: list[str] |
     if not proj_file.exists():
         raise FileNotFoundError(f"Projet introuvable : {slug}")
 
-    if json.loads(proj_file.read_text(encoding="utf-8")).get("style_mode") != motion.MODE:
-        raise RuntimeError("Ce projet n'est pas un projet motion (ancien moteur retiré). Recrée-le avec Motivy.")
-    valid_steps = [s for s in (steps or []) if s in motion.ETAPES]
-    valid_redo: list[str] = []
-    cmds = motion.commandes(pdir, valid_steps)
-    cwd = motion.ROOT_DIR
+    mode = json.loads(proj_file.read_text(encoding="utf-8")).get("style_mode")
+    if mode == remotion_engine.MODE:
+        valid_steps = [s for s in (steps or []) if s in remotion_engine.ETAPES]
+        valid_redo = [s for s in (redo or []) if s in remotion_engine.ETAPES]
+        cmds = remotion_engine.commandes(pdir, valid_steps, valid_redo)
+        cwd = remotion_engine.REMOTION_DIR
+        all_etapes = remotion_engine.ETAPES
+    elif mode == motion.MODE:
+        valid_steps = [s for s in (steps or []) if s in motion.ETAPES]
+        valid_redo = []
+        cmds = motion.commandes(pdir, valid_steps)
+        cwd = motion.ROOT_DIR
+        all_etapes = motion.ETAPES
+    else:
+        raise RuntimeError("Ce projet n'est ni un projet Remotion Pro ni un projet Motion (ancien moteur retiré). Recrée-le avec Motivy.")
 
     job_id = f"job_{uuid.uuid4().hex[:10]}"
     job = {
         "job_id": job_id,
         "slug": slug,
-        "steps": valid_steps or motion.ETAPES,
+        "steps": valid_steps or all_etapes,
         "redo": valid_redo,
         "status": "running",
         "current_step": None,
@@ -761,11 +826,14 @@ def get_rules(profil: str | None = None) -> dict[str, Any]:
     p = _profils._moteur.charger(nom)
     moteur = ROOT_DIR / "publisher" / "videos" / "GUIDE_MONTAGE_AGENT.md"
     carousel_guide = ROOT_DIR / "GUIDE_VISUELS_ET_PUBLICATIONS_CLAUDE_CODE.md"
+    remotion_effets = ROOT_DIR / "skills" / "motivy-remotion" / "references" / "effets.md"
     return {
         "profil_nom": nom,
         "profil": {k: v for k, v in p.items() if not k.startswith("_")},
         "guide_profil": p.get("_guide", ""),
         "video_rules": moteur.read_text(encoding="utf-8") if moteur.exists() else "",
+        "remotion_style": remotion_engine.lire_style(),
+        "remotion_guide": remotion_effets.read_text(encoding="utf-8") if remotion_effets.exists() else "",
         "carousel_guide": carousel_guide.read_text(encoding="utf-8")[:6000] if carousel_guide.exists() else "",
     }
 
@@ -776,6 +844,7 @@ SFX_ALLOWED_EXTS = {".mp3", ".wav", ".ogg", ".flac", ".m4a"}
 
 def list_local_sfx() -> list[dict[str, Any]]:
     files: list[dict[str, Any]] = []
+    files.extend(remotion_engine.lister_sfx())
     if SFX_BUNDLED_DIR.exists():
         for p in sorted(SFX_BUNDLED_DIR.iterdir(), key=lambda x: x.name.lower()):
             if p.is_file() and p.suffix.lower() in SFX_ALLOWED_EXTS:
@@ -1025,7 +1094,335 @@ def get_radar_alerts(limit: int = 12) -> list[dict[str, Any]]:
     return radar.alertes(limit)
 
 
+def remotion_info() -> dict[str, Any]:
+    return remotion_engine.info()
+
+
+def remotion_style(patch: dict[str, Any] | None = None) -> dict[str, Any]:
+    if patch:
+        out = remotion_engine.ecrire_style(patch)
+        emit_event("remotion_style_updated", {"style": out})
+        return out
+    return remotion_engine.lire_style()
+
+
+def remotion_storyboard(slug: str, ouvrir: bool = True) -> dict[str, Any]:
+    _project_dir(slug)
+    return remotion_engine.lancer_storyboard(slug, ouvrir=ouvrir)
+
+
+def remotion_storyboard_feedback(slug: str) -> dict[str, Any]:
+    _project_dir(slug)
+    return remotion_engine.lire_retours(slug)
+
+
+def remotion_storyboard_data(slug: str) -> dict[str, Any]:
+    _project_dir(slug)
+    return remotion_engine.lire_storyboard_data(slug)
+
+
+def remotion_save_retours(
+    slug: str,
+    tout_est_bon: bool,
+    general: str = "",
+    changements: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    _project_dir(slug)
+    out = remotion_engine.enregistrer_retours(slug, tout_est_bon, general, changements)
+    emit_event("storyboard_retours_saved", {"slug": slug, "toutEstBon": out["retours_json"]["toutEstBon"]})
+    return out
+
+
+def remotion_list_medias() -> dict[str, Any]:
+    return remotion_engine.lister_medias()
+
+
+def remotion_import_media(category: str, source_path: str) -> dict[str, Any]:
+    out = remotion_engine.importer_media(category, source_path)
+    emit_event("media_imported", out)
+    return out
+
+
+def _run_remotion_cmd_job(slug: str, label: str, cmd: list[str], wait_seconds: float = 2.0) -> dict[str, Any]:
+    job_id = f"job_{uuid.uuid4().hex[:10]}"
+    job: dict[str, Any] = {
+        "job_id": job_id,
+        "slug": slug,
+        "steps": [label],
+        "redo": [],
+        "status": "running",
+        "current_step": label,
+        "logs": [f"▶ {label}"],
+        "started_at": time.time(),
+        "finished_at": None,
+        "error": None,
+        "returncode": None,
+    }
+    with _JOBS_LOCK:
+        _JOBS[job_id] = job
+
+    def _runner():
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                cwd=str(remotion_engine.REMOTION_DIR),
+                env=os.environ.copy(),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            assert proc.stdout is not None
+            for raw_line in proc.stdout:
+                line = raw_line.rstrip()
+                if not line:
+                    continue
+                with _JOBS_LOCK:
+                    job["logs"].append(line)
+                    if len(job["logs"]) > 200:
+                        job["logs"] = job["logs"][-200:]
+            rc = proc.wait()
+            with _JOBS_LOCK:
+                job["returncode"] = rc
+                job["finished_at"] = time.time()
+                job["status"] = "done" if rc == 0 else "error"
+                if rc != 0:
+                    job["error"] = f"commande terminée avec le code {rc}"
+        except Exception as exc:
+            with _JOBS_LOCK:
+                job["status"] = "error"
+                job["finished_at"] = time.time()
+                job["error"] = str(exc)
+        emit_event("job_finished", {"slug": slug, "job_id": job_id, "status": job["status"]})
+
+    t = threading.Thread(target=_runner, daemon=True)
+    t.start()
+    emit_event("job_started", {"slug": slug, "job_id": job_id})
+    if wait_seconds > 0:
+        t.join(timeout=wait_seconds)
+    return get_job(job_id)
+
+
+def start_remotion_recut_job(slug: str, seuil_db: float = -35.0, coupes: str | None = None) -> dict[str, Any]:
+    pdir = _project_dir(slug)
+    label, cmd = remotion_engine.commande_recouper(pdir, seuil_db=seuil_db, coupes=coupes)
+    return _run_remotion_cmd_job(slug, label, cmd, wait_seconds=1.5)
+
+
+def start_whisper_install_job(modele: str = "small") -> dict[str, Any]:
+    label, cmd = remotion_engine.commande_whisper_model(modele)
+    return _run_remotion_cmd_job(f"whisper:{modele}", label, cmd, wait_seconds=1.5)
+
+
+def director_status() -> dict[str, Any]:
+    return director.provider_status()
+
+
+def auto_edit_project(slug: str, instructions: str = "", provider: str | None = None) -> dict[str, Any]:
+    pdir = _project_dir(slug)
+    res = director.planifier_montage(slug, pdir, instructions=instructions, provider=provider)
+    emit_event("project_updated", {"slug": slug, "auto_edit": True})
+    return res
+
+
+def apply_storyboard_auto(slug: str, provider: str | None = None) -> dict[str, Any]:
+    pdir = _project_dir(slug)
+    res = director.appliquer_retours(slug, pdir, provider=provider)
+    emit_event("project_updated", {"slug": slug, "storyboard_applied": True})
+    return res
+
+
+def generate_publication_pack(slug: str, provider: str | None = None) -> dict[str, Any]:
+    pdir = _project_dir(slug)
+    return director.generer_pack_publication(slug, pdir, provider=provider)
+
+
+def generate_carousel_from_video(slug: str, theme: str = "editorial_clair", provider: str | None = None) -> dict[str, Any]:
+    pdir = _project_dir(slug)
+    return director.generer_carrousel_depuis_video(slug, pdir, theme=theme, provider=provider)
+
+
+def import_visual_photo(source_path: str) -> dict[str, Any]:
+    import shutil
+    src = Path(source_path).expanduser().resolve()
+    if not src.exists() or not src.is_file():
+        raise FileNotFoundError(f"Photo introuvable : {source_path}")
+    DETOURES_DIR.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r"[^a-zA-Z0-9._-]+", "-", src.name).strip("-") or src.name
+    dest = DETOURES_DIR / safe
+    shutil.copy2(src, dest)
+    return {"name": safe, "path": str(dest.resolve())}
+
+
+def extract_thumbnail_frame(slug: str, sec: float = 2.0) -> dict[str, Any]:
+    pdir = _project_dir(slug)
+    fiche = json.loads((pdir / "projet.json").read_text(encoding="utf-8"))
+    final_mp4 = pdir / "rendus" / f"{slug}.mp4"
+    takes = fiche.get("takes") or []
+    src = final_mp4 if final_mp4.exists() else (Path(takes[0]["file"]) if takes else None)
+    if not src or not src.exists():
+        raise FileNotFoundError(f"Aucune vidéo disponible pour extraire une miniature sur « {slug} ».")
+    DETOURES_DIR.mkdir(parents=True, exist_ok=True)
+    out = DETOURES_DIR / f"{slug}-frame.png"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-ss", str(max(0.0, sec)), "-i", str(src), "-frames:v", "1", str(out)],
+        check=True,
+    )
+    return {"slug": slug, "name": out.name, "path": str(out.resolve())}
+
+
+def start_remotion_motion_job(
+    composition: str = "MotionOsint",
+    apercu: bool = False,
+    out_path: str | None = None,
+    wait_seconds: float = 5.0,
+) -> dict[str, Any]:
+    label, cmd, target = remotion_engine.commande_motion_design(composition, apercu=apercu, out_path=out_path)
+    job_id = f"job_{uuid.uuid4().hex[:10]}"
+    job: dict[str, Any] = {
+        "job_id": job_id,
+        "slug": f"motion-design:{composition}",
+        "steps": [label],
+        "redo": [],
+        "status": "running",
+        "current_step": label,
+        "logs": [f"▶ {label}"],
+        "output_path": str(target) if not apercu else str(remotion_engine.PUBLIC_MOTION_DIR),
+        "started_at": time.time(),
+        "finished_at": None,
+        "error": None,
+        "returncode": None,
+    }
+    with _JOBS_LOCK:
+        _JOBS[job_id] = job
+
+    def _runner():
+        env = os.environ.copy()
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                cwd=str(remotion_engine.REMOTION_DIR),
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            assert proc.stdout is not None
+            for raw_line in proc.stdout:
+                line = raw_line.rstrip()
+                if not line:
+                    continue
+                with _JOBS_LOCK:
+                    job["logs"].append(line)
+                    if len(job["logs"]) > 200:
+                        job["logs"] = job["logs"][-200:]
+            rc = proc.wait()
+            with _JOBS_LOCK:
+                job["returncode"] = rc
+                job["finished_at"] = time.time()
+                job["status"] = "done" if rc == 0 else "error"
+                if rc != 0:
+                    job["error"] = f"rendu-motion terminé avec le code {rc}"
+        except Exception as exc:
+            with _JOBS_LOCK:
+                job["status"] = "error"
+                job["finished_at"] = time.time()
+                job["error"] = str(exc)
+        emit_event("job_finished", {"slug": job["slug"], "job_id": job_id, "status": job["status"]})
+
+    thread = threading.Thread(target=_runner, daemon=True)
+    thread.start()
+    emit_event("job_started", {"slug": job["slug"], "job_id": job_id})
+    if wait_seconds > 0:
+        thread.join(timeout=wait_seconds)
+    return get_job(job_id)
+
+
+def start_broll_fetch_job() -> dict[str, Any]:
+    return _run_remotion_cmd_job(
+        "brolls:stock",
+        "Téléchargement des B-rolls cinéma gratuits",
+        ["node", "outils/fetch-broll.mjs"],
+        wait_seconds=1.0,
+    )
+
+
+def start_faceless_motion_job(
+    title: str,
+    script: str,
+    design_id: str = "liquid-glass",
+    voice: str = "fr-FR-DeniseNeural",
+    fmt: str = "vertical",
+    brolls: list[str] | None = None,
+    preview_only: bool = False,
+) -> dict[str, Any]:
+    from . import faceless
+
+    job_id = f"job_{uuid.uuid4().hex[:10]}"
+    label = f"Motion Design ({design_id})"
+    job: dict[str, Any] = {
+        "job_id": job_id,
+        "slug": f"motion-studio:{design_id}",
+        "steps": ["voix-off", "scènes", "rendu"],
+        "redo": [],
+        "status": "running",
+        "current_step": label,
+        "logs": [f"▶ Génération {label} : « {title} »..."],
+        "output_path": None,
+        "result": None,
+        "started_at": time.time(),
+        "finished_at": None,
+        "error": None,
+        "returncode": None,
+    }
+    with _JOBS_LOCK:
+        _JOBS[job_id] = job
+
+    def _runner():
+        try:
+            res = faceless.create_faceless_video(
+                title=title,
+                script=script,
+                design_id=design_id,
+                voice=voice,
+                fmt=fmt,
+                brolls=brolls,
+                preview_only=preview_only,
+            )
+            with _JOBS_LOCK:
+                job["result"] = res
+                job["output_path"] = res.get("video") or (res.get("previews") or [None])[0]
+                job["logs"].append(f"✔ {res.get('scenes_count')} scènes créées ({res.get('duration_s')} s)")
+                if res.get("video"):
+                    job["logs"].append(f"✔ Vidéo HD prête : {res['video']}")
+                job["status"] = "done"
+                job["returncode"] = 0
+                job["finished_at"] = time.time()
+        except Exception as exc:
+            with _JOBS_LOCK:
+                job["status"] = "error"
+                job["returncode"] = 1
+                job["error"] = str(exc)
+                job["logs"].append(f"✖ Erreur : {exc}")
+                job["finished_at"] = time.time()
+        emit_event("job_finished", {"slug": job["slug"], "job_id": job_id, "status": job["status"]})
+
+    t = threading.Thread(target=_runner, daemon=True)
+    t.start()
+    emit_event("job_started", {"slug": job["slug"], "job_id": job_id})
+    return get_job(job_id)
+
+
 def is_allowed_workspace_file(path: Path) -> bool:
     resolved = path.resolve()
-    allowed_roots = [VIDEOS_DIR.resolve(), OUTPUTS_DIR.resolve(), CAROUSEL_OUT_DIR.resolve(), IMAGES_DIR.resolve()]
+    allowed_roots = [
+        VIDEOS_DIR.resolve(),
+        OUTPUTS_DIR.resolve(),
+        CAROUSEL_OUT_DIR.resolve(),
+        IMAGES_DIR.resolve(),
+        remotion_engine.REMOTION_DIR.resolve(),
+    ]
     return any(resolved == root or root in resolved.parents for root in allowed_roots)

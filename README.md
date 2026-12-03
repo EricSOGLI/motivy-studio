@@ -1,3 +1,8 @@
+> [!NOTE]
+> **Projet original créé par [Roger Gnanih (`rogerfarolix/motivy-studio`)](https://github.com/rogerfarolix/motivy-studio)** — licence Apache 2.0.
+>
+> Ce dépôt est un **fork personnel** basé sur le projet de départ de Roger. J'ai uniquement ajouté et adapté certaines fonctionnalités pour mon propre usage (intégration d'un moteur Remotion Pro, nouveaux effets face caméra, Motion Design 60 fps, galerie de designs & médias et réorganisation de l'interface). Tout le mérite du projet initial revient à Roger — si Motivy vous est utile, pensez d'abord à mettre une étoile sur **[le dépôt original de Roger](https://github.com/rogerfarolix/motivy-studio)**.
+
 <div align="center">
 
 # Motivy
@@ -5,23 +10,41 @@
 Tu filmes face caméra avec ton téléphone, Motivy monte la vidéo sur ton PC.
 Ton IA (Claude Code ou Antigravity) pilote le montage en suivant ton style.
 
-[![Étoiles](https://img.shields.io/github/stars/rogerfarolix/motivy-studio?style=flat&label=%C3%A9toiles&color=0a0a0a)](https://github.com/rogerfarolix/motivy-studio/stargazers)
+[![Projet original](https://img.shields.io/github/stars/rogerfarolix/motivy-studio?style=flat&label=%C3%A9toiles%20(d%C3%A9p%C3%B4t%20original)&color=0a0a0a)](https://github.com/rogerfarolix/motivy-studio/stargazers)
 [![Licence Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-872323)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0a0a0a)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-0a0a0a)
 ![MCP](https://img.shields.io/badge/MCP-Claude%20Code%20%7C%20Antigravity-f3a48e)
 
-Site : [motivy.nealix.org](https://motivy.nealix.org) · [Journal des versions](CHANGELOG.md)
+Projet original : [rogerfarolix/motivy-studio](https://github.com/rogerfarolix/motivy-studio) · Site : [motivy.nealix.org](https://motivy.nealix.org) · [Journal des versions](CHANGELOG.md)
 
-**Motivy est gratuit. S'il t'est utile, mets une étoile au dépôt (bouton ☆ Star en haut à droite) :
-ça aide d'autres créateurs à le trouver.**
+**Motivy est gratuit. S'il t'est utile, mets une étoile au [dépôt original de Roger](https://github.com/rogerfarolix/motivy-studio) (bouton ☆ Star en haut à droite) : ça aide d'autres créateurs à le trouver.**
 
-*English: Motivy is an open source, local-first video editing toolkit for talking-head creators, driven by your own
-AI assistant through MCP. Docs are in French for now.*
+*English: This repository is a personal fork of [rogerfarolix/motivy-studio](https://github.com/rogerfarolix/motivy-studio) by Roger Gnanih (Apache 2.0), an open source, local-first video editing toolkit for talking-head creators, extended here with a Remotion Pro / Motion Design engine and UI adjustments for personal use.*
 
-<img src="docs/images/demo_app.gif" alt="L'application Motivy : premier lancement, tableau de bord, réception d'une vidéo par QR code, thème sombre" width="800">
+<img src="docs/images/demo_app.gif" alt="L'application Motivy : premier lancement, tableau de bord, réception d'une vidéo par QR code" width="800">
 
 </div>
+
+---
+
+## Ajouts spécifiques de ce fork
+
+Sur la base du projet original de Roger, ce fork ajoute quelques extensions pour mon workflow :
+
+- **Moteur Remotion Pro intégré (`remotion/`)** : 23 effets face caméra (sous-titres mot par mot via `whisper.cpp`, flashs cinétiques, mur 3D de visuels, pilules synchronisées à la voix, badges verre dépoli, barre URL tapée en direct, tuiles de dates, démo écran + webcam, coupures de presse, cartes avec **31 drapeaux SVG vectoriels**, B-rolls) et **Storyboard natif** intégré dans l'application.
+- **Studio Motion Design sans visage (60 fps)** : création de vidéos Motion Design à partir d'un script + voix off, avec plusieurs presets visuels (*Liquid Glass & Agence*, *Cinéma Documentaire 60 fps*, *Éditorial Presse*, *OSINT & Enquête*).
+- **Galerie visuelle « Designs & Médias »** : sélection en 1 clic des presets, gestion des B-rolls locaux (avec téléchargement stock libre de droits en 1 clic), écoute des **24 bruitages** et aperçu des **31 drapeaux SVG**.
+- **Interface Desktop simplifiée** : thème clair épuré, accès rapide dès l'accueil et diagnostic système intégré dans **Réglages → État du studio**.
+
+Pour utiliser également le moteur Remotion de ce fork après l'installation standard :
+
+```powershell
+cd remotion
+npm install
+```
+
+> Au premier lancement, vous pouvez ouvrir **Designs & Médias → B-Rolls Cinéma → Télécharger B-rolls gratuits** pour récupérer des plans vidéo libres de droits.
 
 ---
 
@@ -84,6 +107,8 @@ Claude (pour Claude Code) ou Google (pour Antigravity).
 Ton profil décrit ton style : couleurs, position des sous-titres, ce que tu veux voir à l'écran et ce que tu refuses.
 
 ## Installation (Windows 10 ou 11)
+
+Pour le **projet officiel original de Roger** :
 
 ```powershell
 git clone https://github.com/rogerfarolix/motivy-studio.git
@@ -190,11 +215,10 @@ la description de la vidéo.
 
 ## Contribuer
 
-Les retours et les contributions sont bienvenus. Pour une grosse modification, ouvre d'abord une issue pour en
-discuter. Les détails sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
+Les retours et les contributions pour le projet officiel se font sur [rogerfarolix/motivy-studio](https://github.com/rogerfarolix/motivy-studio). Les détails sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <div align="center">
 
-Fait au Bénin par [Roger Gnanih](https://roger.nealix.org), après un Grok Bot Day entre amis.
+Projet original fait au Bénin par [Roger Gnanih](https://roger.nealix.org), après un Grok Bot Day entre amis.
 
 </div>

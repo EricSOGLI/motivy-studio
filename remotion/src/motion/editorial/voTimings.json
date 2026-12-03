@@ -1,0 +1,811 @@
+{
+  "voice": "fr-FR-HenriNeural",
+  "durationS": 63.384,
+  "words": [
+    {
+      "t": "Aucune",
+      "start": 0.099,
+      "end": 0.45
+    },
+    {
+      "t": "goutte",
+      "start": 0.463,
+      "end": 0.657
+    },
+    {
+      "t": "de",
+      "start": 0.669,
+      "end": 0.778
+    },
+    {
+      "t": "pétrole",
+      "start": 0.79,
+      "end": 1.336
+    },
+    {
+      "t": "Aucune",
+      "start": 2.172,
+      "end": 2.512
+    },
+    {
+      "t": "mine",
+      "start": 2.524,
+      "end": 2.706
+    },
+    {
+      "t": "d'or",
+      "start": 2.718,
+      "end": 3.143
+    },
+    {
+      "t": "Et",
+      "start": 3.981,
+      "end": 4.126
+    },
+    {
+      "t": "pourtant",
+      "start": 4.138,
+      "end": 4.563
+    },
+    {
+      "t": "trois",
+      "start": 4.903,
+      "end": 5.109
+    },
+    {
+      "t": "petits",
+      "start": 5.121,
+      "end": 5.4
+    },
+    {
+      "t": "pays",
+      "start": 5.413,
+      "end": 5.68
+    },
+    {
+      "t": "ont",
+      "start": 5.692,
+      "end": 5.765
+    },
+    {
+      "t": "réécrit",
+      "start": 5.777,
+      "end": 6.153
+    },
+    {
+      "t": "les",
+      "start": 6.165,
+      "end": 6.262
+    },
+    {
+      "t": "règles",
+      "start": 6.274,
+      "end": 6.541
+    },
+    {
+      "t": "du",
+      "start": 6.553,
+      "end": 6.675
+    },
+    {
+      "t": "jeu",
+      "start": 6.687,
+      "end": 6.857
+    },
+    {
+      "t": "mondial",
+      "start": 6.869,
+      "end": 7.233
+    },
+    {
+      "t": "grâce",
+      "start": 7.245,
+      "end": 7.536
+    },
+    {
+      "t": "à",
+      "start": 7.549,
+      "end": 7.621
+    },
+    {
+      "t": "un",
+      "start": 7.633,
+      "end": 7.718
+    },
+    {
+      "t": "seul",
+      "start": 7.731,
+      "end": 7.973
+    },
+    {
+      "t": "levier",
+      "start": 7.985,
+      "end": 8.386
+    },
+    {
+      "t": "le",
+      "start": 8.604,
+      "end": 8.689
+    },
+    {
+      "t": "numérique",
+      "start": 8.701,
+      "end": 9.296
+    },
+    {
+      "t": "Premier",
+      "start": 10.133,
+      "end": 10.461
+    },
+    {
+      "t": "exemple",
+      "start": 10.473,
+      "end": 10.947
+    },
+    {
+      "t": "Singapour",
+      "start": 11.177,
+      "end": 11.93
+    },
+    {
+      "t": "En",
+      "start": 12.779,
+      "end": 12.925
+    },
+    {
+      "t": "1965",
+      "start": 12.937,
+      "end": 14.017
+    },
+    {
+      "t": "son",
+      "start": 14.32,
+      "end": 14.454
+    },
+    {
+      "t": "revenu",
+      "start": 14.466,
+      "end": 14.806
+    },
+    {
+      "t": "par",
+      "start": 14.818,
+      "end": 14.988
+    },
+    {
+      "t": "habitant",
+      "start": 15.0,
+      "end": 15.316
+    },
+    {
+      "t": "dépasse",
+      "start": 15.328,
+      "end": 15.692
+    },
+    {
+      "t": "à",
+      "start": 15.704,
+      "end": 15.765
+    },
+    {
+      "t": "peine",
+      "start": 15.777,
+      "end": 15.983
+    },
+    {
+      "t": "cinq",
+      "start": 15.995,
+      "end": 16.153
+    },
+    {
+      "t": "cents",
+      "start": 16.165,
+      "end": 16.299
+    },
+    {
+      "t": "dollars",
+      "start": 16.311,
+      "end": 16.784
+    },
+    {
+      "t": "Soixante",
+      "start": 17.634,
+      "end": 18.143
+    },
+    {
+      "t": "ans",
+      "start": 18.155,
+      "end": 18.216
+    },
+    {
+      "t": "plus",
+      "start": 18.228,
+      "end": 18.398
+    },
+    {
+      "t": "tard",
+      "start": 18.41,
+      "end": 18.714
+    },
+    {
+      "t": "il",
+      "start": 19.005,
+      "end": 19.102
+    },
+    {
+      "t": "franchit",
+      "start": 19.114,
+      "end": 19.466
+    },
+    {
+      "t": "les",
+      "start": 19.478,
+      "end": 19.551
+    },
+    {
+      "t": "quatre-vingt-dix",
+      "start": 19.563,
+      "end": 20.061
+    },
+    {
+      "t": "mille",
+      "start": 20.073,
+      "end": 20.218
+    },
+    {
+      "t": "dollars",
+      "start": 20.231,
+      "end": 20.728
+    },
+    {
+      "t": "Un",
+      "start": 21.578,
+      "end": 21.735
+    },
+    {
+      "t": "bond",
+      "start": 21.748,
+      "end": 21.893
+    },
+    {
+      "t": "historique",
+      "start": 21.905,
+      "end": 22.342
+    },
+    {
+      "t": "bâti",
+      "start": 22.354,
+      "end": 22.67
+    },
+    {
+      "t": "sur",
+      "start": 22.682,
+      "end": 22.816
+    },
+    {
+      "t": "le",
+      "start": 22.828,
+      "end": 22.9
+    },
+    {
+      "t": "commerce",
+      "start": 22.913,
+      "end": 23.459
+    },
+    {
+      "t": "l'éducation",
+      "start": 23.665,
+      "end": 24.26
+    },
+    {
+      "t": "et",
+      "start": 24.272,
+      "end": 24.296
+    },
+    {
+      "t": "la",
+      "start": 24.308,
+      "end": 24.417
+    },
+    {
+      "t": "tech",
+      "start": 24.43,
+      "end": 24.879
+    },
+    {
+      "t": "Deuxième",
+      "start": 25.716,
+      "end": 26.165
+    },
+    {
+      "t": "exemple",
+      "start": 26.177,
+      "end": 26.663
+    },
+    {
+      "t": "l'Estonie",
+      "start": 26.942,
+      "end": 27.512
+    },
+    {
+      "t": "Un",
+      "start": 28.349,
+      "end": 28.507
+    },
+    {
+      "t": "million",
+      "start": 28.519,
+      "end": 28.835
+    },
+    {
+      "t": "trois",
+      "start": 28.847,
+      "end": 29.078
+    },
+    {
+      "t": "cent",
+      "start": 29.09,
+      "end": 29.223
+    },
+    {
+      "t": "mille",
+      "start": 29.235,
+      "end": 29.381
+    },
+    {
+      "t": "habitants",
+      "start": 29.393,
+      "end": 29.842
+    },
+    {
+      "t": "mais",
+      "start": 30.158,
+      "end": 30.255
+    },
+    {
+      "t": "quatre-vingt-dix-neuf",
+      "start": 30.267,
+      "end": 31.032
+    },
+    {
+      "t": "pour",
+      "start": 31.044,
+      "end": 31.214
+    },
+    {
+      "t": "cent",
+      "start": 31.226,
+      "end": 31.347
+    },
+    {
+      "t": "des",
+      "start": 31.359,
+      "end": 31.468
+    },
+    {
+      "t": "services",
+      "start": 31.481,
+      "end": 31.869
+    },
+    {
+      "t": "publics",
+      "start": 31.881,
+      "end": 32.245
+    },
+    {
+      "t": "accessibles",
+      "start": 32.257,
+      "end": 32.852
+    },
+    {
+      "t": "en",
+      "start": 32.864,
+      "end": 32.925
+    },
+    {
+      "t": "ligne",
+      "start": 32.937,
+      "end": 33.228
+    },
+    {
+      "t": "vingt-quatre",
+      "start": 33.434,
+      "end": 33.871
+    },
+    {
+      "t": "heures",
+      "start": 33.883,
+      "end": 33.993
+    },
+    {
+      "t": "sur",
+      "start": 34.005,
+      "end": 34.175
+    },
+    {
+      "t": "vingt-quatre",
+      "start": 34.187,
+      "end": 34.818
+    },
+    {
+      "t": "Impôts",
+      "start": 35.655,
+      "end": 36.104
+    },
+    {
+      "t": "vote",
+      "start": 36.359,
+      "end": 36.687
+    },
+    {
+      "t": "création",
+      "start": 36.942,
+      "end": 37.354
+    },
+    {
+      "t": "d'entreprise",
+      "start": 37.367,
+      "end": 38.034
+    },
+    {
+      "t": "tout",
+      "start": 38.325,
+      "end": 38.471
+    },
+    {
+      "t": "se",
+      "start": 38.483,
+      "end": 38.629
+    },
+    {
+      "t": "fait",
+      "start": 38.641,
+      "end": 38.799
+    },
+    {
+      "t": "en",
+      "start": 38.811,
+      "end": 38.908
+    },
+    {
+      "t": "quelques",
+      "start": 38.92,
+      "end": 39.235
+    },
+    {
+      "t": "minutes",
+      "start": 39.248,
+      "end": 39.745
+    },
+    {
+      "t": "Troisième",
+      "start": 40.583,
+      "end": 41.019
+    },
+    {
+      "t": "exemple",
+      "start": 41.032,
+      "end": 41.493
+    },
+    {
+      "t": "le",
+      "start": 41.711,
+      "end": 41.82
+    },
+    {
+      "t": "Rwanda",
+      "start": 41.833,
+      "end": 42.306
+    },
+    {
+      "t": "Avec",
+      "start": 43.143,
+      "end": 43.447
+    },
+    {
+      "t": "Kigali",
+      "start": 43.459,
+      "end": 43.847
+    },
+    {
+      "t": "comme",
+      "start": 43.859,
+      "end": 44.065
+    },
+    {
+      "t": "hub",
+      "start": 44.078,
+      "end": 44.199
+    },
+    {
+      "t": "technologique",
+      "start": 44.211,
+      "end": 44.915
+    },
+    {
+      "t": "le",
+      "start": 45.182,
+      "end": 45.291
+    },
+    {
+      "t": "pays",
+      "start": 45.303,
+      "end": 45.57
+    },
+    {
+      "t": "a",
+      "start": 45.583,
+      "end": 45.631
+    },
+    {
+      "t": "déployé",
+      "start": 45.643,
+      "end": 46.08
+    },
+    {
+      "t": "le",
+      "start": 46.092,
+      "end": 46.201
+    },
+    {
+      "t": "premier",
+      "start": 46.214,
+      "end": 46.481
+    },
+    {
+      "t": "réseau",
+      "start": 46.493,
+      "end": 46.735
+    },
+    {
+      "t": "national",
+      "start": 46.748,
+      "end": 47.209
+    },
+    {
+      "t": "de",
+      "start": 47.221,
+      "end": 47.342
+    },
+    {
+      "t": "drones",
+      "start": 47.354,
+      "end": 47.585
+    },
+    {
+      "t": "médicaux",
+      "start": 47.597,
+      "end": 48.01
+    },
+    {
+      "t": "au",
+      "start": 48.022,
+      "end": 48.082
+    },
+    {
+      "t": "monde",
+      "start": 48.095,
+      "end": 48.398
+    },
+    {
+      "t": "livrant",
+      "start": 48.677,
+      "end": 48.981
+    },
+    {
+      "t": "du",
+      "start": 48.993,
+      "end": 49.15
+    },
+    {
+      "t": "sang",
+      "start": 49.163,
+      "end": 49.381
+    },
+    {
+      "t": "et",
+      "start": 49.393,
+      "end": 49.442
+    },
+    {
+      "t": "des",
+      "start": 49.454,
+      "end": 49.563
+    },
+    {
+      "t": "vaccins",
+      "start": 49.575,
+      "end": 49.939
+    },
+    {
+      "t": "en",
+      "start": 49.951,
+      "end": 50.024
+    },
+    {
+      "t": "quelques",
+      "start": 50.036,
+      "end": 50.352
+    },
+    {
+      "t": "minutes",
+      "start": 50.364,
+      "end": 50.68
+    },
+    {
+      "t": "au",
+      "start": 50.692,
+      "end": 50.74
+    },
+    {
+      "t": "lieu",
+      "start": 50.752,
+      "end": 50.898
+    },
+    {
+      "t": "de",
+      "start": 50.91,
+      "end": 51.019
+    },
+    {
+      "t": "plusieurs",
+      "start": 51.032,
+      "end": 51.42
+    },
+    {
+      "t": "heures",
+      "start": 51.432,
+      "end": 51.76
+    },
+    {
+      "t": "Trois",
+      "start": 52.597,
+      "end": 52.852
+    },
+    {
+      "t": "continents",
+      "start": 52.864,
+      "end": 53.386
+    },
+    {
+      "t": "Zéro",
+      "start": 54.223,
+      "end": 54.575
+    },
+    {
+      "t": "ressource",
+      "start": 54.587,
+      "end": 55.024
+    },
+    {
+      "t": "miracle",
+      "start": 55.036,
+      "end": 55.583
+    },
+    {
+      "t": "La",
+      "start": 56.42,
+      "end": 56.59
+    },
+    {
+      "t": "richesse",
+      "start": 56.602,
+      "end": 56.978
+    },
+    {
+      "t": "d'un",
+      "start": 56.99,
+      "end": 57.136
+    },
+    {
+      "t": "pays",
+      "start": 57.148,
+      "end": 57.391
+    },
+    {
+      "t": "ne",
+      "start": 57.403,
+      "end": 57.524
+    },
+    {
+      "t": "dépend",
+      "start": 57.536,
+      "end": 57.828
+    },
+    {
+      "t": "plus",
+      "start": 57.84,
+      "end": 57.985
+    },
+    {
+      "t": "de",
+      "start": 57.998,
+      "end": 58.131
+    },
+    {
+      "t": "son",
+      "start": 58.143,
+      "end": 58.277
+    },
+    {
+      "t": "sous-sol",
+      "start": 58.289,
+      "end": 58.774
+    },
+    {
+      "t": "mais",
+      "start": 59.09,
+      "end": 59.175
+    },
+    {
+      "t": "de",
+      "start": 59.187,
+      "end": 59.272
+    },
+    {
+      "t": "la",
+      "start": 59.284,
+      "end": 59.369
+    },
+    {
+      "t": "vitesse",
+      "start": 59.381,
+      "end": 59.757
+    },
+    {
+      "t": "à",
+      "start": 59.769,
+      "end": 59.818
+    },
+    {
+      "t": "laquelle",
+      "start": 59.83,
+      "end": 60.146
+    },
+    {
+      "t": "il",
+      "start": 60.158,
+      "end": 60.267
+    },
+    {
+      "t": "forme",
+      "start": 60.279,
+      "end": 60.534
+    },
+    {
+      "t": "ses",
+      "start": 60.546,
+      "end": 60.68
+    },
+    {
+      "t": "talents",
+      "start": 60.692,
+      "end": 60.983
+    },
+    {
+      "t": "et",
+      "start": 60.995,
+      "end": 61.044
+    },
+    {
+      "t": "construit",
+      "start": 61.056,
+      "end": 61.505
+    },
+    {
+      "t": "ses",
+      "start": 61.517,
+      "end": 61.626
+    },
+    {
+      "t": "outils",
+      "start": 61.638,
+      "end": 61.917
+    },
+    {
+      "t": "numériques",
+      "start": 61.93,
+      "end": 62.536
+    }
+  ]
+}
